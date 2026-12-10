@@ -5,8 +5,17 @@
 |---|---|---|
 | M0 Project skeleton, config, storage helpers, referee | complete, awaiting orchestrator run | Closed R21–R24. I couldn't run the tests in this session (see below). The last run that passed was round 5 (98 passed, 2 skipped, node 1/1). |
 | M1 Hex rules | complete, awaiting orchestrator run | `hexaz/game.py` + tests. Full test command: 161 passed, 2 skipped (both pre-existing env skips), node 1/1, exit 0. Both M1 promises done and ticked. |
-| M2 Canonical encoding and augmentation | complete, **not run by me**, awaiting orchestrator run | Every Python/Node command (tests and the docs-venv lookup) needed approval in this session. The code and tests were checked only by reading them. The M2 promise is done and ticked. |
+| M2 Canonical encoding and augmentation | attempt 2: test fixed, **not run by me**, awaiting orchestrator run | Attempt 1 failed 1 of 190, in `test_terminal_winner_connects_top_bottom_in_canonical_view`. The test was wrong, not `game.py` (see attempt 2 below). Again, every Python/Node command needed approval in this session. The M2 promise is done and ticked. |
 | M3 … M22 | not started | |
+
+## M2 attempt 2 (2026-12-10): fix the failing acceptance test
+- **Cause:** the orchestrator's run failed on `n=4 moves=[14, 3, 0, 11, 2, 4, 8, 5, 15, 1, 13, 10, 9, 6]`, which White won. In the terminal state Black (the loser) is to move, so the canonical view is the real board, and White's winning chain runs from column 0 to column n-1. My test asserted that plane 1 connects row 0 to row n-1, which by §2.3 holds only by chance. Earlier games passed because random-filled small boards often connect both ways. `game.py` behaves exactly as §2.3 says, so I made no code change.
+- **Test fix** (`tests/milestones/test_M2.py`, same test, same RNG and coverage; it checks more than before):
+  - terminal `encode()`: `planes[1].T` connects top↔bottom (the winner connects left↔right in the loser's frame), and `planes[0]` does not connect top↔bottom;
+  - the winner's own canonical view: take the position before the winning move (winner to move), set plane 0 at `to_canonical_action(winning move)`, and check it connects top↔bottom. This is the literal "in canonical view the winner connects top↔bottom";
+  - those two frames hold the same stones: `own == planes[1].T`.
+- I checked by reading the code: there's only one ply between `prev` and the terminal state, a SWAP is never a winning move, and `encode` transposes exactly when White is to move. So the frames differ by exactly one transpose.
+- Nothing deferred, so no new PROMISES entries. No open REVIEW items (R30 already has a REPLY).
 
 ## M2 attempt 1 (2026-12-10): canonical encoding and augmentation
 - **`hexaz/game.py`**, new module functions:
@@ -209,6 +218,7 @@ New files:
 New names not in SPEC §2: the referee failure reason `missing root` (a guard: `RESULT: FAIL (missing root)` if the script can't `cd` to its own repo root; unreachable in practice after R1), `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
 
 ## UNSURE
+- M2 (for the SPEC owner): the wording of M2 acceptance check 2 contradicts §2.3. §2.3 says the canonical view is the side to move's frame, where the side to move connects top↔bottom. At a terminal state the side to move is the loser, so in `encode()` of that state the winner's plane 1 connects **left↔right** (column 0 to column n-1), not row 0 to row n-1. I kept §2.3, which is a fixed contract that the JS mirror and the net depend on, and corrected the test to check the intended invariant in both frames (see "M2 attempt 2"). Suggest rewording the SPEC M2 check to match.
 - M2: I couldn't run the offline docs lookup, so these numpy calls are unchecked against the pinned version:
   - in `game.py`: `np.asarray`, `ndarray.T`, `reshape`, negative-step slicing, `np.integer`, `np.uint8`/`np.float32` `zeros`;
   - in the tests: `np.array_equal`, `np.all`, `np.nonzero`, `astype`, `np.arange`.

@@ -110,15 +110,30 @@ def test_terminal_winner_connects_top_bottom_in_canonical_view():
         n = 3 + games % 5  # sizes 3..7
         swap_rule = (games // 5) % 2 == 1
         force_swap = swap_rule and games % 3 == 0
-        s, _ = _random_game(rng, n, swap_rule, force_swap=force_swap)
+        s, states = _random_game(rng, n, swap_rule, force_swap=force_swap)
         assert s.is_terminal()
         if swap_action(n) in s.moves:
             swaps += 1
         # The side to move is the loser; the winner's stones are plane 1.
         assert s.to_move == -s.winner
         planes = s.encode()
-        assert _top_bottom(planes[1]), f"n={n} moves={s.moves}"
-        assert not _top_bottom(planes[0])
+        # SPEC §2.3: the canonical view is the SIDE TO MOVE's frame (it connects
+        # top<->bottom). At a terminal state that is the loser, so in this frame
+        # the winner (plane 1) connects left<->right, i.e. top<->bottom of the
+        # transpose; the loser (plane 0) does not connect top<->bottom.
+        assert _top_bottom(planes[1].T), f"n={n} moves={s.moves}"
+        assert not _top_bottom(planes[0]), f"n={n} moves={s.moves}"
+        # In the winner's own canonical view (the position before the winning
+        # move, winner to move), playing the winning move at its canonical
+        # cell completes a top<->bottom chain on plane 0.
+        prev = states[-2]
+        assert prev.to_move == s.winner
+        own = prev.encode()[0].copy()
+        ca = prev.to_canonical_action(s.moves[-1])
+        own[ca // n, ca % n] = 1
+        assert _top_bottom(own), f"n={n} moves={s.moves}"
+        # Both frames show the same winning stones (they differ by a transpose).
+        assert np.array_equal(own, planes[1].T)
         covered.add((n, swap_rule, s.winner))
         games += 1
     assert swaps >= 5

@@ -192,7 +192,3 @@ All milestones:
   - `augment_rot180` applied twice is the identity; it keeps `SWAP` entries fixed; and it agrees with encoding the rotated game (play the rotated move list on a fresh state, for games without swap; and for a game with an off-diagonal swap, check against hand-computed planes).
 - Depends on: M1
 
-## Promises due by M2 (from _dev/PROMISES.md)
-Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
-
-- [ ] M2: strengthen `tests/milestones/test_M1.py`: `to_move` after a win (R25), pre-swap state unchanged + full post-swap board (R26), exact `legal_actions()` vs an independent expectation every ply + 7x7 corner opening (R28), independent connectivity oracle after every ply + the 13-ply 7x7 win (R29) (from R25, R26, R28, R29 / M1)
