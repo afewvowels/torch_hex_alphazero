@@ -154,12 +154,20 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R40.** `scripts/make_fixtures.py::ENCODE_CASES` has no live White-to-move board with asymmetric occupancy. The live White cases open at 4 on 3×3, 12 on 5×5, and 24 on 7×7. The terminal White case has a zero mask. Removing the White transpose from `HexState.legal_mask` left the fixture bytes identical and all six M4a tests green in an isolated copy. This also leaves the fixture-based M4b JS parity check unable to catch a real-order White mask. Use an off-diagonal opening for a live White case, for example change `white_to_move_3_off` to `[2]`, and regenerate `encode.json`.  _(from Codex's first pass)_ — DONE (M4a): `white_to_move_3_off` is now `[2]` and `white_to_move_7_on` is now `[23]` (the optional second half of the fix); `encode.json` regenerated; `tests/test_fixtures.py` pins the asymmetric-mask property.
 
 
-## Codex — 2026-12-10 — after M4a (first pass)
+## Claude — 2026-12-10 — after M4a
 
-- **R43 (test, for Claude) (nit, optional).** In `tests/milestones/test_M4a.py::test_encode_coverage`, the named before-swap and after-decline positions only have their last mask entry checked. Flipping both cases to `swap_rule=False` and regenerating in an isolated copy left all six milestone tests green. That variant has no rule-on position before the opening and no position reached by declining a swap. The committed fixtures cover both phases. When strengthening the tests in M5, assert that the before-swap case is rule-on with no moves and that the after-decline case is rule-on with two cell moves. Keep the SWAP mask checks.
+This is round 4. I read only the changes since my last review (2e05457..HEAD): `scripts/make_fixtures.py`, `tests/fixtures/encode.json` and the new `tests/test_fixtures.py`.
+- **R40 is fixed.** The live White-to-move cases now open off the main diagonal: `white_to_move_3_off` at `[2]` and `white_to_move_7_on` at `[23]`. Real (3, 2) maps to canonical (2, 3), so both masks and planes are asymmetric under transpose. A JS port that skips the White transpose can no longer match them. I checked the hand-derived expectations in `tests/test_fixtures.py` against §2.3 and they are correct: the stone appears at canonical (2, 0) in plane 1, 8 legal cells, no SWAP with the rule off, and SWAP offered on the 7x7 rule-on case. `games.json` is unchanged, as expected, because the encode cases don't draw from the RNG.
+- **R42 is fixed.** `main()` now writes with `runio.atomic_write_bytes(path, bytes)`, which matches its signature in `hexaz/runio.py`. The milestone determinism test confirms the output bytes are unchanged.
+- No promises are due by M4a. R38, R39 and R41 (milestone-test half) stay under the open M5 promise.
 
-No blocking items or promises due by M4a. R38, R39 and R41 remain under the existing M5 promise. Both fixtures were generated from empty output directories in an isolated tree, including a run from a foreign working directory, and matched the committed files byte for byte. An independent implementation of §2.3 matched all 25 games' per-move winners and final boards, and all 11 encode positions' planes, masks and action maps.
+**Codex's items**
+- R43 (test, for Claude): agree. Codex already added it to PROMISES (M5), so it doesn't block the implementer.
 
-Full suite passed independently with 213 Python tests passed, 2 skipped, and 1 Node test passed.
+**Implementer's UNSURE items:** none open this round. The STATUS round 3 audit is accurate. R38, R39 and R41 stay marked REPLY, which is correct.
 
-VERDICT: APPROVED
+**New items:** none. One cosmetic point that doesn't need an R number: the docstring of `test_white_3_off_canonical_planes_hand_computed` opens with "black_wins position reversed", which doesn't describe that test. Reword it if you touch the file again.
+
+I could not run the suite myself because every Python and Node command needed approval in this session. The RESULT line rests on the orchestrator's newest run (TESTRESULTS 21:56: 213 passed, 2 skipped, node 1 passed) and Codex's independent run with the same counts.
+
+Verdict: APPROVED.

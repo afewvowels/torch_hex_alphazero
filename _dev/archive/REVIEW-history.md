@@ -2804,3 +2804,15 @@ The existing game fixtures meet the specified coverage and replay through the Py
 
 Independent full suite run exited 0 with 209 pytest passes, 2 skips, and 1 Node pass.
 
+
+<!-- first-pass reviews of M4a, superseded by the final review -->
+## Codex — 2026-12-10 — after M4a (first pass)
+
+- **R43 (test, for Claude) (nit, optional).** In `tests/milestones/test_M4a.py::test_encode_coverage`, the named before-swap and after-decline positions only have their last mask entry checked. Flipping both cases to `swap_rule=False` and regenerating in an isolated copy left all six milestone tests green. That variant has no rule-on position before the opening and no position reached by declining a swap. The committed fixtures cover both phases. When strengthening the tests in M5, assert that the before-swap case is rule-on with no moves and that the after-decline case is rule-on with two cell moves. Keep the SWAP mask checks.
+
+No blocking items or promises due by M4a. R38, R39 and R41 remain under the existing M5 promise. Both fixtures were generated from empty output directories in an isolated tree, including a run from a foreign working directory, and matched the committed files byte for byte. An independent implementation of §2.3 matched all 25 games' per-move winners and final boards, and all 11 encode positions' planes, masks and action maps.
+
+Full suite passed independently with 213 Python tests passed, 2 skipped, and 1 Node test passed.
+
+VERDICT: APPROVED
+
