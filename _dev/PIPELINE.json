@@ -60,7 +60,7 @@
       "title": "Hex rules \u00b7 impl: junior \u00b7 tests: junior",
       "phase": "review",
       "attempts": 1,
-      "review_rounds": 1,
+      "review_rounds": 2,
       "escalations": 0,
       "last_ftest": "RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed)",
       "base_commit": "b91a2be39850c7d6544ab5fbfeb0fc59a8abfd6c",
@@ -378,6 +378,10 @@
     }
   },
   "events": [
+    "2026-12-10 19:23  M1: codex first pass recommends CHANGES",
+    "2026-12-10 19:23  M1: LANE: pre_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
+    "2026-12-10 19:21  M1: review round 2 by codex or gemini then claude",
+    "2026-12-10 19:21  run started (M1 to M1)",
     "2026-12-10 18:07  M1: codex first pass recommends CHANGES",
     "2026-12-10 18:07  M1: LANE: pre_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
     "2026-12-10 18:06  M1: review round 1 by codex or gemini then claude",
