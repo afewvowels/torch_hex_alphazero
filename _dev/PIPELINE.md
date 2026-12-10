@@ -2,14 +2,14 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** paused: M0: still CHANGES after the junior's and codex's tries. Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.  
-**Updated:** 2026-12-10 16:49
+**Status:** running  
+**Updated:** 2026-12-10 16:58
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
 | Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
 |---|---|---|---|---|---|
-| M0 Project skeleton, config, storage helper | review | 3 | 5 | 1 | RESULT: M0 PASSED (# duration_ms 77.546893) |
+| M0 Project skeleton, config, storage helper | implement | 1 | 0 | 0 | RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed) |
 | M1 Hex rules · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M2 Canonical encoding and augmentation · im | implement | 0 | 0 | 0 |  |
 | M3 Exact solver (≤ 4x4) · impl: junior · te | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,10 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 16:58  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed)
+- 2026-12-10 16:57  M0: claude attempt 1/3
+- 2026-12-10 16:57  run started (M0 to M0)
+- 2026-12-10 16:57  M0: --retry: counters reset, starting again with the junior
 - 2026-12-10 16:49  PAUSED: M0: still CHANGES after the junior's and codex's tries. Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.
 - 2026-12-10 16:49  M0: VERDICT CHANGES
 - 2026-12-10 16:49  M0: kept 1 open first-pass item(s) in REVIEW.md

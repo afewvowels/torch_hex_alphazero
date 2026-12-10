@@ -3,8 +3,25 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Project skeleton, config, storage helpers, referee | complete | Closed R17–R20. Local run passed with 98 pytest tests passed, 2 skipped, and 1 Node test passed. |
+| M0 Project skeleton, config, storage helpers, referee | complete, awaiting orchestrator run | Closed R21–R24. I couldn't run the tests in this session (see below). The last run that passed was round 5 (98 passed, 2 skipped, node 1/1). |
 | M1 … M22 | not started | |
+
+## M0 round 6, attempt 1 (2026-12-10): review items R21, R22, R23, R24
+- **R21 + R24** `scripts/referee.sh`: the exemption check no longer uses a padded-substring `case`. It now
+  (1) runs `shopt -u nocasematch`, (2) rejects any argument that doesn't match `^M[0-9]+[a-z]?$` with
+  `fail "missing test"` (the optional part of R24), and (3) sets `EXEMPT=1` only when an exemption token is exactly equal
+  to the argument under `[ "$m" = "$MILESTONE" ]`. The file check runs when `EXEMPT` is 0. With this change,
+  `'M12 M15'`, `'M15 M20b'` and `m12` all end with `RESULT: FAIL (missing test)`.
+- **R22** `tests/test_referee.py::test_similar_names_are_not_exempt`: added `"M12 M15"`, `"M15 M20b"` and `"m12"`.
+- **R23** `tests/test_referee_node_environment.py::test_referee_runs_every_js_file`: a passing `a.test.js` plus a failing
+  `z.test.js` must give exit 1 and `RESULT: FAIL (node)`.
+- New `test_exemption_ignores_inherited_nocasematch` (same file): with `BASHOPTS=nocasematch`, `m12` and `M12 M15` must
+  give `RESULT: FAIL (missing test)`.
+- **I couldn't run anything in this session.** The test command, `pytest` alone, `node --test` and even `bash -n` all
+  returned "This command requires approval". I checked by reading: every existing referee test argument (`M0`, `M7`,
+  `M99`, `M10c`, `M12`, `M15`, `M20b`, `M22`, `M1`, `M10`, `M2`) matches the new regex, so the earlier cases behave as before.
+  Bash doesn't import `IFS` from the environment, so the `for m in $NO_TEST_MILESTONES` split is safe.
+- No promises are due for M0 (BRIEF.md lists none). Both open entries are due in M1. I deferred nothing new.
 
 ## M0 round 3, fix 1 (2026-12-10): review items R8, R11, R12
 - **R8 + R12** `scripts/referee.sh`: the interpreter check is now
@@ -130,3 +147,5 @@ New names not in SPEC §2: the referee failure reason `missing root` (a guard: `
 ## UNSURE
 
 - The fresh-clone setup and import check is tracked in PROMISES.md for M1 (R3).
+- Round 6: I couldn't run the tests or `bash -n`, so the orchestrator's run is the first evidence for the R21–R24 changes.
+- The malformed-argument rejection reuses the reason `missing test` (SPEC §2.1 has no other reason that fits), so no new name is needed.

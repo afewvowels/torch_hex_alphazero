@@ -34,15 +34,26 @@ else
 fi
 
 if [ -n "$MILESTONE" ]; then
-    case " $NO_TEST_MILESTONES " in
-        *" $MILESTONE "*) ;;
-        *)
-            if [ ! -f "tests/milestones/test_${MILESTONE}.py" ] && [ ! -f "web/test/${MILESTONE}.test.js" ]; then
-                echo "referee: no tests/milestones/test_${MILESTONE}.py or web/test/${MILESTONE}.test.js"
-                fail "missing test"
-            fi
-            ;;
-    esac
+    # Exact per-token comparison with `[ = ]` (R21, R24): no substring or
+    # pattern matching, so "M12 M15" or "m12" is never exempt, whatever
+    # inherited shell options (e.g. nocasematch) say.
+    shopt -u nocasematch
+    if ! [[ "$MILESTONE" =~ ^M[0-9]+[a-z]?$ ]]; then
+        echo "referee: bad milestone argument: $MILESTONE"
+        fail "missing test"
+    fi
+    EXEMPT=0
+    for m in $NO_TEST_MILESTONES; do
+        if [ "$m" = "$MILESTONE" ]; then
+            EXEMPT=1
+        fi
+    done
+    if [ "$EXEMPT" -eq 0 ]; then
+        if [ ! -f "tests/milestones/test_${MILESTONE}.py" ] && [ ! -f "web/test/${MILESTONE}.test.js" ]; then
+            echo "referee: no tests/milestones/test_${MILESTONE}.py or web/test/${MILESTONE}.test.js"
+            fail "missing test"
+        fi
+    fi
 fi
 
 echo "referee: $PY -m pytest -q -m \"not slow\" tests/"

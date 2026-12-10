@@ -144,7 +144,9 @@ def test_no_test_milestones_pass_without_file(tmp_path, m):
 def test_similar_names_are_not_exempt(tmp_path):
     # M1 must not match M12 / M10c by substring.
     root = make_tree(tmp_path / "repo", {"tests/test_unit.py": PASSING_PY})
-    for m in ("M1", "M10", "M2"):
+    # "M12 M15" / "M15 M20b" span two adjacent exemptions (R21, R22); "m12" is
+    # not M12 (case-sensitive, R24).
+    for m in ("M1", "M10", "M2", "M12 M15", "M15 M20b", "m12"):
         code, last, out = run_referee(root, m)
         assert (code, last) == (1, "RESULT: FAIL (missing test)"), (m, out)
 
