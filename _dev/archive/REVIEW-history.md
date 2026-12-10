@@ -2791,3 +2791,16 @@ True
 
 [orchestrator] the agent wrote its final message but didn't exit; stopped it
 
+
+<!-- first-pass reviews of M4a, superseded by the final review -->
+## Codex — 2026-12-10 — after M4a (first pass)
+
+- **R38 (test, for Claude).** `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` reads the fixtures before running the script and checks those same paths afterward. All six M4a tests still passed in an isolated copy when the CLI entry point did nothing. The test also writes into the checkout when regeneration differs. Run a copy of the script in a fresh temporary tree with neither output present, require both files to be created, and compare their bytes with the committed fixtures. Start with absent outputs for each invocation, including the foreign-working-directory run.
+- **R39 (test, for Claude).** `tests/milestones/test_M4a.py::test_required_named_cases_present` derives the required game properties from `scripts/make_fixtures.py::NAMED_GAMES`. All six M4a tests passed after substituting a legal off-diagonal 5×5 swap game under `swap_diag_5` and regenerating the fixtures in an isolated copy. Assert the milestone's requirements independently: separate Black and White 3×3 wins, `swap_offdiag_3` opening with `[2, 9]`, `swap_diag_5` taking SWAP after a diagonal opening on 5×5, and `swap_wins_4` taking SWAP on 4×4 and ending in a White win.
+- **R40.** `scripts/make_fixtures.py::ENCODE_CASES` has no live White-to-move board with asymmetric occupancy. The live White cases open at 4 on 3×3, 12 on 5×5, and 24 on 7×7. The terminal White case has a zero mask. Removing the White transpose from `HexState.legal_mask` left the fixture bytes identical and all six M4a tests green in an isolated copy. This also leaves the fixture-based M4b JS parity check unable to catch a real-order White mask. Use an off-diagonal opening for a live White case, for example change `white_to_move_3_off` to `[2]`, and regenerate `encode.json`.
+- **R41 (test, for Claude).** Extend `tests/milestones/test_M4a.py::test_encode_coverage` to require a live White fixture where the canonical cell mask differs from the real-order cell mask. For the suggested 3×3 case in R40, real cell 2 is occupied, so canonical cell 6 must be masked and canonical cell 2 must remain legal. Derive the coverage assertion from replayed positions so a future switch back to a diagonal opening fails the check.
+
+The existing game fixtures meet the specified coverage and replay through the Python reference. A clean generation in a temporary tree using the project's editable install, invoked from a foreign working directory, reproduced both committed files byte for byte. No promises are due for M4a. Recommendation: CHANGES for R38–R41.
+
+Independent full suite run exited 0 with 209 pytest passes, 2 skips, and 1 Node pass.
+

@@ -120,13 +120,36 @@ I checked the one mismatch it reported (empty board, swap on) by hand; see R36. 
 
 Verdict: APPROVED. The code is correct and complete for M3. The weak acceptance tests (R34/R35/R36) are test-owner work, deferred to the M5 promise.
 
-## Codex — 2026-12-10 — after M4a (first pass)
+## Claude — 2026-12-10 — after M4a
 
-- **R38 (test, for Claude).** `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` reads the fixtures before running the script and checks those same paths afterward. All six M4a tests still passed in an isolated copy when the CLI entry point did nothing. The test also writes into the checkout when regeneration differs. Run a copy of the script in a fresh temporary tree with neither output present, require both files to be created, and compare their bytes with the committed fixtures. Start with absent outputs for each invocation, including the foreign-working-directory run.
-- **R39 (test, for Claude).** `tests/milestones/test_M4a.py::test_required_named_cases_present` derives the required game properties from `scripts/make_fixtures.py::NAMED_GAMES`. All six M4a tests passed after substituting a legal off-diagonal 5×5 swap game under `swap_diag_5` and regenerating the fixtures in an isolated copy. Assert the milestone's requirements independently: separate Black and White 3×3 wins, `swap_offdiag_3` opening with `[2, 9]`, `swap_diag_5` taking SWAP after a diagonal opening on 5×5, and `swap_wins_4` taking SWAP on 4×4 and ending in a White win.
-- **R40.** `scripts/make_fixtures.py::ENCODE_CASES` has no live White-to-move board with asymmetric occupancy. The live White cases open at 4 on 3×3, 12 on 5×5, and 24 on 7×7. The terminal White case has a zero mask. Removing the White transpose from `HexState.legal_mask` left the fixture bytes identical and all six M4a tests green in an isolated copy. This also leaves the fixture-based M4b JS parity check unable to catch a real-order White mask. Use an off-diagonal opening for a live White case, for example change `white_to_move_3_off` to `[2]`, and regenerate `encode.json`.
-- **R41 (test, for Claude).** Extend `tests/milestones/test_M4a.py::test_encode_coverage` to require a live White fixture where the canonical cell mask differs from the real-order cell mask. For the suggested 3×3 case in R40, real cell 2 is occupied, so canonical cell 6 must be masked and canonical cell 2 must remain legal. Derive the coverage assertion from replayed positions so a future switch back to a diagonal opening fails the check.
+`scripts/make_fixtures.py` matches the BRIEF. It has `make_games()`, `make_encode()` and a `__main__`-guarded `main()`. Output uses sorted keys, indent 1 and `random.Random(1234)`, and paths resolve from `__file__`. Both entry schemas have exactly the SPEC keys. All five named games are present and replay to the stated winner:
+- `swap_offdiag_3` opens `[2, 9]` and plays on.
+- `swap_diag_5` opens at the centre (2, 2) and takes the diagonal swap.
+- `swap_wins_4` takes the swap on 4x4 and White wins.
 
-The existing game fixtures meet the specified coverage and replay through the Python reference. A clean generation in a temporary tree using the project's editable install, invoked from a foreign working directory, reproduced both committed files byte for byte. No promises are due for M4a. Recommendation: CHANGES for R38–R41.
+There are 20 random 7x7 games: 10 with the rule off and 10 with it on, and White swaps in 5 of the 10. I checked the encode coverage list case by case against `ENCODE_CASES`. Every item SPEC lists is there, but one gap matters (R40).
 
-Independent full suite run exited 0 with 209 pytest passes, 2 skips, and 1 Node pass.
+I could not run Python or Node in this session; every invocation needed approval. The RESULT line rests on the orchestrator's run (TESTRESULTS: 209 passed, 2 skipped, node 1 passed) and Codex's independent run (same counts, plus a clean byte-identical regeneration from a foreign cwd). No promises are due by M4a.
+
+**Codex's items**
+- R38: agree. The test only shows that the script doesn't *change* the files, not that it *writes* them, and it writes into the checkout. This is test-owner work and can't block the implementer. Deferred to PROMISES (M5, where `make_fixtures.py` is extended and the tests are Claude's).
+- R39: agree. Deriving the expectations from the script's own `NAMED_GAMES` is circular. Deferred to PROMISES (M5) together with R38.
+- R40: agree, and it is **blocking**. I confirmed it by reading `ENCODE_CASES`. The live White-to-move cases are `white_to_move_3_off` `[4]`, `rule_on_at_swap_5` `[12]` and `white_to_move_7_on` `[24]`, all single centre stones, which are symmetric under transpose. The only other White-to-move case, `finished_3_black_wins`, is terminal, so its mask is all zeros. So no fixture checks the White transpose in `planes` or in `legal_mask`. These files are the cross-language contract for M4b, and a JS port that forgets to transpose for White would pass every case. The maps alone don't catch that, because they are computed independently of the board. Fix:
+  - Change `white_to_move_3_off` to an off-diagonal opening such as `[2]`. Optionally also make `white_to_move_7_on` off-diagonal, e.g. `[23]`, so a rule-on White case is asymmetric too.
+  - Regenerate and commit `encode.json`.
+  - Add an ordinary test (for example `tests/test_fixtures.py`; `tests/milestones/` is read-only for you) that asserts at least one entry with `to_move == WHITE` and a non-zero mask has `legal_mask[:n*n]`, reshaped to (n, n), that differs from its transpose. This is the implementer's half of R41.
+- R41: agree. The milestone-test half is deferred to PROMISES (M5). The implementer's ordinary test under R40 covers it until then.
+
+**Implementer's UNSURE items (M4a)**
+1. Drawing the five swapping indices with `rng.sample(range(10), 5)`: fine. It is seeded, deterministic, and exactly "about half". No per-game Bernoulli draw is needed.
+2. "Then play on" meaning a full game: correct. Every games.json entry should be a full game. Replaying the freed cell after an off-diagonal swap is legal and is a useful M4b check.
+3. Encode entry names and positions are yours to choose. Keep them, apart from the R40 change.
+
+**New items**
+- **R42 (nit, optional).** `scripts/make_fixtures.py::main` writes with a plain `open(..., "w")`. An interrupted run can leave a truncated fixture in the checkout. `hexaz.runio.atomic_write_bytes` already exists. Not blocking, since `git checkout` recovers.
+
+Verdict: CHANGES. R40 is the only implementer item. R38, R39 and R41 are test-owner items deferred to M5.
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R40.** `scripts/make_fixtures.py::ENCODE_CASES` has no live White-to-move board with asymmetric occupancy. The live White cases open at 4 on 3×3, 12 on 5×5, and 24 on 7×7. The terminal White case has a zero mask. Removing the White transpose from `HexState.legal_mask` left the fixture bytes identical and all six M4a tests green in an isolated copy. This also leaves the fixture-based M4b JS parity check unable to catch a real-order White mask. Use an off-diagonal opening for a live White case, for example change `white_to_move_3_off` to `[2]`, and regenerate `encode.json`.  _(from Codex's first pass)_
+
