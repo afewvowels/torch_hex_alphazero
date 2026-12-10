@@ -3,13 +3,13 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-10 16:59
+**Updated:** 2026-12-10 17:00
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
 | Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
 |---|---|---|---|---|---|
-| M0 Project skeleton, config, storage helper | review | 1 | 1 | 0 | RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed) |
+| M0 Project skeleton, config, storage helper | done | 1 | 1 | 0 | RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed) |
 | M1 Hex rules · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M2 Canonical encoding and augmentation · im | implement | 0 | 0 | 0 |  |
 | M3 Exact solver (≤ 4x4) · impl: junior · te | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 17:00  M0: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 32 KB (history in _dev/archive/)
+- 2026-12-10 17:00  M0: VERDICT APPROVED
 - 2026-12-10 16:59  M0: codex first pass recommends APPROVED
 - 2026-12-10 16:58  M0: review round 1 by codex or gemini then claude
 - 2026-12-10 16:58  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed)
