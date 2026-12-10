@@ -153,3 +153,13 @@ Verdict: CHANGES. R40 is the only implementer item. R38, R39 and R41 are test-ow
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R40.** `scripts/make_fixtures.py::ENCODE_CASES` has no live White-to-move board with asymmetric occupancy. The live White cases open at 4 on 3×3, 12 on 5×5, and 24 on 7×7. The terminal White case has a zero mask. Removing the White transpose from `HexState.legal_mask` left the fixture bytes identical and all six M4a tests green in an isolated copy. This also leaves the fixture-based M4b JS parity check unable to catch a real-order White mask. Use an off-diagonal opening for a live White case, for example change `white_to_move_3_off` to `[2]`, and regenerate `encode.json`.  _(from Codex's first pass)_ — DONE (M4a): `white_to_move_3_off` is now `[2]` and `white_to_move_7_on` is now `[23]` (the optional second half of the fix); `encode.json` regenerated; `tests/test_fixtures.py` pins the asymmetric-mask property.
 
+
+## Codex — 2026-12-10 — after M4a (first pass)
+
+- **R43 (test, for Claude) (nit, optional).** In `tests/milestones/test_M4a.py::test_encode_coverage`, the named before-swap and after-decline positions only have their last mask entry checked. Flipping both cases to `swap_rule=False` and regenerating in an isolated copy left all six milestone tests green. That variant has no rule-on position before the opening and no position reached by declining a swap. The committed fixtures cover both phases. When strengthening the tests in M5, assert that the before-swap case is rule-on with no moves and that the after-decline case is rule-on with two cell moves. Keep the SWAP mask checks.
+
+No blocking items or promises due by M4a. R38, R39 and R41 remain under the existing M5 promise. Both fixtures were generated from empty output directories in an isolated tree, including a run from a foreign working directory, and matched the committed files byte for byte. An independent implementation of §2.3 matched all 25 games' per-move winners and final boards, and all 11 encode positions' planes, masks and action maps.
+
+Full suite passed independently with 213 Python tests passed, 2 skipped, and 1 Node test passed.
+
+VERDICT: APPROVED
