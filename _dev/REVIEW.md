@@ -39,3 +39,14 @@ Blocking: nothing.
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R33 (nit, optional).** The terminal connectivity bullet in `_dev/SPEC.md` (M2) conflicts with §2.3 and `hexaz/game.py::HexState.encode`. In the terminal loser's frame, the winner in plane 1 connects left to right. Update the wording to match the test's `planes[1].T` top-to-bottom assertion and its separate check in the winner's frame.  _(from Codex's first pass)_
 
+
+## Codex — 2026-12-10 — after M3 (first pass)
+
+The solver's negamax, terminal handling, memo key, size guard, and move ordering match SPEC §2.3 and M3 on reachable positions. The board determines connectivity and the location of the opening stone when SWAP is available, so those facts require no extra cache fields. The offline NumPy docs cover the array methods used by the solver and the new tests. No promises are due by M3.
+
+- **R34 (test, for Claude).** In `tests/milestones/test_M3.py::test_100_random_3x3_positions_match_independent_minimax`, all 100 games run to completion before the comparison. `_independent_value` then returns `False` immediately, so none of those comparisons invokes minimax. I verified that replacing the test's `solve` with one that returns `False` for every nonempty 3×3 position with swap off still passes this check. Sample 100 nonterminal positions at seeded ply cutoffs in both rule modes and assert that both oracle outcomes occur. Include sampled positions after a taken swap and after a declined swap.
+- **R35 (test, for Claude).** In `tests/milestones/test_M3.py::test_4x4_positions_with_four_or_more_stones_solve_under_10s`, each result is checked only for type and elapsed time. I verified that returning `True` for every nonterminal 4×4 board passes every M3 acceptance test, including `test_empty_4x4_first_player_wins`. Keep the timing check and compare the results against the independent minimax outside the timed interval. Include a fixed nonterminal forced loss to guarantee coverage. With swap off, `[0, 4, 1, 5, 2, 6]` is one such position (the oracle returns `False` and `[]`). White threatens to connect through either 3 or 7, and Black cannot connect on the next move.
+
+Recommendation: CHANGES for R34 and R35. Both are test-owner items.
+
+Independent full suite passed with 203 pytest passes, 2 skips, and 1 Node pass (exit 0). There is no `DECISIONS.md` or Lua test at the supplied path. This review uses the Python M3 acceptance tests and the Node suite.
