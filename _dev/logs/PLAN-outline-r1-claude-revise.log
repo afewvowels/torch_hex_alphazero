@@ -1,0 +1,28 @@
+$ claude -p --max-turns 150 --permission-mode acceptEdits --add-dir /home/keith/ai-projects/factorio-test --allowedTools Read,Grep,Glob,Edit,Write,Bash(python3 /home/user/projects/f...
+
+I applied all seven of Codex's items. I didn't reject any, because each one pointed at a real gap. The changes are big enough that Codex should review the outline again.
+
+**What changed in `_dev/OUTLINE.md`:**
+- **Python/JS contract (new §3a; O1):** the outline now says exactly how both languages number the board, map White's moves to and from the network's view (with swap staying the same move under every transform), mask illegal moves and track whose win the value means. It uses HexWiki's swap convention: White's stone at `(r,c)` becomes White at `(c,r)`, and Black moves next. Phase 1 now produces three shared test files: whole games including off-diagonal swaps, exact network inputs and masks for both colours, and a search run with a fake fixed evaluator that catches sign errors in the backup.
+- **Farm handoff (new §3b; O4):** checkpoints are never overwritten. New files are written under a temporary name and renamed into place, and workers find the newest through a pointer file, `latest.json`, that includes a hash. Each worker uses one checkpoint for a whole game. Game files get fixed IDs and record where they came from. The trainer keeps a list of files it has used, so a restart or a re-sent file is never counted twice. Each new board size starts a fresh run. Phase 3 has to prove this by killing a transfer mid-way and restarting the trainer.
+- **Page behaviour (new §3c; O5, O6):**
+  - Changing size, difficulty or swap starts a new game.
+  - Every search is tagged with its game and move number, so a late result can't land on a new board.
+  - Swap gets its own button showing how much the AI is considering it.
+  - The win estimate is always shown as "AI's chance to win".
+- **Swap toggle (O5):** the network input goes from 3 to 4 layers: "swap rule is on" and "swap is legal right now". Codex said the old single swap layer couldn't express the rule mode. Working through it, I also found it can't tell the position just before a swap from the one just after. One model per size is trained on half swap-on and half swap-off games. If that costs too much strength, the fallback is swap always on with no toggle.
+- **Evidence of learning and difficulty (new §6a; O3):**
+  - Learning is shown on 4x4-and-smaller positions the solver has labelled and that training never saw, comparing a trained and an untrained network at the same search size. 5x5 is now only a smoke test.
+  - Strength is measured against a fixed baseline: a simple search that picks moves by random playouts.
+  - Difficulty levels are tested with their real shipped settings, on paired openings with both colours. Two neighbouring levels both ship only if one clearly beats the other.
+  - The snapshot-vs-snapshot Elo ladder is gone.
+- **Early browser test (O2):** phase 2 now ends with a throwaway browser test, before the farm is scaled up. It makes a real AI move on a laptop and a phone and measures load time and time per move. Those numbers decide the search size and which board sizes ship.
+- **Model export (O7):** each model is exported for one position at a time, since the browser search evaluates one position at a time. Batching gets added only if the browser test shows it helps.
+
+**Questions for you:** two new ones, each with my recommendation:
+- **Q8, training budget and when a size is good enough to ship:** 7x7 gets about 3 days of farm time and 9x9 about a week. A size ships when its top level wins at least 90% against the fixed baseline.
+- **Q9, playtest:** 3–5 people who know the rules each play about 3 games against the top level on 7x7. You'd recruit the players.
+
+Q5 now also proposes time limits: the page loads in under about 5 seconds on a phone, and the AI moves in under about 2 seconds.
+
+OUTLINE: ANOTHER ROUND
