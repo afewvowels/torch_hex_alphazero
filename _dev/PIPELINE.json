@@ -82,7 +82,7 @@
     },
     "M3": {
       "title": "Exact solver (\u2264 4x4) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 2,
       "escalations": 0,
@@ -380,6 +380,8 @@
     }
   },
   "events": [
+    "2026-12-10 20:31  M3: _dev compacted for the next milestone: REVIEW + STATUS 276 KB -> 38 KB (history in _dev/archive/)",
+    "2026-12-10 20:31  M3: VERDICT APPROVED",
     "2026-12-10 20:27  M3: codex first pass recommends CHANGES",
     "2026-12-10 20:27  M3: the review didn't reach REVIEW.md - the orchestrator saved the reply there (check the reviewer's write permissions)",
     "2026-12-10 20:25  M3: review round 2 by codex or gemini then claude",
@@ -457,9 +459,7 @@
     "2026-12-10 16:20  PAUSED: M0: codex used all its tries and ftest still fails (`RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)`). Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.",
     "2026-12-10 16:20  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
     "2026-12-10 16:19  M0: codex fixes review items (fix 1)",
-    "2026-12-10 16:19  M0: codex's work fails ftest - it gets another try",
-    "2026-12-10 16:19  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
-    "2026-12-10 16:18  M0: escalating to codex"
+    "2026-12-10 16:19  M0: codex's work fails ftest - it gets another try"
   ],
   "first_pass_turn": 1
 }
