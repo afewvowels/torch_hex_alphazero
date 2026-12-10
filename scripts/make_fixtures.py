@@ -22,6 +22,7 @@ import json
 import random
 from pathlib import Path
 
+from hexaz import runio
 from hexaz.game import BLACK, WHITE, HexState, swap_action
 
 REPO = Path(__file__).resolve().parent.parent
@@ -63,9 +64,13 @@ NAMED_GAMES = [
 # Coverage: n = 3, 4, 5, 7; both colours to move; rule off; rule on before,
 # at and after the swap turn (declined and taken); after an off-diagonal
 # swap; and a finished game (all-zero mask).
+# The live White-to-move cases open off the main diagonal (3x3 at cell 2,
+# 7x7 at cell 23), so their canonical planes and cell masks are NOT
+# symmetric under transpose (REVIEW R40): a port that forgot the White
+# transpose would fail these fixtures. tests/test_fixtures.py pins that.
 ENCODE_CASES = [
     ("empty_3_off", 3, False, []),
-    ("white_to_move_3_off", 3, False, [4]),
+    ("white_to_move_3_off", 3, False, [2]),
     ("black_to_move_4_off", 4, False, [0, 5]),
     ("swap_diag_4", 4, True, [5, 16]),
     ("rule_on_before_swap_5", 5, True, []),
@@ -73,7 +78,7 @@ ENCODE_CASES = [
     ("rule_on_after_decline_5", 5, True, [12, 7]),
     ("swap_offdiag_3", 3, True, [2, 9]),
     ("black_to_move_7_off", 7, False, [0, 48, 14, 15]),
-    ("white_to_move_7_on", 7, True, [24]),
+    ("white_to_move_7_on", 7, True, [23]),
     ("finished_3_black_wins", 3, False, [0, 7, 3, 8, 6]),
 ]
 
@@ -191,8 +196,9 @@ def main() -> None:
     FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
     for filename, data in (("games.json", make_games()), ("encode.json", make_encode())):
         text = json.dumps(data, sort_keys=True, indent=1) + "\n"
-        with open(FIXTURE_DIR / filename, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(text)
+        # Atomic write (R42): an interrupted run cannot leave a truncated
+        # fixture in the checkout.
+        runio.atomic_write_bytes(FIXTURE_DIR / filename, text.encode("utf-8"))
         print(f"wrote tests/fixtures/{filename}: {len(data)} entries")
 
 
