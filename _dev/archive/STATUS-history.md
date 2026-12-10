@@ -65,3 +65,10 @@
 - M2: `to_canonical_action`/`from_canonical_action`/`rot180_action` accept `np.integer` as well as `int`, so MCTS can pass numpy indices. `play` stays strict (M1 UNSURE below).
 - M2: `augment_rot180` handles one sample only, as specified. It doesn't support a batch `[T,4,n,n]`.
 
+
+<!-- archived after M4a -->
+## UNSURE (archived)
+- M3: `hexaz.solver._MEMO` grows for the life of the process (mandated module-level cache). One empty-4x4 solve leaves ~1.27M entries / ~261 MiB peak RSS. Harmless for correctness and for the tests here, but if M10a scores many held-out positions in one process it should clear or cap the memo between batches; recorded as an M10a promise. No cap added now because the BRIEF fixes the cache design and nothing in M3 needs it.
+- M3: the swap acceptance check says "SWAP appears in `winning_moves` whenever swapping wins" (one direction). I test the equivalence (SWAP in the list ⟺ the independent minimax says the post-swap position loses for the side to move), which is stronger; it holds on all 9 openings. Flagging in case a reviewer reads the BRIEF literally one-way.
+- M3: the orchestrator's test command (`pytest -q`, no marker filter) runs the slow empty-4x4 test, so the suite takes ~60 s instead of ~10 s (`scripts/referee.sh` deselects it). Expected, just noting the runtime change.
+

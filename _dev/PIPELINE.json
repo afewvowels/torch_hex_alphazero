@@ -94,7 +94,7 @@
     },
     "M4a": {
       "title": "Rules fixtures (games, encode) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review",
+      "phase": "done",
       "attempts": 3,
       "review_rounds": 4,
       "escalations": 0,
@@ -381,6 +381,8 @@
     }
   },
   "events": [
+    "2026-12-10 21:59  M4a: _dev compacted for the next milestone: REVIEW + STATUS 55 KB -> 43 KB (history in _dev/archive/)",
+    "2026-12-10 21:59  M4a: VERDICT APPROVED",
     "2026-12-10 21:58  M4a: codex first pass recommends APPROVED",
     "2026-12-10 21:56  M4a: review round 4 by codex or gemini then claude",
     "2026-12-10 21:56  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed)",
@@ -458,9 +460,7 @@
     "2026-12-10 16:42  M0: VERDICT CHANGES",
     "2026-12-10 16:42  M0: kept 2 open first-pass item(s) in REVIEW.md",
     "2026-12-10 16:41  M0: codex first pass recommends CHANGES",
-    "2026-12-10 16:40  M0: review round 3 by codex or gemini then claude",
-    "2026-12-10 16:40  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 77.219724)",
-    "2026-12-10 16:39  M0: claude attempt 3/3 (fixing review items)"
+    "2026-12-10 16:40  M0: review round 3 by codex or gemini then claude"
   ],
   "first_pass_turn": 1
 }
