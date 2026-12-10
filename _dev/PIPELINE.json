@@ -379,6 +379,7 @@
     }
   },
   "events": [
+    "2026-12-10 19:37  M2: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-10 19:34  M2: codex first pass recommends CHANGES",
     "2026-12-10 19:32  M2: review round 1 by codex or gemini then claude",
     "2026-12-10 19:32  M2: claude exited 0; orchestrator ftest -> RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed)",
