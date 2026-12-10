@@ -42,7 +42,7 @@
       "attempts": 2,
       "review_rounds": 2,
       "escalations": 0,
-      "last_ftest": "RESULT: M0 PASSED (# duration_ms 78.372222)",
+      "last_ftest": "RESULT: M0 PASSED (# duration_ms 76.848578)",
       "base_commit": "9ac5df743a1cc2550977b9851a1d4bebe50fefa7",
       "lane_notes": [],
       "verdict_misses": 0,
@@ -377,6 +377,7 @@
     }
   },
   "events": [
+    "2026-12-10 16:39  M0: kept 2 open first-pass item(s) in REVIEW.md",
     "2026-12-10 16:38  M0: codex first pass recommends CHANGES",
     "2026-12-10 16:37  M0: review round 2 by codex or gemini then claude",
     "2026-12-10 16:37  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 78.372222)",

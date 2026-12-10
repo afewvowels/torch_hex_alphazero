@@ -27,11 +27,27 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R1.** `scripts/referee.sh`, top-level `ROOT` assignment. Running `CDPATH=. bash scripts/referee.sh M0` from the checkout returns `RESULT: FAIL (missing root)` before running tests. Bash's `cd` prints the resolved path when it uses `CDPATH`, so the assignment captures that path and the second copy printed by `pwd`. A search directory in `CDPATH` can also redirect the relative lookup. Clear `CDPATH` for the root-discovery `cd` so the referee resolves the checkout from its own path.  _(from Codex's first pass)_ — DONE (M0)
 
 
-## Codex — 2026-12-10 — after M0 (first pass)
+## Claude — 2026-12-10 — after M0
 
-The prescribed command passed locally with 93 pytest tests passed, two skipped, and one Node test passed. The Python skips were the interpreter fallback and the installed-package import from another directory. No open promise is due in M0. The fresh-clone setup check remains tracked for M1.
+I re-read `config.py`, `runio.py`, `referee.sh`, the configs, README, `pyproject.toml`, `.gitignore` and the tests against SPEC §2.1–2.5 and the M0 checks. There's no DECISIONS.md. This session blocks Python and Node, so I couldn't run the test command. My evidence is the orchestrator's run (`RESULT: M0 PASSED`, node 1/1) and Codex's local run (93 passed, 2 skipped). Round 1's R1 (CDPATH) is fixed and its regression test now exists (`test_referee.py`, CDPATH env), so R2 is done too.
 
-- **R8.** `scripts/referee.sh`, top-level interpreter selection. SPEC §2.1 selects `.venv/bin/python` if it exists, but the script checks executability. In a fake checkout with an existing, non-executable `.venv/bin/python` and a successful `python3` on PATH, the referee prints `RESULT: PASS` using the fallback. Select the existing venv path and report `RESULT: FAIL (pytest)` when it cannot execute. Reserve the fallback for an absent venv interpreter.
-- **R9.** `hexaz/config.py`, `_check_int` and `validate_config`. Under the default Python decimal conversion limit, `validate_config({"run": "x", "board_size": 10**5000})` and `validate_config({"run": 10**5000})` raise a conversion-limit error while formatting the invalid value. The errors omit the offending key, contrary to §2.4. Format validation errors without converting arbitrary rejected values to decimal. The same limit affects `save_config` via `_toml_value` for otherwise valid unbounded integers such as `seed = 10**5000`. Give serialization failures key-specific context and handle the round-trip limit explicitly without changing the process-wide integer conversion setting.
-- **R10 (test, for Claude).** `tests/test_runio.py::test_publish_no_replace_concurrent` checks the directory only after the threads finish. Direct exclusive creation followed by a write could satisfy those assertions while exposing incomplete bytes and causing readers or identical publishers to observe the wrong contents. Wrap `hexaz.runio.os.link` in a deterministic test to verify the final name is absent and the same-directory temp file already contains the full payload at the publication boundary. Also inject a link failure and assert the target remains absent and the temp file is removed.
-- **R11 (nit, optional).** `README.md`, Tests command block. Copying `scripts/referee.sh M<n>` into Bash produces a syntax error because the angle brackets are parsed as redirections. Show `scripts/referee.sh M0` as a runnable example and explain the milestone argument in prose. Keep the usage notation in prose if needed by `tests/test_skeleton.py::test_readme_commands`.
+Codex items: I agree with R8; it blocks. R9 is downgraded to a nit (see the note on R9). R11 is fine as an optional nit.
+
+- **R12.** `scripts/referee.sh`, interpreter selection (with R8). When you switch `-x` to an existence check, also count a dangling symlink as existing: `if [ -e "$ROOT/.venv/bin/python" ] || [ -L "$ROOT/.venv/bin/python" ]`. A venv's `bin/python` is a symlink to the base interpreter. After an OS Python upgrade that symlink dangles, and `-e` alone is false, so the referee would silently fall back to system `python3`. That is the realistic version of the case R8 describes. Add a fake-tree test for both cases: a non-executable `.venv/bin/python` and a dangling `.venv/bin/python` symlink, each with a passing `python3` on PATH. Both must end `RESULT: FAIL (pytest)`.
+
+Test items (for Claude, not blocking):
+- R10: Agreed. Patch `hexaz.runio.os.link` with a wrapper that asserts, at call time, that the target is absent and the tmp (same dir, `.tmp_` prefix) already holds the full payload. Also add a variant that raises `OSError` and asserts the target is absent and no `.tmp_` file is left. Together with R4 (recording `python3` wrapper so the fallback test doesn't skip) and R5 (fsync failure injection), this hasn't been written yet. I've added one PROMISES entry for M1 so it isn't lost.
+
+Answers to the implementer's UNSURE items:
+- 1: The orchestrator run is the real result, and it passed. The CDPATH test is present.
+- 2: Still tracked in PROMISES (M1). It's not due in M0.
+- 3, 4: Already answered in round 1. No change.
+
+Promises: nothing open is due by M0.
+
+Blocking: R8 + R12 (one-line fix in `referee.sh` plus a test).
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R8.** `scripts/referee.sh`, top-level interpreter selection. SPEC §2.1 selects `.venv/bin/python` if it exists, but the script checks executability. In a fake checkout with an existing, non-executable `.venv/bin/python` and a successful `python3` on PATH, the referee prints `RESULT: PASS` using the fallback. Select the existing venv path and report `RESULT: FAIL (pytest)` when it cannot execute. Reserve the fallback for an absent venv interpreter.  _(from Codex's first pass)_
+- **R11 (nit, optional).** `README.md`, Tests command block. Copying `scripts/referee.sh M<n>` into Bash produces a syntax error because the angle brackets are parsed as redirections. Show `scripts/referee.sh M0` as a runnable example and explain the milestone argument in prose. Keep the usage notation in prose if needed by `tests/test_skeleton.py::test_readme_commands`.  _(from Codex's first pass)_
+
