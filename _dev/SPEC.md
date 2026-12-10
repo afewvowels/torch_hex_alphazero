@@ -349,7 +349,7 @@ runs/<run>/
   - `build_commands` gives the exact lists above. `bench` on `hex4_tiny` with `games=1`, `leaf_batches=[1, 4]` returns one dict per leaf batch with a positive `games_per_hour_per_core`.
 - Depends on: M9
 
-### M10c: Learning proof and throughput numbers · impl: claude · tests: none
+### M10c: Learning proof and throughput numbers · impl: keith · tests: none
 - Build (time budget: at most 1 day of wall time on one box in total):
   - Train `hex4_tiny` with `run_local.py` until the learning bar below is met; at most 3 config tunings, each recorded in `docs/BENCH.md`.
   - Smoke run: `configs/hex5_smoke.toml` for 30 minutes with `run_local.py`.
@@ -444,7 +444,7 @@ runs/<run>/
   - By hand: `farmctl check` and `deploy` to one real host.
 - Depends on: M13b
 
-### M13d: Farm interrupt/restart proof · impl: claude · tests: claude
+### M13d: Farm interrupt/restart proof · impl: keith · tests: claude
 - Build: the automated proof is the milestone test (no new script). Then run the proof on the real farm: a small run (`hex4_tiny` or `hex5_smoke`) with the hub and trainer on the GPU box and workers on ≥ 2 other machines, started with `farmctl start`. On each worker host, check that the token file exists and that the worker log's first line shows the same run name as the hub's `/status`. Interrupt uploads by restarting the hub while workers run (the workers stay alive and retry from their outboxes); separately, `farmctl stop --force` one host mid-run and `farmctl start` it again so a fresh worker re-pushes the old outbox; kill and restart the trainer; finally do the committed drain below. Record the result in `docs/FARM.md`.
 - **Committed drain (used by both the test and the real proof):** (1) stop producers: create the workers' `STOP` and wait until every worker has exited; (2) take the inventory = all non-tmp shard ids in `games/`; (3) on the trainer: `ingest()`, then `train_steps(1)` must return 1 — the test config guarantees headroom (`steps_per_game × games_ingested > step` and `min_buffer_games` reached); if it returns 0 the proof fails; (4) `save()`; (5) build a **new** `Trainer` from `latest.json` and compare its committed ledger with the inventory.
 - Acceptance checks:
@@ -469,7 +469,7 @@ runs/<run>/
   - `append_result` keeps earlier results; `make_player` parses every spec form and rejects bad ones with `ValueError`.
 - Depends on: M5, M7, M10a
 
-### M15: 7x7 training runs · impl: claude · tests: none
+### M15: 7x7 training runs · impl: keith · tests: none
 - Build: run short 7x7 runs on the farm (each ≤ about 1 day of farm time), in fresh run dirs from `configs/hex7_*.toml` variants (start with `hex7_short`; at most 3 variants, e.g. sims or net size, chosen from M10c's numbers; the net size must be one M12 timed within budget). Every few hours, and at the end, run `hexaz.arena` for the latest checkpoint vs `baseline` in both swap modes (16 openings), and for checkpoints spaced across the run vs each other. Write `docs/TRAINING.md`: each run's config, farm time, games, steps, the curve of win rate vs baseline, and 4–6 candidate checkpoints for the levels with their arena numbers.
 - Acceptance checks (by hand):
   - At least one run's best checkpoint wins ≥ 90% vs the baseline over the paired openings in both swap modes, **or** `docs/TRAINING.md` says the bar wasn't met and which snapshot is best (Q8).
@@ -552,7 +552,7 @@ runs/<run>/
   - `load_levels` rejects: non-increasing steps, `sims > max_sims`, `sims = 0`, `sims = 2.5`, `temperature = -1`, `temperature = nan`, `swap_modes = ["on", "on"]`, `swap_modes = ["maybe"]`, a missing checkpoint, a checkpoint with `board_size` 5 when the file says 4, an unknown key (exit 2 from `main`).
 - Depends on: M11, M12, M14
 
-### M20b: Pick and qualify the shipped levels · impl: claude · tests: none
+### M20b: Pick and qualify the shipped levels · impl: keith · tests: none
 - Build: from M15's candidates of the chosen run, write `configs/levels_hex7.toml` (Beginner low sims, e.g. 8, and temperature ≥ 0.5; all `sims <= max_sims_7`), run `scripts/pick_levels.py --levels configs/levels_hex7.toml --out web/models --report docs/levels_report.json`, and record the table (with the openings count and seed) in `docs/LEVELS.md`. If gaps fail, retune (other steps or sims of the same run; same `openings` and `seed`) at most twice. This replaces M19's dev manifest; `hex7_dev.onnx` stays until M21.
 - Acceptance checks (by hand):
   - `pick_levels.py` exits 0 and `web/models/` holds the four levels and the manifest; commit them.
@@ -569,7 +569,7 @@ runs/<run>/
   - By hand: `python -m http.server` one level above `web/` and the full M19 flow works at `/web/`.
 - Depends on: M19, M20b
 
-### M22: Deploy and live verification · impl: claude · tests: none
+### M22: Deploy and live verification · impl: keith · tests: none
 - **External dependency (owner: the user):** how the exhibit joins the AI Playground on keithbsmith.com (a link, an iframe, or a subpath rewrite) and, for the last two, access to that site's repo or Vercel project; plus a second Vercel project for staging (same repo, same `vercel.json`) with a stable URL (its production domain, e.g. `hex-staging.<something>.vercel.app`). Completion check for the dependency: the user's answers recorded in `_dev/DECISIONS.md`. Claude asks for them in STATUS.md as soon as M21 starts, and M22 waits for them.
 - Build: deploy the repo to Vercel (production: only the qualified M20b release); do the agreed AI Playground integration; fill in `docs/DEPLOY.md`'s integration section and a "Cache-turnover test" section.
 - Acceptance checks (by hand, recorded in `docs/DEPLOY.md`):
