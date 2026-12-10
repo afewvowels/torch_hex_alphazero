@@ -58,7 +58,7 @@
     },
     "M1": {
       "title": "Hex rules \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 2,
       "escalations": 0,
@@ -378,6 +378,8 @@
     }
   },
   "events": [
+    "2026-12-10 19:25  M1: _dev compacted for the next milestone: REVIEW + STATUS 42 KB -> 22 KB (history in _dev/archive/)",
+    "2026-12-10 19:25  M1: VERDICT APPROVED",
     "2026-12-10 19:25  M1: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-10 19:25  M1: LANE: reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
     "2026-12-10 19:23  M1: codex first pass recommends CHANGES",

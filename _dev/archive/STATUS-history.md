@@ -4,3 +4,36 @@
 - The fresh-clone setup and import check is tracked in PROMISES.md for M1 (R3).
 - Round 6: I couldn't run the tests or `bash -n`, so the orchestrator's run is the first evidence for the R21–R24 changes.
 - The malformed-argument rejection reuses the reason `missing test` (SPEC §2.1 has no other reason that fits), so no new name is needed.
+
+<!-- archived after M1 -->
+## Changes per milestone (archived)
+### M0 (escalation)
+
+- Cleared inherited `NODE_OPTIONS` so `--test-only` cannot skip a failing JavaScript test (R17, R20).
+- Cleared `NODE_TEST_CONTEXT` to keep Node in its normal top-level test-runner mode and `PYTEST_PLUGINS` to prevent inherited plugin imports from altering pytest collection or execution.
+- Disabled `failglob` before expanding the JavaScript test paths so Python-only trees pass without a Bash glob diagnostic (R19).
+- Added `tests/test_referee_node_environment.py` with the R18 regression and a Python-only case with inherited `failglob`. Both reproduced their respective issues before the fix.
+- Ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test`. Pytest passed 98 tests and skipped 2 (the system Python fallback and editable-install checks). Node passed 1 test.
+- No promises were due for M0 and no new work was deferred.
+
+### M0 (escalation)
+
+- Cleared inherited `PYTEST_ADDOPTS` in `scripts/referee.sh` so collection-only options cannot turn a failing suite into a pass (R13, R16).
+- Added `tests/test_referee_environment.py` for R14. It reproduced exit 0 and `RESULT: PASS` before the fix and now verifies exit 1 and `RESULT: FAIL (pytest)`.
+- Documented the referee's milestone test-file exemptions in `README.md` (R15).
+- Ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test`. Pytest passed 96 tests and skipped 2 (the system Python fallback and editable-install checks). Node passed 1 test.
+- No promises were due for M0. The existing M1 promises remain open.
+
+### M0 (escalation, takeover)
+
+- Fixed `hexaz/runio.py` so a failed exclusive temp-file open cannot delete another writer's file. Cleanup still removes a temp file this call opened if writing or syncing fails.
+- Added `tests/test_runio_temp_collision.py` and ran the regression directly. `node --test` also passed (one test).
+- Found no decision or review files and no promises due.
+
+### M0 (escalation)
+
+- Made `scripts/referee.sh` executable so the documented invocation works.
+- Fixed float-key validation in `hexaz/config.py` to raise a key-naming `ValueError` for integers too large to convert to float. Added `tests/milestones/test_M0.py` to cover this case and satisfy the referee's M0 test-file check.
+- Ran the new regression test directly and `node --test` separately. Both passed. In a fresh local clone, installed the project in editable mode using the cached setuptools wheel and imported `hexaz` from `/tmp`.
+- No review or decision files were present, and no promises were due.
+

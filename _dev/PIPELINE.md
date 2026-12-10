@@ -10,7 +10,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
 |---|---|---|---|---|---|
 | M0 Project skeleton, config, storage helper | done | 1 | 1 | 0 | RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed) |
-| M1 Hex rules · impl: junior · tests: junior | review | 1 | 2 | 0 | RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed) |
+| M1 Hex rules · impl: junior · tests: junior | done | 1 | 2 | 0 | RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed) |
 | M2 Canonical encoding and augmentation · im | implement | 0 | 0 | 0 |  |
 | M3 Exact solver (≤ 4x4) · impl: junior · te | implement | 0 | 0 | 0 |  |
 | M4a Rules fixtures (games, encode) · impl: j | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 19:25  M1: _dev compacted for the next milestone: REVIEW + STATUS 42 KB -> 22 KB (history in _dev/archive/)
+- 2026-12-10 19:25  M1: VERDICT APPROVED
 - 2026-12-10 19:25  M1: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-10 19:25  M1: LANE: reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
 - 2026-12-10 19:23  M1: codex first pass recommends CHANGES
