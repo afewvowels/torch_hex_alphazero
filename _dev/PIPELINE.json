@@ -70,9 +70,9 @@
     },
     "M2": {
       "title": "Canonical encoding and augmentation \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "implement",
+      "phase": "review",
       "attempts": 2,
-      "review_rounds": 0,
+      "review_rounds": 1,
       "escalations": 0,
       "last_ftest": "RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed)",
       "base_commit": "d7c691cb43a688593e4a7f89dd66db5106dfd3e6",
@@ -379,6 +379,8 @@
     }
   },
   "events": [
+    "2026-12-10 19:34  M2: codex first pass recommends CHANGES",
+    "2026-12-10 19:32  M2: review round 1 by codex or gemini then claude",
     "2026-12-10 19:32  M2: claude exited 0; orchestrator ftest -> RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed)",
     "2026-12-10 19:30  M2: claude attempt 2/3",
     "2026-12-10 19:30  M2: claude exited 0; orchestrator ftest -> RESULT: M2 FAILED (1 failed, 189 passed, 2 skipped)",

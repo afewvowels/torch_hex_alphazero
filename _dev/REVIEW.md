@@ -39,3 +39,13 @@ Blocking: nothing.
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R27 (nit, optional).** The comment above `NEIGHBOR_OFFSETS` in `hexaz/game.py` says `(n-1,n-2)` and `(n-2,n-1)` are not neighbours. Their difference is `(-1,+1)`, which appears in the correct offset table directly below. Correct the example so it can be used as a reference for the JS port.  _(from Codex's first pass)_ — DONE (M2): the comment now names `(n-2,n-2)`–`(n-1,n-1)`.
 
+
+## Codex — 2026-12-10 — after M2 (first pass)
+
+The M2 implementation follows the §2.3 side-to-move encoding, including the terminal frame. Action maps and policy decoding transpose for White, the terminal mask is zero, and rotation preserves SWAP. I checked the NumPy calls against the offline NumPy 2.5.5 docs. The independent pytest and Node run passed (190 passed, 2 skipped, Node 1 passed). The due M2 promise is ticked, and the four promised checks are present. No DECISIONS.md was present.
+
+- **R31 (test, for Claude).** `tests/milestones/test_M2.py::test_rule_planes` covers accepting SWAP but skips White declining it with a cell move. The rotated-game check compares two calls to the same encoder, so both can carry the same incorrect plane 3. Add a rule-on case with moves `[2, 0]` that expects plane 2 all ones and plane 3 all zeros. An in-memory mutation that lit plane 3 after an ordinary second move passed all 72 targeted M2 and game tests.
+- **R32 (test, for Claude).** `tests/milestones/test_M2.py::test_augment_twice_is_identity_and_keeps_swap` and `tests/test_game.py::test_augment_rejects_bad_shapes_and_leaves_inputs` miss shared storage and can miss in-place mask writes. Object identity accepts views, two rotations can undo the first write, and the unit test uses a symmetric all-ones mask. An in-memory variant of `hexaz/game.py::augment_rot180` that returned a reversed planes view and rotated the mask through an alias passed the same 72 tests. Snapshot all three asymmetric inputs before the first call, check them immediately afterward, and assert each output has independent storage. An in-place mask rotation would corrupt the replay sample if augmentation receives views into the buffer.
+- **R33 (nit, optional).** The terminal connectivity bullet in `_dev/SPEC.md` (M2) conflicts with §2.3 and `hexaz/game.py::HexState.encode`. In the terminal loser's frame, the winner in plane 1 connects left to right. Update the wording to match the test's `planes[1].T` top-to-bottom assertion and its separate check in the winner's frame.
+
+Recommendation — CHANGES for R31 and R32.
