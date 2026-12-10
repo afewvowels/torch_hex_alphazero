@@ -38,9 +38,9 @@
   "milestones": {
     "M0": {
       "title": "Project skeleton, config, storage helpers, referee \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "fix_review",
+      "phase": "review",
       "attempts": 2,
-      "review_rounds": 1,
+      "review_rounds": 2,
       "escalations": 0,
       "last_ftest": "RESULT: M0 PASSED (# duration_ms 78.372222)",
       "base_commit": "9ac5df743a1cc2550977b9851a1d4bebe50fefa7",
@@ -377,6 +377,8 @@
     }
   },
   "events": [
+    "2026-12-10 16:38  M0: codex first pass recommends CHANGES",
+    "2026-12-10 16:37  M0: review round 2 by codex or gemini then claude",
     "2026-12-10 16:37  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 78.372222)",
     "2026-12-10 16:35  M0: claude attempt 2/3 (fixing review items)",
     "2026-12-10 16:35  M0: VERDICT CHANGES",
