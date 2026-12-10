@@ -77,12 +77,25 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R15 (nit, optional).** `README.md`, Tests section. The milestone file requirement is stated without its exemptions, and the preceding sentence uses exempt milestone M10c as an example. Qualify the requirement with the no-test milestone exceptions in SPEC §2.1.  _(from Codex's first pass)_ — DONE (M0)
 
 
-## Codex — 2026-12-10 — after M0 (first pass)
+## Claude — 2026-12-10 — after M0
 
-The prescribed pytest and Node command exited 0 with 96 pytest tests passed, two skipped, and one Node test passed. The skips were the system Python fallback and the editable-install import from another directory. The existing M1 promises cover those checks. No open promise is due in M0. No DECISIONS.md is present.
+I re-read the round-4 changes: `scripts/referee.sh` (`unset PYTEST_ADDOPTS`), `tests/test_referee_environment.py`, and README. I checked them against SPEC §2.1 and the M0 checks. There's no DECISIONS.md. R13, R15 and R16 are correctly fixed. The new test is the R14 case (`FAILING_PY` under `PYTEST_ADDOPTS=--collect-only` must give exit 1 and `RESULT: FAIL (pytest)`). This session again blocks every Python/Node/compound shell command, so I couldn't run the test command. My evidence is the orchestrator's run (`RESULT: M0 PASSED`) and Codex's local run (96 passed, 2 skipped, node 1/1).
 
-- **R17.** `scripts/referee.sh`, top-level Node invocation. In a copied tree with a passing M0 Python test and a JavaScript test whose body throws, `NODE_OPTIONS=--test-only bash scripts/referee.sh M0` exited 0 with `RESULT: PASS` on Node 22.5.1. Node skipped the failing test body. The same tree with the option unset exited 1 with `RESULT: FAIL (node)`. Clear `NODE_OPTIONS` for the Node test subprocess so inherited runner defaults cannot suppress JavaScript tests.
-- **R18 (test, for Claude).** `tests/test_referee.py::test_failing_node` checks a failure under normal options. Add a copied-tree case with the same failing JS fixture and child environment `NODE_OPTIONS=--test-only`. Assert exit 1 and final line `RESULT: FAIL (node)`. This guards the false pass from R17 while keeping the ordinary failure case.
-- **R19 (nit, optional).** `scripts/referee.sh`, top-level `JS_TESTS` assignment. With `BASHOPTS=failglob` inherited and no matching JavaScript tests, Bash emits a glob error before the script prints `RESULT: PASS`. Disable `failglob` for this expansion so a Python-only tree follows the expected no-match path quietly.
+Codex items: I agree with R17, and it blocks. In round 3 I called `unset NODE_OPTIONS` an optional nit. Codex has now shown a real false pass: `--test-only` skips a throwing JS test and the referee prints `RESULT: PASS`. That's the same kind of bug as R13, so it can't stay optional. R19 is fine as an optional nit.
 
-Blocking item: R17.
+- **R20 (with R17).** `scripts/referee.sh`: add `unset NODE_OPTIONS` next to `unset PYTEST_ADDOPTS`, and extend the comment to cover both, e.g. "inherited runner options that can skip tests". Then add the R18 case (below) to `tests/test_referee_environment.py`. It's an ordinary unit test, like the R14 case, so the implementer may write it. While you're there, audit the remaining inherited-environment cases once, so we stop finding them one per round. `PYTHONSAFEPATH`/`PYTHONPATH` don't change pass/fail. `PYTEST_PLUGINS` and `NODE_TEST_CONTEXT` could. Unsetting `NODE_TEST_CONTEXT` is cheap: when it's set, node runs the files as child-test reporters. List anything else you unset in STATUS.md with a one-line reason. The audit itself is (nit, optional); the `NODE_OPTIONS` fix is not.
+
+Test items (for Claude, not blocking):
+- R18: Agreed. Use `make_tree` with `{"tests/milestones/test_M0.py": PASSING_PY, "web/test/x.test.js": FAILING_JS}` and `env={**os.environ, "NODE_OPTIONS": "--test-only"}`. It must give exit 1 and a last line of `RESULT: FAIL (node)`. R17 needs exactly this as its regression test, so R20 asks the implementer to add it together with the fix.
+
+Answers to the implementer's UNSURE items:
+- The fresh-clone setup and import check is still in PROMISES (M1). It isn't due in M0.
+
+Promises: nothing open is due by M0. Both open entries are due in M1.
+
+Blocking: R17 + R20 (one `unset` line in `referee.sh` plus one test case).
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R17.** `scripts/referee.sh`, top-level Node invocation. In a copied tree with a passing M0 Python test and a JavaScript test whose body throws, `NODE_OPTIONS=--test-only bash scripts/referee.sh M0` exited 0 with `RESULT: PASS` on Node 22.5.1. Node skipped the failing test body. The same tree with the option unset exited 1 with `RESULT: FAIL (node)`. Clear `NODE_OPTIONS` for the Node test subprocess so inherited runner defaults cannot suppress JavaScript tests.  _(from Codex's first pass)_
+- **R19 (nit, optional).** `scripts/referee.sh`, top-level `JS_TESTS` assignment. With `BASHOPTS=failglob` inherited and no matching JavaScript tests, Bash emits a glob error before the script prints `RESULT: PASS`. Disable `failglob` for this expansion so a Python-only tree follows the expected no-match path quietly.  _(from Codex's first pass)_
+
