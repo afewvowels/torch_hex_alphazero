@@ -39,7 +39,7 @@
     "M0": {
       "title": "Project skeleton, config, storage helpers, referee \u00b7 impl: claude \u00b7 tests: junior",
       "phase": "implement",
-      "attempts": 2,
+      "attempts": 3,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
@@ -369,6 +369,8 @@
     }
   },
   "events": [
+    "2026-12-10 16:18  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
+    "2026-12-10 16:17  M0: claude attempt 3/3",
     "2026-12-10 16:17  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
     "2026-12-10 16:16  M0: claude attempt 2/3",
     "2026-12-10 16:16  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
