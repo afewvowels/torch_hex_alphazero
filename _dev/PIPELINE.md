@@ -3,13 +3,13 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-10 16:16
+**Updated:** 2026-12-10 16:17
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
 | Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
 |---|---|---|---|---|---|
-| M0 Project skeleton, config, storage helper | implement | 1 | 0 | 0 | RESULT: M0 FAILED (/usr/bin/python3: No module named pytest) |
+| M0 Project skeleton, config, storage helper | implement | 2 | 0 | 0 | RESULT: M0 FAILED (/usr/bin/python3: No module named pytest) |
 | M1 Hex rules · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M2 Canonical encoding and augmentation · im | implement | 0 | 0 | 0 |  |
 | M3 Exact solver (≤ 4x4) · impl: junior · te | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 16:17  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
+- 2026-12-10 16:16  M0: claude attempt 2/3
 - 2026-12-10 16:16  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
 - 2026-12-10 16:11  M0: claude attempt 1/3
 - 2026-12-10 16:11  run started (M0 to M0)

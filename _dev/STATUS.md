@@ -3,8 +3,26 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Project skeleton, config, storage helpers, referee | implemented, **tests not run by implementer** (see UNSURE 1) | attempt 1 |
+| M0 Project skeleton, config, storage helpers, referee | implemented, **blocked by the environment** (see "Attempt 2" and UNSURE 1) | attempt 2: no code changes |
 | M1 … M22 | not started | |
+
+## M0 attempt 2 (2026-12-10): blocked by the environment, not by the code
+- The attempt 1 failure, `/usr/bin/python3: No module named pytest`, comes from the machine. The orchestrator runs
+  `python3 -m pytest -q` with the system interpreter, and pytest isn't installed there. numpy isn't installed either:
+  `docs.py py numpy` reports `NOT FOUND: numpy`. No change inside the repo can fix this. The only "fix" would be
+  vendoring or faking a `pytest` module in the repo root, and I won't do that: it would game the referee.
+- In this session I still can't run `python3 -m pytest -q`, `node --test`, `python3 -m pip ...`, or a venv setup.
+  They all "require approval", and nobody is here to approve them. So I couldn't install pytest either.
+- I re-read `hexaz/config.py`, `hexaz/runio.py`, `scripts/referee.sh` and `tests/test_*.py` against SPEC §2.1–2.5 and
+  the M0 acceptance checks. I found nothing to change, so there are **no code changes in attempt 2**.
+- **Needed from the user / orchestrator (one of these):**
+  1. Install pytest for the system interpreter: `sudo apt install python3-pytest` or `python3 -m pip install --user pytest`.
+     That's enough for M0, since M0 code and tests are stdlib-only.
+  2. Better: do the SPEC §2.1 setup (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .`)
+     and change the orchestrator's test command to `.venv/bin/python -m pytest -q && node --test`, or to `scripts/referee.sh M0`.
+     From M1/M2 on, numpy and torch are needed anyway, and the system python3 has neither.
+  3. Allow `python3 -m pytest`, `node --test` and `pip` in this automated session's permissions, so the implementer can run
+     the tests and set up the environment.
 
 ## M0: what changed (attempt 1)
 New files:
@@ -20,7 +38,8 @@ New files:
 New names not in SPEC §2: `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
 
 ## UNSURE
-1. **I couldn't run the tests.** In this automated session every command that runs tests was blocked by the permission system (`python3 -m pytest -q`, `pytest -q`, `node --test`, `bash scripts/referee.sh` all "require approval", and nobody was there to approve). I checked the code and tests carefully by reading them, but they haven't been executed. The orchestrator's re-run is the first real result.
+1. **I couldn't run the tests (attempts 1 and 2).** Attempt 2 adds this: the orchestrator's system `python3` has no pytest
+   (and no numpy or torch), so its run can't pass until that's fixed. See "M0 attempt 2" above. Attempt 1 noted: in this automated session every command that runs tests was blocked by the permission system (`python3 -m pytest -q`, `pytest -q`, `node --test`, `bash scripts/referee.sh` all "require approval", and nobody was there to approve). I checked the code and tests carefully by reading them, but they haven't been executed. The orchestrator's re-run is the first real result.
 2. **`scripts/referee.sh` is not executable yet.** `chmod +x` was blocked as well. The tests call it with `bash …` so they don't depend on the mode bit, but `scripts/referee.sh M<n>` (README, SPEC) needs it. Please run `chmod +x scripts/referee.sh` (or `git update-index --chmod=+x scripts/referee.sh` once it's staged) before committing.
 3. **By-hand check not done:** "fresh clone + §2.1 setup + `cd /tmp && <repo>/.venv/bin/python -c "import hexaz"`" needs venv/pip (and a torch download), which this session couldn't run. `tests/test_skeleton.py::test_import_from_other_cwd` runs the same import from a temp cwd with `sys.executable`, and skips if hexaz isn't installed for that interpreter. This still needs doing by hand.
 4. `tests/milestones/test_M0.py` is for the test-writer (junior), so I didn't create it. Until it exists, `scripts/referee.sh M0` reports `RESULT: FAIL (missing test)`, which is the intended behaviour.
