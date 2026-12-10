@@ -14,8 +14,11 @@ fail() {
     exit 1
 }
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)" || fail "missing root"
-cd "$ROOT" || fail "missing root"
+# CDPATH is unset so `cd` neither searches other dirs nor prints the path (R1).
+# The `missing root` reason is a guard only (STATUS.md lists it as a new name).
+unset CDPATH
+ROOT="$(cd -- "$(dirname -- "$0")/.." && pwd)" || fail "missing root"
+cd -- "$ROOT" || fail "missing root"
 
 MILESTONE="${1:-}"
 

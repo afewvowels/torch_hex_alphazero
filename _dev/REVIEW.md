@@ -11,8 +11,8 @@ Test items (for Claude, not blocking):
 - R4: Agreed. A recording `python3` wrapper first on `PATH` (delegating to `sys.executable`) makes the fallback test run under the docs venv instead of skipping. To add later.
 - R5: Agreed. Injecting a failure at `os.fsync` (through `hexaz.runio.os`) for `atomic_write_bytes` and `publish_no_replace` pins the fsync requirement. To add later.
 
-- **R6 (nit, optional).** `scripts/referee.sh`, root discovery: `fail "missing root"` adds a reason that isn't in §2.1's `<pytest|node|missing test>` set. Keeping it as a guard is fine. List it in STATUS.md as a new name (SPEC §2 rule), or drop the `|| fail` on the `ROOT=` line once R1's fix makes it unreachable in practice.
-- **R7 (nit, optional).** `_dev/STATUS.md`, UNSURE section: it's now stale and contradicts itself. The "Current M0 blocker" paragraph says pytest is missing, and items 2 and 4 are resolved. Collapse it to what's still open: the by-hand check, which is now a PROMISES entry for M1.
+- **R6 (nit, optional).** `scripts/referee.sh`, root discovery: `fail "missing root"` adds a reason that isn't in §2.1's `<pytest|node|missing test>` set. Keeping it as a guard is fine. List it in STATUS.md as a new name (SPEC §2 rule), or drop the `|| fail` on the `ROOT=` line once R1's fix makes it unreachable in practice. — DONE (M0)
+- **R7 (nit, optional).** `_dev/STATUS.md`, UNSURE section: it's now stale and contradicts itself. The "Current M0 blocker" paragraph says pytest is missing, and items 2 and 4 are resolved. Collapse it to what's still open: the by-hand check, which is now a PROMISES entry for M1. — DONE (M0)
 
 Answers to the implementer's UNSURE items:
 - 0: The orchestrator's run passed under the docs venv, so that interpreter is ≥ 3.11 (`tomllib` imported) and has a working pytest.
@@ -24,5 +24,5 @@ Answers to the implementer's UNSURE items:
 Blocking: R1 only (Codex).
 
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
-- **R1.** `scripts/referee.sh`, top-level `ROOT` assignment. Running `CDPATH=. bash scripts/referee.sh M0` from the checkout returns `RESULT: FAIL (missing root)` before running tests. Bash's `cd` prints the resolved path when it uses `CDPATH`, so the assignment captures that path and the second copy printed by `pwd`. A search directory in `CDPATH` can also redirect the relative lookup. Clear `CDPATH` for the root-discovery `cd` so the referee resolves the checkout from its own path.  _(from Codex's first pass)_
+- **R1.** `scripts/referee.sh`, top-level `ROOT` assignment. Running `CDPATH=. bash scripts/referee.sh M0` from the checkout returns `RESULT: FAIL (missing root)` before running tests. Bash's `cd` prints the resolved path when it uses `CDPATH`, so the assignment captures that path and the second copy printed by `pwd`. A search directory in `CDPATH` can also redirect the relative lookup. Clear `CDPATH` for the root-discovery `cd` so the referee resolves the checkout from its own path.  _(from Codex's first pass)_ — DONE (M0)
 

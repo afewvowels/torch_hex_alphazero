@@ -3,8 +3,20 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Project skeleton, config, storage helpers, referee | implemented; full suite not yet run by me | The test command now uses the docs venv (`/home/keith/ai-projects/docs/venv/bin/python`), so the old "no pytest" blocker should be gone for the orchestrator. This session still couldn't run it (see round 2, attempt 1). |
+| M0 Project skeleton, config, storage helpers, referee | implemented; review round 1 fixes done (R1, R6, R7) | The orchestrator's last run passed (91 passed, 2 skipped, node 1/1). This session couldn't run tests after the R1 fix (see round 2, fix 1). |
 | M1 … M22 | not started | |
+
+## M0 round 2, fix 1 (2026-12-10): review items R1, R6, R7
+- **R1** `scripts/referee.sh`: `unset CDPATH` before root discovery (plus `cd --` / `dirname --`). With `CDPATH` set, bash's
+  `cd` printed the path (so `ROOT` held two lines → `missing root`) or jumped to a `CDPATH` dir that also has `scripts/`.
+  Unsetting it affects only the referee's own shell.
+- New test `tests/test_referee.py::test_cdpath_does_not_break_root_discovery` (what R2 suggested): runs
+  `bash scripts/referee.sh M0` inside the fake tree with `CDPATH=.` and with `CDPATH=<decoy dir>` (the decoy has `scripts/`
+  and a failing test); both must end `RESULT: PASS`. By reading, the old script fails both (`missing root` / `missing test`).
+- **R6**: kept the `missing root` guard and listed it as a new name (below).
+- **R7**: collapsed the UNSURE section to what's still open.
+- I couldn't run anything: the test command, `pytest` alone and even a plain `bash -c` all "require approval" here.
+- No promises due for M0 (the only open one is due in M1); nothing new deferred.
 
 ## M0 round 2, attempt 1 (2026-12-10): no code changes, tests not run by me
 - The orchestrator's test command changed to `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test`.
@@ -81,19 +93,14 @@ New files:
 - Empty `tests/fixtures/`, `tests/milestones/`, `web/test/` (each with `.gitkeep`), `web/package.json`.
 - Tests: `tests/test_config.py`, `tests/test_runio.py`, `tests/test_referee.py` (fake trees in `tmp_path` with a `.venv/bin/python` wrapper that records it was used, so the interpreter rule is checked too; also a no-venv `python3` fallback case, other-cwd cases with a decoy `tests/` in the cwd, a relative script path, slow tests excluded, and a JS-only milestone test), `tests/test_skeleton.py`, `web/test/package.test.js`. These cover every M0 acceptance check in SPEC except the by-hand one.
 
-New names not in SPEC §2: `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
+New names not in SPEC §2: the referee failure reason `missing root` (a guard: `RESULT: FAIL (missing root)` if the script can't `cd` to its own repo root; unreachable in practice after R1), `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
 
 ## UNSURE
 
-0. **(round 2, attempt 1) I couldn't run the tests.** This automated session's permissions block running Python and Node, so the suite hasn't been run under the docs venv by me. Also unknown: the docs venv's Python version. It needs ≥ 3.11 for `tomllib`, but I couldn't check it. Its pytest version is unknown too. Item 3 (the by-hand fresh-clone check) is still open.
-
-**Current M0 blocker (escalation).** The takeover ran `python3 -m pytest -q && node --test` and reproduced `/usr/bin/python3: No module named pytest`. No local pytest installation or cached wheel was available, and the sandbox could not resolve PyPI. The full pytest suite and complete documented dependency setup still need verification in M0. The notes below describe the earlier attempts. Items 2 and 4 were resolved during escalation, and the offline editable import partially verifies item 3.
-
-1. **I couldn't run the tests (attempts 1, 2 and 3).** In attempt 3, `pip install` and `py_compile` were blocked as well. Attempt 2 adds this: the orchestrator's system `python3` has no pytest
-   (and no numpy or torch), so its run can't pass until that's fixed. See "M0 attempt 2" above. Attempt 1 noted: in this automated session every command that runs tests was blocked by the permission system (`python3 -m pytest -q`, `pytest -q`, `node --test`, `bash scripts/referee.sh` all "require approval", and nobody was there to approve). I checked the code and tests carefully by reading them, but they haven't been executed. The orchestrator's re-run is the first real result.
-2. **`scripts/referee.sh` is not executable yet.** `chmod +x` was blocked as well. The tests call it with `bash …` so they don't depend on the mode bit, but `scripts/referee.sh M<n>` (README, SPEC) needs it. Please run `chmod +x scripts/referee.sh` (or `git update-index --chmod=+x scripts/referee.sh` once it's staged) before committing.
-3. **By-hand check not done:** "fresh clone + §2.1 setup + `cd /tmp && <repo>/.venv/bin/python -c "import hexaz"`" needs venv/pip (and a torch download), which this session couldn't run. `tests/test_skeleton.py::test_import_from_other_cwd` runs the same import from a temp cwd with `sys.executable`, and skips if hexaz isn't installed for that interpreter. This still needs doing by hand.
-4. `tests/milestones/test_M0.py` is for the test-writer (junior), so I didn't create it. Until it exists, `scripts/referee.sh M0` reports `RESULT: FAIL (missing test)`, which is the intended behaviour.
-5. The referee treats pytest exit code 5 ("no tests collected") as `FAIL (pytest)`. The repo always has tests, so this only matters for empty fake trees.
-6. Repo-root `node --test` (the orchestrator's command) uses Node's default globs, which include `**/test/**/*.js`. Once a `.venv/` exists in the repo, any `test/` folders with `.js` files inside site-packages could be picked up. There aren't any today, but if that ever happens the fix is to run `node --test web/test/` (as the referee does).
-7. `pyproject.toml` lists no `dependencies` (they're in `requirements.txt`, per §2.1), so `pip install -e .` doesn't pull torch a second time.
+1. **(round 2, fix 1) I couldn't run the tests myself.** This session again blocked every command that runs Python, Node or
+   bash. The R1 fix and its new test were checked by reading only; the orchestrator's re-run is the first real result.
+2. **By-hand fresh-clone check** (§2.1 setup, then `cd /tmp && <repo>/.venv/bin/python -c "import hexaz"`): still open;
+   now tracked in PROMISES.md as due in M1 (R3).
+3. The referee treats pytest exit code 5 ("no tests collected") as `FAIL (pytest)` (reviewer agreed).
+4. Repo-root `node --test` (the orchestrator's command) could pick up `.js` files under `**/test/**` once a `.venv/` exists in
+   the repo; if that happens, the orchestrator command should become `node --test web/test/` (reviewer agreed: nothing to do in M0).

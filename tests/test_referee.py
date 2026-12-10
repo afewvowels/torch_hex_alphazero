@@ -1,5 +1,6 @@
 """scripts/referee.sh, run on fake trees (never on the real repo, to avoid recursion)."""
 
+import os
 import shlex
 import shutil
 import subprocess
@@ -178,6 +179,24 @@ def test_other_cwd_same_result(tmp_path, files, milestone, expected):
         ["bash", str(rel), milestone], cwd=elsewhere, capture_output=True, text=True, timeout=300
     )
     assert (proc.returncode, proc.stdout.strip().splitlines()[-1]) == expected, proc.stdout
+
+
+@pytest.mark.parametrize("cdpath_kind", ["dot", "decoy"])
+def test_cdpath_does_not_break_root_discovery(tmp_path, cdpath_kind):
+    # R1: `cd` with CDPATH prints the path (polluting ROOT) and may jump to another dir.
+    root = make_tree(tmp_path / "repo", {"tests/milestones/test_M0.py": PASSING_PY})
+    decoy = tmp_path / "decoy"
+    (decoy / "scripts").mkdir(parents=True)  # decoy/scripts/.. would be a wrong root
+    (decoy / "tests").mkdir()
+    (decoy / "tests" / "test_decoy.py").write_text(FAILING_PY)
+    cdpath = "." if cdpath_kind == "dot" else str(decoy)
+    env = {**os.environ, "CDPATH": cdpath}
+    proc = subprocess.run(
+        ["bash", "scripts/referee.sh", "M0"],
+        cwd=root, env=env, capture_output=True, text=True, timeout=300,
+    )
+    last = proc.stdout.strip().splitlines()[-1]
+    assert (proc.returncode, last) == (0, "RESULT: PASS"), proc.stdout + proc.stderr
 
 
 def test_real_referee_constants():
