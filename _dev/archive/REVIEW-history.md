@@ -286,3 +286,48 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R27 (nit, optional).** The comment above `NEIGHBOR_OFFSETS` in `hexaz/game.py` says `(n-1,n-2)` and `(n-2,n-1)` are not neighbours. Their difference is `(-1,+1)`, which appears in the correct offset table directly below. Correct the example so it can be used as a reference for the JS port.  _(from Codex's first pass)_ — DONE (M2): the comment now names `(n-2,n-2)`–`(n-1,n-1)`.
 
 
+
+<!-- first-pass reviews of M3, superseded by the final review -->
+## Codex — 2026-12-10 — after M3 (first pass)
+
+The solver's negamax, terminal handling, memo key, size guard, and move ordering match SPEC §2.3 and M3 on reachable positions. The board determines connectivity and the location of the opening stone when SWAP is available, so those facts require no extra cache fields. The offline NumPy docs cover the array methods used by the solver and the new tests. No promises are due by M3.
+
+- **R34 (test, for Claude).** In `tests/milestones/test_M3.py::test_100_random_3x3_positions_match_independent_minimax`, all 100 games run to completion before the comparison. `_independent_value` then returns `False` immediately, so none of those comparisons invokes minimax. I verified that replacing the test's `solve` with one that returns `False` for every nonempty 3×3 position with swap off still passes this check. Sample 100 nonterminal positions at seeded ply cutoffs in both rule modes and assert that both oracle outcomes occur. Include sampled positions after a taken swap and after a declined swap.
+- **R35 (test, for Claude).** In `tests/milestones/test_M3.py::test_4x4_positions_with_four_or_more_stones_solve_under_10s`, each result is checked only for type and elapsed time. I verified that returning `True` for every nonterminal 4×4 board passes every M3 acceptance test, including `test_empty_4x4_first_player_wins`. Keep the timing check and compare the results against the independent minimax outside the timed interval. Include a fixed nonterminal forced loss to guarantee coverage. With swap off, `[0, 4, 1, 5, 2, 6]` is one such position (the oracle returns `False` and `[]`). White threatens to connect through either 3 or 7, and Black cannot connect on the next move.
+
+Recommendation: CHANGES for R34 and R35. Both are test-owner items.
+
+Independent full suite passed with 203 pytest passes, 2 skips, and 1 Node pass (exit 0). There is no `DECISIONS.md` or Lua test at the supplied path. This review uses the Python M3 acceptance tests and the Node suite.
+
+## Codex — 2026-12-10 — after M3 (first pass)
+
+The solver's negamax, terminal handling, memo key, size guard, and move ordering match SPEC §2.3 and M3 on reachable positions. The board determines connectivity and the location of the opening stone when SWAP is available, so those facts require no extra cache fields. The offline NumPy docs cover the array methods used by the solver and the new tests. No promises are due by M3.
+
+- **R34 (test, for Claude).** In `tests/milestones/test_M3.py::test_100_random_3x3_positions_match_independent_minimax`, all 100 games run to completion before the comparison. `_independent_value` then returns `False` immediately, so none of those comparisons invokes minimax. I verified that replacing the test's `solve` with one that returns `False` for every nonempty 3×3 position with swap off still passes this check. Sample 100 nonterminal positions at seeded ply cutoffs in both rule modes and assert that both oracle outcomes occur. Include sampled positions after a taken swap and after a declined swap.
+- **R35 (test, for Claude).** In `tests/milestones/test_M3.py::test_4x4_positions_with_four_or_more_stones_solve_under_10s`, each result is checked only for type and elapsed time. I verified that returning `True` for every nonterminal 4×4 board passes every M3 acceptance test, including `test_empty_4x4_first_player_wins`. Keep the timing check and compare the results against the independent minimax outside the timed interval. Include a fixed nonterminal forced loss to guarantee coverage. With swap off, `[0, 4, 1, 5, 2, 6]` is one such position (the oracle returns `False` and `[]`). White threatens to connect through either 3 or 7, and Black cannot connect on the next move.
+
+Recommendation: CHANGES for R34 and R35. Both are test-owner items.
+
+Independent full suite passed with 203 pytest passes, 2 skips, and 1 Node pass (exit 0). There is no `DECISIONS.md` or Lua test at the supplied path. This review uses the Python M3 acceptance tests and the Node suite.
+# BRIEF for M3
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M3's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+
+
+The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
+
+> **Not a Factorio mod.** This is a Python/PyTorch training project plus a static JS web page. `ftest.py` and `api.py` don't apply. The referee is `scripts/referee.sh M<n>` (pytest + `node --test`), built in M0. Wherever WORKFLOW.md says "ftest", read "referee".
+
+## Codex — 2026-12-10 — after M3 (first pass)
+
+The solver's negamax, terminal handling, memo key, size guard, and move ordering match SPEC §2.3 and M3 on reachable positions. The board determines connectivity and the location of the opening stone when SWAP is available, so those facts require no extra cache fields. The offline NumPy docs cover the array methods used by the solver and the new tests. No promises are due by M3.
+
+- **R34 (test, for Claude).** In `tests/milestones/test_M3.py::test_100_random_3x3_positions_match_independent_minimax`, all 100 games run to completion before the comparison. `_independent_value` then returns `False` immediately, so none of those comparisons invokes minimax. I verified that replacing the test's `solve` with one that returns `False` for every nonempty 3×3 position with swap off still passes this check. Sample 100 nonterminal positions at seeded ply cutoffs in both rule modes and assert that both oracle outcomes occur. Include sampled positions after a taken swap and after a declined swap.
+- **R35 (test, for Claude).** In `tests/milestones/test_M3.py::test_4x4_positions_with_four_or_more_stones_solve_under_10s`, each result is checked only for type and elapsed time. I verified that returning `True` for every nonterminal 4×4 board passes every M3 acceptance test, including `test_empty_4x4_first_player_wins`. Keep the timing check and compare the results against the independent minimax outside the timed interval. Include a fixed nonterminal forced loss to guarantee coverage. With swap off, `[0, 4, 1, 5, 2, 6]` is one such position (the oracle returns `False` and `[]`). White threatens to connect through either 3 or 7, and Black cannot connect on the next move.
+
+Recommendation: CHANGES for R34 and R35. Both are test-owner items.
+
+Independent full suite passed with 203 pytest passes, 2 skips, and 1 Node pass (exit 0). There is no `DECISIONS.md` or Lua test at the supplied path. This review uses the Python M3 acceptance tests and the Node suite.
+  - `scripts/referee.sh` is committed as mode 100755, so old UNSURE item 2 is resolved.
+  - I found nothing to change, so the code is unchanged.
+- No DECISIONS.md or REVIEW.md exists, and no promises are due. I deferred nothing.
+
