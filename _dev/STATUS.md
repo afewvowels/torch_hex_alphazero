@@ -3,8 +3,25 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Project skeleton, config, storage helpers, referee | implemented, verification blocked | System Python lacks pytest. Node and the temp-file collision regression passed independently. The earlier offline editable import passed. |
+| M0 Project skeleton, config, storage helpers, referee | implemented; full suite not yet run by me | The test command now uses the docs venv (`/home/keith/ai-projects/docs/venv/bin/python`), so the old "no pytest" blocker should be gone for the orchestrator. This session still couldn't run it (see round 2, attempt 1). |
 | M1 … M22 | not started | |
+
+## M0 round 2, attempt 1 (2026-12-10): no code changes, tests not run by me
+- The orchestrator's test command changed to `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test`.
+  That should fix the earlier `/usr/bin/python3: No module named pytest` failure.
+- This session still blocked every command that runs Python or Node: the exact test command, `pytest -q` alone, and even
+  `<docs venv>/bin/python --version` all returned "This command requires approval". Only `docs.py` and git ran.
+  So **I have no test result of my own**. The orchestrator's re-run is the first real one.
+- I re-read every M0 file against SPEC §2.1–2.5 and the M0 acceptance checks, with the docs-venv interpreter in mind:
+  - `python -m pytest` from the repo root puts the root on `sys.path`, so `import hexaz` works without an editable install.
+    `test_import_from_other_cwd` skips when hexaz isn't installed for that interpreter, and that is expected for the docs venv.
+  - In `test_referee.py`, the fake trees' `.venv/bin/python` wrapper execs `sys.executable` (the docs venv, which has pytest).
+    The `python3` fallback test skips because the system `python3` has no pytest.
+  - Run from the repo root, `node --test` finds only `web/test/package.test.js`, the only JS file in the repo.
+    It's ESM through `web/package.json`.
+  - `scripts/referee.sh` is committed as mode 100755, so old UNSURE item 2 is resolved.
+  - I found nothing to change, so the code is unchanged.
+- No DECISIONS.md or REVIEW.md exists, and no promises are due. I deferred nothing.
 
 ## Changes per milestone
 
@@ -67,6 +84,8 @@ New files:
 New names not in SPEC §2: `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
 
 ## UNSURE
+
+0. **(round 2, attempt 1) I couldn't run the tests.** This automated session's permissions block running Python and Node, so the suite hasn't been run under the docs venv by me. Also unknown: the docs venv's Python version. It needs ≥ 3.11 for `tomllib`, but I couldn't check it. Its pytest version is unknown too. Item 3 (the by-hand fresh-clone check) is still open.
 
 **Current M0 blocker (escalation).** The takeover ran `python3 -m pytest -q && node --test` and reproduced `/usr/bin/python3: No module named pytest`. No local pytest installation or cached wheel was available, and the sandbox could not resolve PyPI. The full pytest suite and complete documented dependency setup still need verification in M0. The notes below describe the earlier attempts. Items 2 and 4 were resolved during escalation, and the offline editable import partially verifies item 3.
 
