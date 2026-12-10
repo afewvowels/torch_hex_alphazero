@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** paused: M0: codex used all its tries and ftest still fails (`RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)`). Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.  
 **Updated:** 2026-12-10 16:20
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 16:20  PAUSED: M0: codex used all its tries and ftest still fails (`RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)`). Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.
 - 2026-12-10 16:20  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
 - 2026-12-10 16:19  M0: codex fixes review items (fix 1)
 - 2026-12-10 16:19  M0: codex's work fails ftest - it gets another try
