@@ -1,8 +1,8 @@
 {
   "mod": "torch_hex_alphazero",
   "started": "2026-12-10 16:11",
-  "status": "stopped",
-  "note": "Ctrl+C",
+  "status": "paused",
+  "note": "M5: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n- **Blocking grading bug \u2014 per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle\u2019s values. They never obser. Needs you; resume with --retry.",
   "order": [
     "M0",
     "M1",
@@ -114,18 +114,6 @@
       "base_commit": "8f742ab9a172935d250336da00d652dd2fceb12c",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 0,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 0,
       "test_author": "junior",
       "agent_errors": 0,
@@ -137,7 +125,7 @@
     },
     "M5": {
       "title": "Python MCTS and the search fixture \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review_test",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -145,27 +133,15 @@
       "base_commit": "d272b2e30a844cdcd87986d68c0fe06087e69ae6",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review_test",
-        "counters": {
-          "attempts": 0,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_escalated": true,
       "test_by_tag": true,
-      "test_attempts": 0,
-      "test_esc_tries": 0,
+      "test_attempts": 3,
+      "test_esc_tries": 3,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "Validation passed.\n`tests/milestones/test_M5.py` before M5 is built: exit 2 (it must fail now).\n==================================== ERRORS ====================================\n_________________ ERROR collecting tests/milestones/test_M5.py _________________\nImportError while importing test module '/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/milestones/test_M5.py:39: in <module>\n    from hexaz.mcts import (\nE   ModuleNotFoundError: No module named 'hexaz.mcts'\n=========================== short test summary info ============================\nERROR tests/milestones/test_M5.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 1.16s",
+      "test_feedback": "The test reviewer asked for changes (this list is final):\n- **Blocking grading bug \u2014 per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle\u2019s values. They never observe the implementation\u2019s final edge counters. An implementation can leave an extra visit on a deeper edge in the last batch, or leave equal and opposite W errors on two root edges, and still return the expected trace, root visits, and `q`. This leaves the explicit 64-simulation acceptance check incomplete. [Batching assertions](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:721)\n- **Evaluator fix complete.** All three evaluators are called through `evaluate(states)`, both test doubles are evaluate-only, and both simple evaluators still check raw multi-state output type, shape, and dtype. The noisy-search replay, sampled-index validation, and restoration of both global RNG states remain in place. Every named acceptance scenario is represented. [Evaluator checks](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:150)\n- Fixture regeneration uses `sys.executable` and a fresh temporary tree. I reproduced the expected pre-build exit 2 in 1.35 seconds of pytest time. Full runtime remains unverified until M5 exists. I edited no files. [Fixture regeneration](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:448)\n\nVERDICT: CHANGES",
       "esc_fixes": 0,
-      "test_asked": "1. **NetEvaluator and SearchResult types \u2014 keep.** Both evaluator outputs and `SearchResult.visits` are checked as raw NumPy arrays before their shapes and dtypes are checked. [Evaluator](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:315) \u00b7 [SearchResult](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:641)\n2. **Batching \u2014 keep.** The 4\u00d74 test requires all 64 evaluator leaves and checks the full root visit vector and `64 * q` against the recorded backups. [Batching test](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:584)\n3. **Dirichlet noise \u2014 keep the replay and remove the clean-versus-noisy assertion at line 632.** The replay checks that search uses the reported priors. The extra assertion can reject a compliant search because SPEC leaves the assignment order of Dirichlet components open. I verified a legal assignment where the visit vectors differ but both Q values are exactly `-0.03125`. [Noise test](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:626)\n4. **Sampling \u2014 keep the RNG advancement and replay checks, and validate each returned action.** I ran a sampler that returns `sampled_index - len(visits)` at positive temperatures. It passed because NumPy counts negative indices from the end. Check that every raw return is an integer index in `[0, len(visits))` before conversion or indexing. Save and restore both global RNG states in `finally` around the replay reseeding so the test leaves them unchanged for other tests. [Sampling test](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:666)\n5. **Coverage, safety, and speed \u2014 keep.** All named M5 acceptance scenarios are represented. Fixture regeneration uses one fresh temporary tree and `sys.executable`, with no dependency on outputs from other tests. I reproduced the expected pre-build exit 2 in about 1.4 seconds. Full runtime remains unverified until M5 exists. I edited no files. [Fixture regeneration](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:334)\n\nVERDICT: CHANGES"
+      "test_asked": "- **Blocking grading bug \u2014 per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle\u2019s values. They never observe the implementation\u2019s final edge counters. An implementation can leave an extra visit on a deeper edge in the last batch, or leave equal and opposite W errors on two root edges, and still return the expected trace, root visits, and `q`. This leaves the explicit 64-simulation acceptance check incomplete. [Batching assertions](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:721)\n- **Evaluator fix complete.** All three evaluators are called through `evaluate(states)`, both test doubles are evaluate-only, and both simple evaluators still check raw multi-state output type, shape, and dtype. The noisy-search replay, sampled-index validation, and restoration of both global RNG states remain in place. Every named acceptance scenario is represented. [Evaluator checks](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:150)\n- Fixture regeneration uses `sys.executable` and a fresh temporary tree. I reproduced the expected pre-build exit 2 in 1.35 seconds of pytest time. Full runtime remains unverified until M5 exists. I edited no files. [Fixture regeneration](/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py:448)\n\nVERDICT: CHANGES"
     },
     "M6": {
       "title": "JS MCTS \u00b7 impl: junior \u00b7 tests: junior",
@@ -422,6 +398,19 @@
     }
   },
   "events": [
+    "2026-12-10 22:58  PAUSED: M5: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n- **Blocking grading bug \u2014 per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle\u2019s values. They never obser. Needs you; resume with --retry.",
+    "2026-12-10 22:58  M5: test review: CHANGES",
+    "2026-12-10 22:57  M5: codex reviews the new test",
+    "2026-12-10 22:57  M5: test validation passed",
+    "2026-12-10 22:55  M5: test-writer (claude) attempt 2",
+    "2026-12-10 22:55  M5: test review: CHANGES",
+    "2026-12-10 22:54  M5: codex reviews the new test",
+    "2026-12-10 22:54  M5: test validation passed",
+    "2026-12-10 22:53  M5: test-writer (claude) attempt 1",
+    "2026-12-10 22:53  M5: test review: CHANGES",
+    "2026-12-10 22:52  M5: codex reviews the new test",
+    "2026-12-10 22:52  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
+    "2026-12-10 22:52  run started (M5 to M5)",
     "2026-12-10 22:46  stopped with Ctrl+C (run again to resume)",
     "2026-12-10 22:46  M5: gemini reviews the new test (first pass)",
     "2026-12-10 22:46  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
@@ -488,20 +477,7 @@
     "2026-12-10 22:07  M4b: claude reviews the new test (final say)",
     "2026-12-10 22:07  M4b: codex first pass recommends CHANGES",
     "2026-12-10 22:07  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
-    "2026-12-10 22:06  M4b: codex reviews the new test (first pass)",
-    "2026-12-10 22:06  M4b: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
-    "2026-12-10 22:06  M4b: test validation passed",
-    "2026-12-10 22:06  M4b: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
-    "2026-12-10 22:00  M4b: test-writer (junior) attempt 1",
-    "2026-12-10 22:00  M4b: the test has no [M4b] checks yet - the test-writer goes first",
-    "2026-12-10 22:00  run started (M4b to M4b)",
-    "2026-12-10 21:59  M4a: _dev compacted for the next milestone: REVIEW + STATUS 55 KB -> 43 KB (history in _dev/archive/)",
-    "2026-12-10 21:59  M4a: VERDICT APPROVED",
-    "2026-12-10 21:58  M4a: codex first pass recommends APPROVED",
-    "2026-12-10 21:56  M4a: review round 4 by codex or gemini then claude",
-    "2026-12-10 21:56  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed)",
-    "2026-12-10 21:49  M4a: junior attempt 3/3 (fixing review items)",
-    "2026-12-10 21:49  run started (M4a to M4a)"
+    "2026-12-10 22:06  M4b: codex reviews the new test (first pass)"
   ],
   "first_pass_turn": 1
 }
