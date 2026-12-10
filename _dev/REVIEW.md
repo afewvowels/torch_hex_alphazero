@@ -99,3 +99,12 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R17.** `scripts/referee.sh`, top-level Node invocation. In a copied tree with a passing M0 Python test and a JavaScript test whose body throws, `NODE_OPTIONS=--test-only bash scripts/referee.sh M0` exited 0 with `RESULT: PASS` on Node 22.5.1. Node skipped the failing test body. The same tree with the option unset exited 1 with `RESULT: FAIL (node)`. Clear `NODE_OPTIONS` for the Node test subprocess so inherited runner defaults cannot suppress JavaScript tests.  _(from Codex's first pass)_ — DONE (M0)
 - **R19 (nit, optional).** `scripts/referee.sh`, top-level `JS_TESTS` assignment. With `BASHOPTS=failglob` inherited and no matching JavaScript tests, Bash emits a glob error before the script prints `RESULT: PASS`. Disable `failglob` for this expansion so a Python-only tree follows the expected no-match path quietly.  _(from Codex's first pass)_ — DONE (M0)
 
+## Codex — 2026-12-10 — after M0 (first pass)
+
+Independent run of the requested pytest and Node command passed with 98 pytest tests, two skips, and one Node test. Both open promises are due in M1. No M0 promise is overdue.
+
+- **R21.** `scripts/referee.sh`, top-level milestone exemption check. In a copied tree with a passing M0 test, `bash scripts/referee.sh 'M12 M15'` exits 0 with `RESULT: PASS`. The padded substring pattern accepts the single argument because those two exemptions are adjacent in the list, bypassing SPEC §2.1's milestone-file check. Compare the supplied argument to each exemption token individually. The composite argument should give exit 1 and `RESULT: FAIL (missing test)`.
+- **R22 (test, for Claude).** `tests/test_referee.py::test_similar_names_are_not_exempt` checks partial names but misses a single argument spanning two exemptions. Add `"M12 M15"` to the rejected arguments and retain the cases that confirm real exemptions pass.
+- **R23 (test, for Claude).** The Node fixtures in `tests/test_referee.py::test_failing_node` and `test_passing_node` each create just one matching file. A referee that passes only the first glob match to Node would satisfy these tests and miss failures in later files. Add a fixture with a passing `web/test/a.test.js` and a failing `web/test/z.test.js` and assert exit 1 with `RESULT: FAIL (node)`.
+
+Recommendation: changes for R21. The default test run is green, and the reproduced failure concerns the referee's milestone-file gate.
