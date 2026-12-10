@@ -67,3 +67,26 @@ The required pytest and Node command exited 0 with 100 Python tests passed, two 
 
 VERDICT: APPROVED
 
+
+<!-- first-pass reviews of M1, superseded by the final review -->
+## Codex — 2026-12-10 — after M1 (first pass)
+
+- **R25 (test, for Claude).** In `tests/milestones/test_M1.py`, `test_black_column0_win` and `test_white_row0_win` assert the terminal value but do not check whose turn it is. An in-memory change to `HexState.play` that left the winner to move on terminal states passed all 55 Hex tests. Assert `to_move == WHITE` after the Black win and `to_move == BLACK` after the White win. SPEC §2.3 defines the value from the side to move, and M1 requires the turn to flip on the winning ply.
+- **R26 (test, for Claude).** In `tests/milestones/test_M1.py`, `test_swap_after_one_move` and `test_swap_on_diagonal_keeps_cell_changes_colour` inspect the returned state only. An in-memory change to the SWAP branch of `HexState.play` that additionally cleared the opening stone on the input board passed all 55 Hex tests. Snapshot the original board, move history, turn and winner before SWAP and assert they are unchanged afterward. Check that the returned object is distinct and that the complete resulting board has exactly the expected White stone.
+- **R27 (nit, optional).** The comment above `NEIGHBOR_OFFSETS` in `hexaz/game.py` says `(n-1,n-2)` and `(n-2,n-1)` are not neighbours. Their difference is `(-1,+1)`, which appears in the correct offset table directly below. Correct the example so it can be used as a reference for the JS port.
+
+The prescribed pytest and Node command exited 0 with 161 passed, 2 skipped and 1 Node test passed. The mutation probe changed only the in-memory module. The tracked promises due by M1 are both checked off in `PROMISES.md`, with the fresh-clone evidence in `STATUS.md` and the promised tests present. The checked-in BRIEF copy lists them as due before implementation. `DECISIONS.md` and the named Factorio Lua test were absent. The pytest milestone tests are the applicable acceptance checks.
+
+The production Hex logic matches the reviewed M1 contract. R25 and R26 block because regressions in required behavior pass the current suite.
+
+VERDICT: CHANGES
+
+## Codex — 2026-12-10 — after M1 (first pass)
+
+- **R28 (test, for Claude).** In `tests/milestones/test_M1.py::test_random_games_end_with_one_connected_winner`, the move generator under test supplies the random game's action pool. An in-memory change to `HexState.legal_actions` that omitted action 48 after Black opened at action 0 on 7×7 passed all 55 Hex tests. This would hide a legal reply from MCTS. Derive the expected ascending actions from the board and move history on each nonterminal ply, assert exact equality with `legal_actions()`, and sample from the expected list. Include a deterministic check for the 7×7 corner opening in both swap modes.
+- **R29 (test, for Claude).** In `tests/milestones/test_M1.py::test_random_games_end_with_one_connected_winner`, the connectivity oracle is consulted only after the implementation declares the game over. All 55 Hex tests passed with an in-memory change that suppressed 7×7 wins before 15 stones were on the board. For example, Black can win on ply 13 by filling column 0 while White plays in column 6. The altered code kept that game open. Check the independent oracle immediately after every move and assert that `winner` and `is_terminal()` match it. Include that 13-ply win as a deterministic check for the default board size.
+
+R25 and R26 remain open. Both due promises are checked off and the recorded setup and deferred tests are present. The prescribed command passed independently with 161 pytest passes, 2 skips, and 1 Node pass. NumPy 2.5.5's offline documentation confirms the production uses of `zeros`, `int8`, and `ndarray.copy`. The checkout has no `DECISIONS.md` or named Factorio Lua test. The project specifies pytest and Node as its referee.
+
+VERDICT: CHANGES
+

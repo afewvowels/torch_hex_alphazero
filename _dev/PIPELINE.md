@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-10 19:23
+**Updated:** 2026-12-10 19:25
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 19:25  M1: kept 1 open first-pass item(s) in REVIEW.md
+- 2026-12-10 19:25  M1: LANE: reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
 - 2026-12-10 19:23  M1: codex first pass recommends CHANGES
 - 2026-12-10 19:23  M1: LANE: pre_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
 - 2026-12-10 19:21  M1: review round 2 by codex or gemini then claude

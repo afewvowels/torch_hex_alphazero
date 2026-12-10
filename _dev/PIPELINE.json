@@ -378,6 +378,8 @@
     }
   },
   "events": [
+    "2026-12-10 19:25  M1: kept 1 open first-pass item(s) in REVIEW.md",
+    "2026-12-10 19:25  M1: LANE: reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
     "2026-12-10 19:23  M1: codex first pass recommends CHANGES",
     "2026-12-10 19:23  M1: LANE: pre_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
     "2026-12-10 19:21  M1: review round 2 by codex or gemini then claude",

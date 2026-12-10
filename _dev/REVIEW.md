@@ -140,23 +140,40 @@ Promises: nothing open is due by M0. Both open entries are due in M1.
 
 No new items. Nothing blocks.
 
-## Codex — 2026-12-10 — after M1 (first pass)
+## Claude — 2026-12-10 — after M1
 
-- **R25 (test, for Claude).** In `tests/milestones/test_M1.py`, `test_black_column0_win` and `test_white_row0_win` assert the terminal value but do not check whose turn it is. An in-memory change to `HexState.play` that left the winner to move on terminal states passed all 55 Hex tests. Assert `to_move == WHITE` after the Black win and `to_move == BLACK` after the White win. SPEC §2.3 defines the value from the side to move, and M1 requires the turn to flip on the winning ply.
-- **R26 (test, for Claude).** In `tests/milestones/test_M1.py`, `test_swap_after_one_move` and `test_swap_on_diagonal_keeps_cell_changes_colour` inspect the returned state only. An in-memory change to the SWAP branch of `HexState.play` that additionally cleared the opening stone on the input board passed all 55 Hex tests. Snapshot the original board, move history, turn and winner before SWAP and assert they are unchanged afterward. Check that the returned object is distinct and that the complete resulting board has exactly the expected White stone.
-- **R27 (nit, optional).** The comment above `NEIGHBOR_OFFSETS` in `hexaz/game.py` says `(n-1,n-2)` and `(n-2,n-1)` are not neighbours. Their difference is `(-1,+1)`, which appears in the correct offset table directly below. Correct the example so it can be used as a reference for the JS port.
+I read `hexaz/game.py`, `tests/test_game.py`, `tests/milestones/test_M1.py`, `tests/test_runio_injection.py`, `tests/test_referee_fallback.py` and STATUS.md, and checked them against BRIEF/SPEC §2.2–2.3 and the M1 checks. There's no DECISIONS.md. This session again blocked every Python/Node command, including `docs.py` under the docs venv. So my evidence is the orchestrator's run (`RESULT: M1 PASSED`, 161 passed, 2 skipped, node 1/1) and Codex's independent run (same counts, plus a numpy 2.5.5 docs check of `zeros`, `int8` and `ndarray.copy`).
 
-The prescribed pytest and Node command exited 0 with 161 passed, 2 skipped and 1 Node test passed. The mutation probe changed only the in-memory module. The tracked promises due by M1 are both checked off in `PROMISES.md`, with the fresh-clone evidence in `STATUS.md` and the promised tests present. The checked-in BRIEF copy lists them as due before implementation. `DECISIONS.md` and the named Factorio Lua test were absent. The pytest milestone tests are the applicable acceptance checks.
+Code: `game.py` matches the contract. I checked these details:
+- `NEIGHBOR_OFFSETS` has the fixed order.
+- `swap_available()` is exactly `swap_rule and len(moves) == 1 and winner == 0`.
+- `legal_actions()` is ascending, with SWAP last, and `[]` when the game is over.
+- `play` copies before mutating. It checks only the mover, from the mover's start edge (row 0 for Black, column 0 for White). It flips `to_move` on the winning ply, so `terminal_value() == -1.0` really is "the side to move lost".
+- SWAP clears `(r,c)` and then writes `(c,r)`, so a diagonal cell ends up White. It records `n*n` and gives Black the move. Skipping the win check after a swap is sound, because one stone can't span column 0 to column n-1 when n ≥ 2.
+- `copy()` deep-copies the board and the move list.
+- `to_text()` matches the format, and `from_moves` replays through `play`.
 
-The production Hex logic matches the reviewed M1 contract. R25 and R26 block because regressions in required behavior pass the current suite.
+There is no scope creep. The only new name is `_has_won`, which is private and listed in STATUS.md.
 
-VERDICT: CHANGES
+Promises: both M1 entries are done and ticked. The fresh-clone setup and import outcomes are recorded in STATUS.md. The deferred tests exist and pin what R4, R5 and R10 asked for: the recording `python3` wrapper never skips, fsync and link failures are injected through `hexaz.runio.os`, and the payload is checked at link time.
 
-## Codex — 2026-12-10 — after M1 (first pass)
+Codex items: I agree with R27 as an optional nit. The fix is to replace the example with `(n-2,n-2)`–`(n-1,n-1)`. R25, R26, R28 and R29 are test items, answered below. None of them is a production bug: Codex's own probes show the current `game.py` behaves correctly, and the suite is what's too weak.
 
-- **R28 (test, for Claude).** In `tests/milestones/test_M1.py::test_random_games_end_with_one_connected_winner`, the move generator under test supplies the random game's action pool. An in-memory change to `HexState.legal_actions` that omitted action 48 after Black opened at action 0 on 7×7 passed all 55 Hex tests. This would hide a legal reply from MCTS. Derive the expected ascending actions from the board and move history on each nonterminal ply, assert exact equality with `legal_actions()`, and sample from the expected list. Include a deterministic check for the 7×7 corner opening in both swap modes.
-- **R29 (test, for Claude).** In `tests/milestones/test_M1.py::test_random_games_end_with_one_connected_winner`, the connectivity oracle is consulted only after the implementation declares the game over. All 55 Hex tests passed with an in-memory change that suppressed 7×7 wins before 15 stones were on the board. For example, Black can win on ply 13 by filling column 0 while White plays in column 6. The altered code kept that game open. Check the independent oracle immediately after every move and assert that `winner` and `is_terminal()` match it. Include that 13-ply win as a deterministic check for the default board size.
+- **R30 (nit, optional).** `hexaz/game.py`, `HexState.legal_actions` (and `copy`). Both index numpy scalars cell by cell (`self.board[a // n, a % n]`), and `copy()` builds a throwaway zero board. MCTS will call these thousands of times per move from M5 on. `np.flatnonzero(self.board.ravel() == EMPTY).tolist()` gives the same ascending Python ints much faster. Leave it as it is if you like, and revisit when M10c measures throughput.
 
-R25 and R26 remain open. Both due promises are checked off and the recorded setup and deferred tests are present. The prescribed command passed independently with 161 pytest passes, 2 skips, and 1 Node pass. NumPy 2.5.5's offline documentation confirms the production uses of `zeros`, `int8`, and `ndarray.copy`. The checkout has no `DECISIONS.md` or named Factorio Lua test. The project specifies pytest and Node as its referee.
+Test items (for Claude, not blocking):
+- R25: Agreed. Assert `to_move == WHITE` after the Black win and `to_move == BLACK` after the White win.
+- R26: Agreed. Snapshot the pre-swap state (board, moves, `to_move`, `winner`), assert it's unchanged after `play(SWAP)`, assert `t is not s`, and compare the full post-swap board to an expected array.
+- R28: Agreed. In the random-games test, compute the expected legal list from the board and move count on every non-terminal ply, assert it equals `legal_actions()`, and sample from the expected list. Add the 7×7 corner-opening case in both swap modes.
+- R29: Agreed. Run the independent `_connects` oracle after every ply and assert that `winner` and `is_terminal()` agree with it. Add the deterministic 13-ply 7×7 Black column-0 win.
+These four only strengthen `tests/milestones/test_M1.py`. The implementation already behaves correctly in each case. I've added one PROMISES entry due in M2 (tests: claude), so they land with the next test pass.
 
-VERDICT: CHANGES
+Answers to the implementer's UNSURE items:
+- Strict `int` actions: keep it for M1. Failing loudly is better than silently storing `np.int64` in `moves`, which would later break JSON records and shard meta. SPEC fixes `select_action(...) -> int`, so later producers must hand over Python ints. If M5/M8 show that numpy scalars keep reaching `play`, relax it to `a = operator.index(a)` (still rejecting `bool`) and store `int(a)`. Update `test_play_rejects_non_int` at the same time.
+- The referee/.venv note is resolved. Nothing to do.
+
+Blocking: nothing.
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R27 (nit, optional).** The comment above `NEIGHBOR_OFFSETS` in `hexaz/game.py` says `(n-1,n-2)` and `(n-2,n-1)` are not neighbours. Their difference is `(-1,+1)`, which appears in the correct offset table directly below. Correct the example so it can be used as a reference for the JS port.  _(from Codex's first pass)_
+
