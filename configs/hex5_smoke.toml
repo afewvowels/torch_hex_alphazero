@@ -1,0 +1,10 @@
+# 5x5 smoke run: same as hex4_tiny but board_size 5 and swap_mix 0.5. `run` defaults to the file stem.
+board_size = 5
+blocks = 2
+channels = 32
+sims_selfplay = 64
+swap_mix = 0.5
+batch_size = 128
+window_games = 2000
+ckpt_every = 200
+min_buffer_games = 20

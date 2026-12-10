@@ -1,0 +1,291 @@
+# TESTRESULTS.md
+Written by the orchestrator, newest first.
+
+## 2026-12-10 17:00 M0-r1-claude: RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed)
+```
+........................................................s............... [ 70%]
+.............................s                                           [100%]
+100 passed, 2 skipped in 6.08s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.252343
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78.992869
+```
+
+## 2026-12-10 16:58 M0-a1-claude: RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed)
+```
+........................................................s............... [ 70%]
+.............................s                                           [100%]
+100 passed, 2 skipped in 6.04s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.451257
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78.916634
+```
+
+## 2026-12-10 16:49 M0-r5-claude: RESULT: M0 PASSED (# duration_ms 77.546893)
+```
+........................................................s............... [ 72%]
+...........................s                                             [100%]
+98 passed, 2 skipped in 5.65s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.389817
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.546893
+```
+
+## 2026-12-10 16:46 M0-e1f1-codex: RESULT: M0 PASSED (# duration_ms 79.024559)
+```
+........................................................s............... [ 72%]
+...........................s                                             [100%]
+98 passed, 2 skipped in 5.88s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.319611
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.024559
+```
+
+## 2026-12-10 16:45 M0-r4-claude: RESULT: M0 PASSED (# duration_ms 77.248909)
+```
+........................................................s............... [ 73%]
+.........................s                                               [100%]
+96 passed, 2 skipped in 5.19s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.257473
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.248909
+```
+
+## 2026-12-10 16:43 M0-e1-codex: RESULT: M0 PASSED (# duration_ms 79.269357)
+```
+........................................................s............... [ 73%]
+.........................s                                               [100%]
+96 passed, 2 skipped in 5.04s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.240032
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.269357
+```
+
+## 2026-12-10 16:42 M0-r3-claude: RESULT: M0 PASSED (# duration_ms 77.787236)
+```
+........................................................s............... [ 74%]
+........................s                                                [100%]
+95 passed, 2 skipped in 4.79s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.308171
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.787236
+```
+
+## 2026-12-10 16:40 M0-a3-claude-fix: RESULT: M0 PASSED (# duration_ms 77.219724)
+```
+........................................................s............... [ 74%]
+........................s                                                [100%]
+95 passed, 2 skipped in 4.80s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.277006
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.219724
+```
+
+## 2026-12-10 16:39 M0-r2-claude: RESULT: M0 PASSED (# duration_ms 76.848578)
+```
+........................................................s............... [ 75%]
+......................s                                                  [100%]
+93 passed, 2 skipped in 4.91s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.330062
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76.848578
+```
+
+## 2026-12-10 16:37 M0-a2-claude-fix: RESULT: M0 PASSED (# duration_ms 78.372222)
+```
+........................................................s............... [ 75%]
+......................s                                                  [100%]
+93 passed, 2 skipped in 4.92s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.289373
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78.372222
+```
+
+## 2026-12-10 16:35 M0-r1-claude: RESULT: M0 PASSED (# duration_ms 77.504668)
+```
+........................................................s............... [ 77%]
+....................s                                                    [100%]
+91 passed, 2 skipped in 4.29s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.274718
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.504668
+```
+
+## 2026-12-10 16:33 M0-a1-claude: RESULT: M0 PASSED (# duration_ms 77.336223)
+```
+........................................................s............... [ 77%]
+....................s                                                    [100%]
+91 passed, 2 skipped in 4.34s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.222429
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.336223
+```
+
+## 2026-12-10 16:20 M0-e1f1-codex: RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
+```
+/usr/bin/python3: No module named pytest
+```
+
+## 2026-12-10 16:19 M0-e1-codex: RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
+```
+/usr/bin/python3: No module named pytest
+```
+
+## 2026-12-10 16:18 M0-a3-claude: RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
+```
+/usr/bin/python3: No module named pytest
+```
+
+## 2026-12-10 16:17 M0-a2-claude: RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
+```
+/usr/bin/python3: No module named pytest
+```
+
+## 2026-12-10 16:16 M0-a1-claude: RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
+```
+/usr/bin/python3: No module named pytest
+```

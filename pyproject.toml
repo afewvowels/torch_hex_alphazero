@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hexaz"
+version = "0.1.0"
+description = "AlphaZero-style Hex player (training code)"
+requires-python = ">=3.11"
+
+[tool.setuptools]
+packages = ["hexaz"]
+
+[tool.pytest.ini_options]
+markers = ["slow: long-running, excluded from the referee"]
+testpaths = ["tests"]
