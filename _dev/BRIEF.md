@@ -577,3 +577,9 @@ runs/<run>/
   - Model update (cache turnover), on the **staging** project's stable URL, never on production (an unqualified release must never reach visitors): (1) deploy release A (the qualified M20b commit) to staging and load the page on the phone, so A's model files are cached; (2) on a throwaway branch, re-run `pick_levels.py --allow-fail` with one level moved to a different checkpoint step from M20b's candidates (its file gets a new hash) and deploy that commit, release B, to the same staging URL; (3) reload on the same phone at the same URL and confirm in the remote-debugging network log that B's new model file is fetched, A's replaced file isn't requested, and the response headers match production's. The throwaway branch is never merged.
   - Done when both checks above are recorded. No qualifying replacement snapshot is needed: the staging test uses an unqualified B on purpose. If a later real release happens, `docs/DEPLOY.md` notes whether the phone picked it up, but that isn't required for M22.
 - Depends on: M21
+
+## Promises due by M1 (from _dev/PROMISES.md)
+Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
+
+- [ ] M1: in a fresh clone, run the §2.1 setup command (with network access), then `cd /tmp && <repo>/.venv/bin/python -c "import hexaz"`, and record both outcomes in STATUS.md (from R3 / M0)
+- [ ] M1: add the deferred M0 runio/referee tests: python3-fallback test via a recording `python3` wrapper on PATH (no skip), fsync-failure injection for `atomic_write_bytes`/`publish_no_replace`, and an `os.link` boundary test (full tmp payload before link, link failure leaves no target/tmp) (from R4, R5, R10 / M0)

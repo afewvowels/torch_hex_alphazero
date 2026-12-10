@@ -4,7 +4,63 @@
 | Milestone | State | Notes |
 |---|---|---|
 | M0 Project skeleton, config, storage helpers, referee | complete, awaiting orchestrator run | Closed R21–R24. I couldn't run the tests in this session (see below). The last run that passed was round 5 (98 passed, 2 skipped, node 1/1). |
-| M1 … M22 | not started | |
+| M1 Hex rules | complete, awaiting orchestrator run | `hexaz/game.py` + tests. Full test command: 161 passed, 2 skipped (both pre-existing env skips), node 1/1, exit 0. Both M1 promises done and ticked. |
+| M2 … M22 | not started | |
+
+## M1 attempt 1 (2026-12-10): Hex rules
+- **Built `hexaz/game.py`** (rules only; encoding is M2): `BLACK = 1`, `WHITE = -1`,
+  `EMPTY = 0`, `NEIGHBOR_OFFSETS` in the fixed §2.2 order, `swap_action(n) = n*n`, and
+  `HexState` with `n` (ValueError unless `2 <= n <= 13`, bool rejected), `swap_rule`,
+  `board` (`np.int8 (n,n)`), `to_move` (starts BLACK), `moves`, `winner` (0 until a win);
+  methods `swap_available()`, `legal_actions()` (ascending cells, SWAP last when available,
+  `[]` when terminal), `play(a)` (returns a NEW state; ValueError on finished game or illegal
+  action; cell moves check only the mover via BFS over `NEIGHBOR_OFFSETS`; SWAP removes
+  Black's stone at `(r,c)`, places White at `(c,r)`, records SWAP in `moves`, Black to move),
+  `is_terminal()`, `terminal_value()` (-1.0 when over, else None), `copy()`,
+  `from_moves()` classmethod, `to_text()` (row r indented by r spaces, cells `. B W`).
+- Design notes (interpretations, all traceable to §2.3):
+  - `play` flips `to_move` even on the winning move, so a terminal state's side to move is
+    the loser and `terminal_value() == -1.0` means "side to move has lost" (§2.3 Values).
+  - After a swap White has exactly one stone, which cannot span column 0 to column n-1
+    (n >= 2), so the swap branch does no win check (comment in the code says why).
+  - `play` rejects non-int actions (bool included) with ValueError; SPEC does not fix the
+    action type, so this follows `config.py`'s "bool is not an int" convention. See UNSURE.
+  - New private name not in §2.2: `game._has_won(board, color)` (the BFS win check).
+- **Tests**: `tests/test_game.py` (API surface: constants, n validation, dtype/shape,
+  alternation, immutability of `play`/`copy`, illegal-action errors, legal_actions ordering,
+  `from_moves` equivalence, `to_text` format, terminal values) and
+  `tests/milestones/test_M1.py` (every M1 acceptance check: Black column-0 win with
+  terminal assertions; White row-0 win; connected-column vs acute-diagonal geometry incl.
+  the neighbour fact; White short diagonal win; swap offered after one move, exact post-swap
+  board/moves/to_move, diagonal swap keeps the cell, swap illegal with the rule off / at move
+  1 / at move 3+; play immutability + from_moves equivalence; 200 seeded random games on
+  sizes 2-9 in both rule modes — each ends with exactly one winner, the winner verified
+  connected by the test's OWN BFS (not imported from game.py), the loser verified NOT
+  connected, and full size x mode coverage asserted).
+- **Promise 1 (fresh clone, R3) — DONE.** Cloned `https://github.com/afewvowels/torch_hex_alphazero.git`
+  branch `issue-4` (HEAD b91a2be) into scratch, ran the §2.1 setup verbatim
+  (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .`)
+  with system python3 3.14.9 and network access: succeeded (numpy 2.5.5, torch 2.15.0+cu132
+  from plain PyPI, pytest 9.2.0). Then `cd /tmp && <clone>/.venv/bin/python -c "import hexaz"`
+  printed `IMPORT OK 0.1.0 <clone>/hexaz/__init__.py`. Both outcomes recorded here; entry ticked.
+  (The docs venv used by the orchestrator carries torch 2.15.0+cpu; irrelevant to these tests.)
+- **Promise 2 (deferred M0 tests, R4/R5/R10) — DONE.** Added `tests/test_runio_injection.py`:
+  fsync-failure injection for `atomic_write_bytes` (old file survives, no tmp left) and
+  `publish_no_replace` (nothing created, no tmp left); a best-effort directory-fsync case
+  (second `os.fsync` raising must not fail the write); an `os.link` spy asserting at link time
+  that the target is absent, the tmp sits in the same dir with the `.tmp_` prefix and already
+  holds the full payload; and an `os.link` failure case leaving no target and no tmp. Added
+  `tests/test_referee_fallback.py` (R4): a recording `python3` wrapper delegating to the test
+  interpreter, first on PATH, venv-less fake tree — referee takes the fallback, RESULT: PASS,
+  marker file present; never skips. Both files pass under the full test command.
+- **Test run**: `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test`
+  → 161 passed, 2 skipped, node 1/1, exit 0. The 2 skips are the pre-existing ones
+  (system `python3` on PATH has no pytest; hexaz not editable-installed for the docs venv).
+  Additionally ran the §2.1 setup in the working repo (`python3 -m venv .venv && ... pip install
+  -r requirements.txt && ... pip install -e .`; system python3 3.14.9, torch 2.15.0+cu132 from
+  plain PyPI) so the official gate works here, then `bash scripts/referee.sh M1` →
+  `RESULT: PASS`, exit 0 (milestone-test-file check included). `.venv/` is git-ignored.
+- Nothing deferred to a later milestone; no REVIEW.md items were open for M1.
 
 ## M0 round 6, attempt 1 (2026-12-10): review items R21, R22, R23, R24
 - **R21 + R24** `scripts/referee.sh`: the exemption check no longer uses a padded-substring `case`. It now
@@ -69,36 +125,6 @@
 
 ## Changes per milestone
 
-### M0 (escalation)
-
-- Cleared inherited `NODE_OPTIONS` so `--test-only` cannot skip a failing JavaScript test (R17, R20).
-- Cleared `NODE_TEST_CONTEXT` to keep Node in its normal top-level test-runner mode and `PYTEST_PLUGINS` to prevent inherited plugin imports from altering pytest collection or execution.
-- Disabled `failglob` before expanding the JavaScript test paths so Python-only trees pass without a Bash glob diagnostic (R19).
-- Added `tests/test_referee_node_environment.py` with the R18 regression and a Python-only case with inherited `failglob`. Both reproduced their respective issues before the fix.
-- Ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test`. Pytest passed 98 tests and skipped 2 (the system Python fallback and editable-install checks). Node passed 1 test.
-- No promises were due for M0 and no new work was deferred.
-
-### M0 (escalation)
-
-- Cleared inherited `PYTEST_ADDOPTS` in `scripts/referee.sh` so collection-only options cannot turn a failing suite into a pass (R13, R16).
-- Added `tests/test_referee_environment.py` for R14. It reproduced exit 0 and `RESULT: PASS` before the fix and now verifies exit 1 and `RESULT: FAIL (pytest)`.
-- Documented the referee's milestone test-file exemptions in `README.md` (R15).
-- Ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test`. Pytest passed 96 tests and skipped 2 (the system Python fallback and editable-install checks). Node passed 1 test.
-- No promises were due for M0. The existing M1 promises remain open.
-
-### M0 (escalation, takeover)
-
-- Fixed `hexaz/runio.py` so a failed exclusive temp-file open cannot delete another writer's file. Cleanup still removes a temp file this call opened if writing or syncing fails.
-- Added `tests/test_runio_temp_collision.py` and ran the regression directly. `node --test` also passed (one test).
-- Found no decision or review files and no promises due.
-
-### M0 (escalation)
-
-- Made `scripts/referee.sh` executable so the documented invocation works.
-- Fixed float-key validation in `hexaz/config.py` to raise a key-naming `ValueError` for integers too large to convert to float. Added `tests/milestones/test_M0.py` to cover this case and satisfy the referee's M0 test-file check.
-- Ran the new regression test directly and `node --test` separately. Both passed. In a fresh local clone, installed the project in editable mode using the cached setuptools wheel and imported `hexaz` from `/tmp`.
-- No review or decision files were present, and no promises were due.
-
 ## M0 attempt 3 (2026-12-10): still blocked by the environment, no code changes
 - TESTRESULTS.md shows the same failure for attempts 1 and 2: `/usr/bin/python3: No module named pytest`. No test ran,
   so there's no evidence of a code bug.
@@ -145,4 +171,15 @@ New files:
 New names not in SPEC §2: the referee failure reason `missing root` (a guard: `RESULT: FAIL (missing root)` if the script can't `cd` to its own repo root; unreachable in practice after R1), `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
 
 ## UNSURE
+- M1: `HexState.play` rejects non-int actions (floats, strings, bool, and even
+  `np.integer`) with `ValueError`. SPEC §2.3 does not fix the action type; I chose strict
+  Python `int` to match `config.py`'s "bool is not an int" convention, and every producer of
+  actions in later milestones (`legal_actions()`, fixtures) yields Python ints. If a future
+  milestone legitimately passes numpy scalars into `play`, this should be relaxed instead of
+  worked around at the call site.
+- M1 (environment note, resolved): `scripts/referee.sh` on the real repo needs the §2.1
+  `.venv` (or a PATH `python3` with pytest); before I created the repo `.venv` this session it
+  printed `RESULT: FAIL (pytest)` purely for that reason. With the `.venv` in place it prints
+  `RESULT: PASS`. The orchestrator's test command (docs venv) was unaffected throughout.
+
 

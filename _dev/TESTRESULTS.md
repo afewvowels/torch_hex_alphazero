@@ -1,6 +1,52 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-10 19:25 M1-r2-claude: RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed)
+```
+........................................................................ [ 44%]
+.......................................s................................ [ 88%]
+..................s                                                      [100%]
+161 passed, 2 skipped in 6.92s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.354116
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90.329325
+```
+
+## 2026-12-10 18:06 M1-a1-junior: RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed)
+```
+........................................................................ [ 44%]
+.......................................s................................ [ 88%]
+..................s                                                      [100%]
+161 passed, 2 skipped in 7.37s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.852796
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85.676597
+```
+
 ## 2026-12-10 17:00 M0-r1-claude: RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed)
 ```
 ........................................................s............... [ 70%]
