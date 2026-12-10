@@ -1,0 +1,15 @@
+# PIPELINE.md
+Written by the orchestrator. Don't edit by hand.
+
+**Mod:** torch_hex_alphazero  
+**Status:** planning  
+**Updated:** 2026-12-10 14:03
+
+To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
+
+| Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
+|---|---|---|---|---|---|
+
+
+## Events (newest first)
+- 2026-12-10 14:03  planning: claude writes the outline from IDEA.md
