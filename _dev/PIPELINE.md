@@ -12,7 +12,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M0 Project skeleton, config, storage helper | done | 1 | 1 | 0 | RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed) |
 | M1 Hex rules · impl: junior · tests: junior | done | 1 | 2 | 0 | RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed) |
 | M2 Canonical encoding and augmentation · im | done | 2 | 1 | 0 | RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed) |
-| M3 Exact solver (≤ 4x4) · impl: junior · te | implement | 1 | 0 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
+| M3 Exact solver (≤ 4x4) · impl: junior · te | review | 1 | 1 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
 | M4a Rules fixtures (games, encode) · impl: j | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
 | M5 Python MCTS and the search fixture · imp | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 19:48  M3: review round 1 by codex or gemini then claude
 - 2026-12-10 19:48  M3: junior exited 0; orchestrator ftest -> RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed)
 - 2026-12-10 19:38  M3: junior attempt 1/3
 - 2026-12-10 19:38  run started (M3 to M3)
@@ -120,4 +121,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 16:18  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
 - 2026-12-10 16:17  M0: claude attempt 3/3
 - 2026-12-10 16:17  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
-- 2026-12-10 16:16  M0: claude attempt 2/3
