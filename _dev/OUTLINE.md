@@ -13,15 +13,16 @@ An AlphaZero-style Hex player shown as an exhibit in the AI Playground on keithb
 - A small exact solver for boards up to 4x4, used as ground truth in tests.
 - PUCT MCTS plus a small residual policy/value network in PyTorch.
 - Self-play workers running on CPU across the mini PC farm, and one trainer on a GPU box (ncore1 or old-tower-01).
-- Immutable snapshots, an arena (snapshot vs snapshot and vs a fixed baseline), and a curriculum of 7x7 → 9x9 → 11x11.
+- Immutable snapshots, an arena (snapshot vs snapshot and vs a fixed baseline), and short 7x7 training runs (Q8). The code stays size-agnostic so 9x9/11x11 can follow later.
 - Export of the chosen snapshots to ONNX, with a manifest listing the difficulty levels.
 - An early throwaway browser spike (phase 2) that proves the Worker + WASM path on a real phone before the farm is scaled.
-- A static web page: board UI, the same rules in JS, browser MCTS on top of onnxruntime-web, heatmap, win estimate, difficulty and board-size pickers, swap toggle.
+- A static web page: board UI, the same rules in JS, browser MCTS on top of onnxruntime-web, heatmap, win estimate, self-play demo on load, Play Against AI (starts at Beginner, escalation prompt after a win), difficulty picker, swap toggle. Board-size picker only lists sizes present in the manifest (7x7 at launch).
 
 **Non-goals (deliberately out)**
 - Any server, multiplayer, accounts, leaderboards or storage of visitors' games.
 - Matching state-of-the-art strength (KataHex/MoHex level). See §6a for the actual release bar.
-- Other games, and a general-purpose game framework (see Q2).
+- Other games, and a general-purpose game framework or shared library with Tilt Four / python_ctf_league (later, see Q2, Q4).
+- Training 9x9 or 11x11 (follow-up, see Q3, Q8), and any human playtest (Q9).
 - Native or C++ speedups, unless phase 2 measurements show Python self-play is too slow (see Risks).
 - Kubernetes/Ray/cloud training. The farm uses plain processes plus a shared directory.
 - Mobile apps. The page just needs to work in a mobile browser.
@@ -40,7 +41,7 @@ An AlphaZero-style Hex player shown as an exhibit in the AI Playground on keithb
 - **Network (`hexaz/model.py`)**: fully convolutional ResNet, about 6 blocks × 64 channels to start. The policy head is conv → per-cell logits plus one swap logit. The value head is global average pool → tanh. Being size-agnostic lets 7x7 weights warm-start 9x9 and 11x11.
 - **Rule mode in the input**: the network gets a persistent `swap_rule` plane (whole game) and a `swap_available` plane (only White's first turn). Both are needed: "one opponent stone, rule on" looks identical before and after a swap, and only `swap_available` tells them apart. Self-play mixes swap-on and swap-off games (default 50/50), so one model serves both page modes, and the arena evaluates each mode separately (§6a).
 - **MCTS (`hexaz/mcts.py`)**: PUCT, Dirichlet noise at the root during self-play, batched leaf evaluation with virtual loss so CPU workers aren't bottlenecked on batch-size-1 inference. Hex's 180° rotational symmetry is used for data augmentation (the `SWAP` index is unchanged by it). MCTS only uses `legal_actions`, `play`, `terminal_value`, `encode`, `decode_policy`, so it stays game-agnostic (Q2).
-- **Distribution**: see §3b for the handoff protocol. Transport is a shared directory (NFS or rsync'd; Q4). This reuses the farm launcher/sync pieces from python_ctf_league where they fit. I haven't been able to read that repo from here, so that's **UNSURE** and gets checked at the start of phase 3.
+- **Distribution**: see §3b for the handoff protocol. Transport copies python_ctf_league's pattern (Q4): an HTTP hub on the trainer box plus an SSH launcher.
 - **Evaluation (`hexaz/arena.py`)**: see §6a.
 - **Export (`hexaz/export.py`)**: `torch.onnx.export` with a fixed batch of 1, because the browser search is serial (one leaf at a time). Dynamic batching is added only if the phase 2 spike shows batched leaves help in WASM. Then the exporter's dynamic-shape API is used, and every batch size actually used (including 1) is tested in WASM. One file per (size, level), then `manifest.json`. Before anything is published, a parity check confirms ONNX outputs match PyTorch within 1e-4.
 - **Web (`web/`)**: plain ES modules with no build step, plus `onnxruntime-web` (WASM backend, single-threaded baseline, so no COOP/COEP headers are needed) from a vendored copy pinned to an exact version, with its `.wasm` files served from a known relative path. `hex.js` mirrors `game.py`, and `mcts.js` mirrors `mcts.py`, with the visit budget set from phase 2 measurements. Inference runs in a Web Worker so the UI stays responsive. Lifecycle and display rules are in §3c.
@@ -62,7 +63,7 @@ Python is the reference. JS must match it exactly, and fixtures check this.
 - **Shards have stable IDs**: `games/<shard_id>.npz` with `shard_id = <worker>_<uuid>`, written as temp then renamed. Each shard carries metadata: `run`, `ckpt_step`, `board_size`, `swap_rule` mix, `n_positions`. A re-sent shard has the same ID, so it's a no-op.
 - **Trainer resume**: the trainer keeps `ingested.json` (the shard IDs it has used, plus its last step) next to its checkpoints. On restart it loads the latest checkpoint, optimizer state and this ledger, and ingests each shard exactly once. Shards with the wrong `board_size` or `run` are rejected.
 - **Size change**: warm-starting a new size starts a new run dir with a fresh replay window. Old-size shards are never mixed in.
-- **Proof (phase 3)**: in a small farm run, kill an rsync mid-transfer, retry it, and restart the trainer. Check that no shard is double-counted, no worker loads a partial checkpoint, and training continues.
+- **Proof (phase 3)**: in a small farm run, kill a shard upload to the hub mid-transfer, retry it, and restart the trainer. Check that no shard is double-counted, no worker loads a partial checkpoint, and training continues.
 
 ### 3c. Browser search lifecycle and display
 - **Settings changes**: changing size, difficulty or swap starts a new game, after a confirmation if a game is in progress. Nothing changes mid-game.
@@ -84,13 +85,15 @@ Python is the reference. JS must match it exactly, and fixtures check this.
 | Shipped models | `web/models/hex<N>_<level>.onnx`, `web/models/manifest.json` = `{ort_version, sizes: {"7": [{level, name, file, sims, temperature, swap_modes, eval}]}}` |
 | Web files | `web/index.html`, `web/hex.js`, `web/mcts.js`, `web/worker.js`, `web/ui.js`, `web/style.css` |
 | Tests | `tests/test_game.py`, `test_solver.py`, `test_mcts.py`, `test_export.py`, `web/test/*.test.js`, `tests/fixtures/{games,encode,search}.json` |
+| Farm (Q4) | `hexaz/farm.py` (`LocalTransport`, `HubClient`, `serve_hub`), `scripts/farmctl.py`, `farm.ini` (git-ignored), `farm.example.ini` |
+| Milestone tests / referee | `tests/milestones/test_M<n>.py`, `web/test/M<n>.test.js`; run by `scripts/referee.sh M<n>` (Q1) |
 
 ## 5. Phases
 1. **Rules and ground truth**: `game.py` with piece-swap, the ≤4x4 solver, pytest, the JS rules port, and the §3a contract with all three fixture files (the search fixture uses a stub evaluator, so it doesn't need a trained net).
-2. **Single-machine AlphaZero loop, plus browser spike**: net, MCTS, self-play, trainer. Prove it learns on ≤4x4 using held-out solver-labelled positions (§6a), then run 7x7 on one box and measure games per hour. **Spike:** export a throwaway 7x7 checkpoint (untrained is fine), serve it from a static subpath with the pinned ORT assets, and make a legal move through the real Worker + WASM path on a laptop and a representative phone. Measure cold load and whole-move time at a few visit counts, and compare browser outputs with Python. These numbers set the shipped visit budget and which sizes are feasible (Q3) before the farm is scaled.
-3. **Farm**: read python_ctf_league, then distribute self-play with the §3b protocol, including the interrupt/restart proof. Add the arena and baseline evaluation. Train 7x7 to the agreed budget/threshold (Q8).
-4. **Export and web page**: ONNX export plus parity checks, browser MCTS in a worker with the §3c lifecycle, heatmap with swap indicator, AI win estimate, difficulty/size pickers. Playable 7x7 exhibit.
-5. **Scale and ship**: warm-start 9x9 (and 11x11 if Q3 allows) in fresh runs, pick the levels by §6a, run the small playtest, check performance on mobile, and deploy to the AI Playground.
+2. **Single-machine AlphaZero loop, plus browser spike**: net, MCTS, self-play, trainer. Prove it learns on ≤4x4 using held-out solver-labelled positions (§6a), then run 7x7 on one box and measure games per hour. **Spike:** export a throwaway 7x7 checkpoint (untrained is fine), serve it from a static subpath with the pinned ORT assets, and make a legal move through the real Worker + WASM path on a laptop and a representative phone. Measure cold load and whole-move time at a few visit counts (7x7, plus untrained 9x9 and 11x11 exports to judge feasibility, Q3), and compare browser outputs with Python. These numbers set the shipped visit budget before the farm is scaled.
+3. **Farm**: read python_ctf_league, then distribute self-play with the §3b protocol, including the interrupt/restart proof. Add the arena and baseline evaluation. Train 7x7 in short runs (Q8).
+4. **Export and web page**: ONNX export plus parity checks, browser MCTS in a worker with the §3c lifecycle, heatmap with swap indicator, AI win estimate, self-play demo on load, Play Against AI starting at Beginner with the escalation prompt and difficulty picker (Q7). Playable 7x7 exhibit.
+5. **Ship 7x7**: pick the 4 levels by §6a from the best short run, check performance on mobile, and deploy via the repo/Vercel (Q5). 9x9/11x11 training is a follow-up outside this plan.
 
 ## 6. Risks (and how to find out early)
 - **Pipeline mismatch (highest)**: the orchestrator expects Factorio milestones verified by ftest. If it can't run pytest/node as the referee, every milestone stalls. *Check before phase 1:* run one trivial pytest through the orchestrator.
@@ -99,7 +102,7 @@ Python is the reference. JS must match it exactly, and fixtures check this.
 - **Swap rule subtleties**: covered by the §3a contract and its off-diagonal swap fixtures, tested on both sides.
 - **Browser feasibility**: cold load, WASM asset paths, host headers and per-move latency on a phone. *Found out in the phase 2 spike*, before the farm is scaled, not in phase 4.
 - **Farm handoff bugs**: partial transfers, double ingestion, mixed sizes. *Covered by §3b and its phase 3 interrupt/restart proof.*
-- **python_ctf_league reuse**: unknown fit, and not visible from this workspace. *Phase 3 starts by reading it.* The fallback is a ~100-line `farm.py` using ssh plus rsync.
+- **python_ctf_league reuse**: read at planning time (Q4). Its SSH launcher and stdlib HTTP server pattern fit; the parts we copy are adapted, not imported, until the shared library exists.
 - **Difficulty curve**: early snapshots may be uselessly random and late ones unbeatable. Handled by §6a.
 
 ### 6a. Evidence of learning and difficulty
@@ -107,15 +110,15 @@ Python is the reference. JS must match it exactly, and fixtures check this.
 - **Fixed baseline (7x7 and up)**: uniform-prior MCTS with random rollouts at a fixed visit count. It never changes, so results across sizes and runs are comparable. Each size has an agreed training budget and a release threshold against this baseline (Q8).
 - **Level evaluation**: candidate levels are evaluated with the exact shipped settings (sims, temperature, move selection), on a fixed set of paired openings where each side plays both colours, in each swap mode that ships. Results go in `arena/results.json` and into the manifest's `eval`.
 - **Picking levels**: early and late checkpoints are kept (immutable, so this is free). Adjacent levels must have a measurable strength gap (a win rate clearly above 50% for the stronger one over the paired openings). Levels that fail are merged or dropped.
-- **Human check**: "beats casual humans at the top level" is checked by a small informal playtest (Q9).
+- **No human playtest** (Q9): strength claims rest only on the arena benchmarks above.
 
-## 7. Open questions for the user (with recommendations)
-- **Q1. Referee for this project?** It isn't a Factorio mod. *Recommend:* pytest + `node --test` as the referee, with milestone tests in `tests/` written by the test-writer as usual. This needs the orchestrator's ftest step swapped for a command per project.
-- **Q2. Shared library with Tilt Four, or a copy?** *Recommend:* copy for now. Keep MCTS/training game-agnostic behind a small `Game` interface (`legal_actions`, `play`, `terminal_value`, `encode`, `decode_policy`), and extract a shared package only once both projects work. Two users isn't enough to know what the right abstraction is.
-- **Q3. Which board sizes ship?** *Recommend:* 7x7 and 9x9 at launch, confirmed by the phase 2 browser spike. Add 11x11 later only if training reaches the release threshold and the spike's numbers say it fits the move-time budget.
-- **Q4. How do the farm machines share files?** Options are NFS, rsync over ssh, or whatever python_ctf_league already does. *Recommend:* whatever ctf_league uses. Otherwise rsync to the GPU box. Either way, §3b's temp-then-rename rule applies on the receiving side.
-- **Q5. Where do the ONNX files and page get hosted, and how big can they be?** *Recommend:* keep each model under ~2 MB (64-ch × 6-block is ~0.5 MB fp32) and commit them to `web/models/`. Deploy by copying `web/` into the AI Playground's static folder, under a subpath. The phase 2 spike is served the same way to check paths and headers. Please tell me how that site is deployed. Budgets I'd propose: cold load under ~5 s on a phone over decent wifi, AI move under ~2 s.
-- **Q6. Swap rule on by default on the site?** *Recommend:* one model per size handles both modes (§3 rule-mode planes). Show swap as a toggle, default on for 9x9 and above, off for 7x7, where casual visitors find it confusing. If mixed training costs too much strength, fall back to swap-on only and drop the toggle.
-- **Q7. How many difficulty levels?** *Recommend:* up to 4 (Beginner, Casual, Strong, Max), kept only if they pass the §6a gap check. Beginner uses low sims plus temperature.
-- **Q8. Training budget and release threshold per size?** *Recommend:* 7x7: at most ~3 days of farm time, released when the top level wins ≥90% vs the fixed baseline over the paired openings. 9x9: at most ~1 week, same ≥90% bar. If the budget runs out first, we ship the best snapshot and note it.
-- **Q9. Playtest?** *Recommend:* 3–5 people who know the rules but aren't Hex players each play ~3 games against the top level on 7x7. "Beats casual humans" means the AI wins most of them. You'd recruit the players; I'll write a one-page instruction sheet.
+## 7. Questions, answered by the user (OUTLINE-NOTES.md, 2026-12-10)
+- **Q1. Referee for this project?** **Answered:** pytest + `node --test`, as recommended. Milestone tests live in the project (`tests/milestones/test_M<n>.py`, `web/test/M<n>.test.js`) and one script, `scripts/referee.sh M<n>`, runs them. The orchestrator's ftest step must be swapped for that command (Risk 1).
+- **Q2. Shared library with Tilt Four, or a copy?** **Answered:** copy. Hex AlphaZero runs first and Tilt Four (afewvowels/torch_tilt_four) follows closely, in parallel, starting today. Divergence between the two is acceptable; a shared library is extracted later (this week or month), not in this plan. Keep MCTS/training game-agnostic behind the small `Game` interface (`legal_actions`, `play`, `terminal_value`, `encode`, `decode_policy`) so that extraction stays easy.
+- **Q3. Which board sizes ship?** **Answered:** launch with 7x7 only (see Q8). The phase 2 spike also measures 9x9 and 11x11 in the browser (untrained exports) to see whether 11x11 is feasible; training those sizes is a follow-up after this plan.
+- **Q4. How do the farm machines share files?** **Answered:** whatever python_ctf_league uses. (Checked at planning time: `python_ctf_league/farm.py` launches and deploys over SSH (scp'd tarball, `nohup`, a `STOP` file, `farm.ini`), and `league_server.py` is a stdlib `ThreadingHTTPServer` with a token header. Clients download snapshots to a cache via tmp-then-rename, and result reports are idempotent.) So this project copies that pattern: a small HTTP **hub** on the trainer box (workers `POST` shards and `GET` `latest.json` plus checkpoints), and an SSH launcher `scripts/farmctl.py` adapted from ctf_league's `farm.py`. That farm code is meant to become a shared library later, so the transport sits behind one interface in `hexaz/farm.py` (`LocalTransport` for one box, `HubClient` for the farm) that can be swapped for the shared one. §3b's rules still hold: the hub writes temp-then-rename, and a re-sent shard ID is a no-op.
+- **Q5. Where do the ONNX files and page get hosted?** **Answered:** deployed directly from the repo via Vercel, like the rest of the site so far (Firebase hosting is a fallback if needed). So `web/` must be a plain static folder that works under a subpath, with models committed to `web/models/` (each under ~2 MB). Budgets: cold load under ~5 s on a phone over decent wifi, AI move under ~2 s.
+- **Q6. Swap rule on by default on the site?** **Answered:** as recommended. One model handles both modes; swap is a toggle, default off for 7x7 (and on for 9x9+ if those ever ship). Fallback: swap-on only with no toggle.
+- **Q7. How many difficulty levels?** **Answered:** 4 checkpoints (Beginner, Casual, Strong, Max), subject to the §6a gap check. The page opens with the AI playing itself (self-play demo with heatmap and win estimate). A visible **Play Against AI** button starts a game against **Beginner**. After the visitor wins, an escalation prompt offers the next level up; a difficulty picker also lets them choose a harder opponent directly.
+- **Q8. Training budget and release threshold?** **Answered:** 7x7 only for now; 9x9 is out of reach for this plan. The user wants to try several training variants in short runs, so each 7x7 run is short (aim ≤1 day of farm time) and runs are compared in the arena. Release bar: top level wins ≥90% vs the fixed baseline over the paired openings; if no run reaches it, ship the best snapshot and note it.
+- **Q9. Playtest?** **Answered:** no human playtest. "Strength" is judged only by benchmarks: arena matches between checkpoints/difficulty levels and against the fixed baseline (§6a).
