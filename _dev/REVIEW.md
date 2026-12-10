@@ -99,12 +99,25 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R17.** `scripts/referee.sh`, top-level Node invocation. In a copied tree with a passing M0 Python test and a JavaScript test whose body throws, `NODE_OPTIONS=--test-only bash scripts/referee.sh M0` exited 0 with `RESULT: PASS` on Node 22.5.1. Node skipped the failing test body. The same tree with the option unset exited 1 with `RESULT: FAIL (node)`. Clear `NODE_OPTIONS` for the Node test subprocess so inherited runner defaults cannot suppress JavaScript tests.  _(from Codex's first pass)_ — DONE (M0)
 - **R19 (nit, optional).** `scripts/referee.sh`, top-level `JS_TESTS` assignment. With `BASHOPTS=failglob` inherited and no matching JavaScript tests, Bash emits a glob error before the script prints `RESULT: PASS`. Disable `failglob` for this expansion so a Python-only tree follows the expected no-match path quietly.  _(from Codex's first pass)_ — DONE (M0)
 
-## Codex — 2026-12-10 — after M0 (first pass)
+## Claude — 2026-12-10 — after M0
 
-Independent run of the requested pytest and Node command passed with 98 pytest tests, two skips, and one Node test. Both open promises are due in M1. No M0 promise is overdue.
+I re-read the round-5 changes: `scripts/referee.sh` (`unset PYTEST_ADDOPTS PYTEST_PLUGINS NODE_OPTIONS NODE_TEST_CONTEXT`, `shopt -u failglob`), `tests/test_referee_node_environment.py`, and STATUS.md. I checked them against SPEC §2.1 and the M0 checks. There's no DECISIONS.md. R17, R19 and R20 are correctly fixed. The R18 regression is present, and so is a `BASHOPTS=failglob` case. The environment audit is done, and STATUS.md gives a reason for each variable it unsets. This session again blocked every Python/Node command, so I couldn't run the test command myself. My evidence is Codex's independent run (98 passed, 2 skipped, node 1/1) and the orchestrator's `RESULT: M0 PASSED`.
 
-- **R21.** `scripts/referee.sh`, top-level milestone exemption check. In a copied tree with a passing M0 test, `bash scripts/referee.sh 'M12 M15'` exits 0 with `RESULT: PASS`. The padded substring pattern accepts the single argument because those two exemptions are adjacent in the list, bypassing SPEC §2.1's milestone-file check. Compare the supplied argument to each exemption token individually. The composite argument should give exit 1 and `RESULT: FAIL (missing test)`.
-- **R22 (test, for Claude).** `tests/test_referee.py::test_similar_names_are_not_exempt` checks partial names but misses a single argument spanning two exemptions. Add `"M12 M15"` to the rejected arguments and retain the cases that confirm real exemptions pass.
-- **R23 (test, for Claude).** The Node fixtures in `tests/test_referee.py::test_failing_node` and `test_passing_node` each create just one matching file. A referee that passes only the first glob match to Node would satisfy these tests and miss failures in later files. Add a fixture with a passing `web/test/a.test.js` and a failing `web/test/z.test.js` and assert exit 1 with `RESULT: FAIL (node)`.
+Codex items: I agree with R21, and it blocks. I confirmed it by reading the code. `case " M10c M12 M15 M20b M22 " in *" M12 M15 "*` matches, so one argument that spans two adjacent exemptions skips the milestone-file check. The orchestrator would never pass that argument. But this is the milestone gate, and the fix is a few lines, so it's treated the same way as R1, R13 and R17.
 
-Recommendation: changes for R21. The default test run is green, and the reproduced failure concerns the referee's milestone-file gate.
+- **R24 (with R21).** `scripts/referee.sh`, exemption check. Replace the padded-substring `case` with an exact per-token comparison. For example: `EXEMPT=0; for m in $NO_TEST_MILESTONES; do [ "$m" = "$MILESTONE" ] && EXEMPT=1; done`. Then run the file check when `EXEMPT` is 0. Use `[ = ]`, not `case` or `[[ == ]]`, because an inherited `BASHOPTS=nocasematch` would otherwise also make `m12` exempt. (nit, optional) You can also reject any argument that doesn't match `^M[0-9]+[a-z]?$` with `fail "missing test"`. Add the R22 case below together with the fix, as you did for R14 and R18. It's an ordinary unit test, so the implementer may write it.
+
+Test items (for Claude, not blocking):
+- R22: Agreed. Add `"M12 M15"` (and `"M15 M20b"`) to the rejected arguments in `test_similar_names_are_not_exempt`. It's R21's regression test, so R24 asks the implementer to add it with the fix.
+- R23: Agreed, but it doesn't block. The script already passes the whole `"${JS_TESTS[@]}"` array to node, so this only hardens the test. A fake tree with a passing `web/test/a.test.js` and a failing `web/test/z.test.js` must give exit 1 and `RESULT: FAIL (node)`. The implementer may add it alongside R22. If not, it goes with the M1 promise for the deferred referee tests.
+
+Answers to the implementer's UNSURE items:
+- The fresh-clone setup and import check is still in PROMISES (M1). It isn't due in M0.
+
+Promises: nothing open is due by M0. Both open entries are due in M1.
+
+Blocking: R21 + R24 (an exact-token exemption check in `referee.sh` plus the R22 test case).
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R21.** `scripts/referee.sh`, top-level milestone exemption check. In a copied tree with a passing M0 test, `bash scripts/referee.sh 'M12 M15'` exits 0 with `RESULT: PASS`. The padded substring pattern accepts the single argument because those two exemptions are adjacent in the list, bypassing SPEC §2.1's milestone-file check. Compare the supplied argument to each exemption token individually. The composite argument should give exit 1 and `RESULT: FAIL (missing test)`.  _(from Codex's first pass)_
+
