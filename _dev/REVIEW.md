@@ -21,14 +21,14 @@ Promises: both M1 entries are done and ticked. The fresh-clone setup and import 
 
 Codex items: I agree with R27 as an optional nit. The fix is to replace the example with `(n-2,n-2)`–`(n-1,n-1)`. R25, R26, R28 and R29 are test items, answered below. None of them is a production bug: Codex's own probes show the current `game.py` behaves correctly, and the suite is what's too weak.
 
-- **R30 (nit, optional).** `hexaz/game.py`, `HexState.legal_actions` (and `copy`). Both index numpy scalars cell by cell (`self.board[a // n, a % n]`), and `copy()` builds a throwaway zero board. MCTS will call these thousands of times per move from M5 on. `np.flatnonzero(self.board.ravel() == EMPTY).tolist()` gives the same ascending Python ints much faster. Leave it as it is if you like, and revisit when M10c measures throughput.
+- **R30 (nit, optional).** `hexaz/game.py`, `HexState.legal_actions` (and `copy`). Both index numpy scalars cell by cell (`self.board[a // n, a % n]`), and `copy()` builds a throwaway zero board. MCTS will call these thousands of times per move from M5 on. `np.flatnonzero(self.board.ravel() == EMPTY).tolist()` gives the same ascending Python ints much faster. Leave it as it is if you like, and revisit when M10c measures throughput. — REPLY: left as is for M2 (optional; the offline docs lookup for `np.flatnonzero` was blocked in this session, so I didn't add an unverified API). The new M2 methods (`legal_mask`, `encode`, `decode_policy`) are already vectorised; revisit `legal_actions`/`copy` at M10c.
 
 Test items (for Claude, not blocking):
 - R25: Agreed. Assert `to_move == WHITE` after the Black win and `to_move == BLACK` after the White win.
 - R26: Agreed. Snapshot the pre-swap state (board, moves, `to_move`, `winner`), assert it's unchanged after `play(SWAP)`, assert `t is not s`, and compare the full post-swap board to an expected array.
 - R28: Agreed. In the random-games test, compute the expected legal list from the board and move count on every non-terminal ply, assert it equals `legal_actions()`, and sample from the expected list. Add the 7×7 corner-opening case in both swap modes.
 - R29: Agreed. Run the independent `_connects` oracle after every ply and assert that `winner` and `is_terminal()` agree with it. Add the deterministic 13-ply 7×7 Black column-0 win.
-These four only strengthen `tests/milestones/test_M1.py`. The implementation already behaves correctly in each case. I've added one PROMISES entry due in M2 (tests: claude), so they land with the next test pass.
+These four only strengthen `tests/milestones/test_M1.py`. The implementation already behaves correctly in each case. I've added one PROMISES entry due in M2 (tests: claude), so they land with the next test pass. — DONE (M2): R25, R26, R28 and R29 are all in `tests/milestones/test_M1.py` (see STATUS.md, M2).
 
 Answers to the implementer's UNSURE items:
 - Strict `int` actions: keep it for M1. Failing loudly is better than silently storing `np.int64` in `moves`, which would later break JSON records and shard meta. SPEC fixes `select_action(...) -> int`, so later producers must hand over Python ints. If M5/M8 show that numpy scalars keep reaching `play`, relax it to `a = operator.index(a)` (still rejecting `bool`) and store `int(a)`. Update `test_play_rejects_non_int` at the same time.
@@ -37,5 +37,5 @@ Answers to the implementer's UNSURE items:
 Blocking: nothing.
 
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
-- **R27 (nit, optional).** The comment above `NEIGHBOR_OFFSETS` in `hexaz/game.py` says `(n-1,n-2)` and `(n-2,n-1)` are not neighbours. Their difference is `(-1,+1)`, which appears in the correct offset table directly below. Correct the example so it can be used as a reference for the JS port.  _(from Codex's first pass)_
+- **R27 (nit, optional).** The comment above `NEIGHBOR_OFFSETS` in `hexaz/game.py` says `(n-1,n-2)` and `(n-2,n-1)` are not neighbours. Their difference is `(-1,+1)`, which appears in the correct offset table directly below. Correct the example so it can be used as a reference for the JS port.  _(from Codex's first pass)_ — DONE (M2): the comment now names `(n-2,n-2)`–`(n-1,n-1)`.
 

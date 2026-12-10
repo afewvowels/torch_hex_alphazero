@@ -71,13 +71,14 @@
     "M2": {
       "title": "Canonical encoding and augmentation \u00b7 impl: claude \u00b7 tests: claude",
       "phase": "implement",
-      "attempts": 0,
+      "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
-      "last_ftest": "",
-      "base_commit": "",
+      "last_ftest": "RESULT: M2 FAILED (1 failed, 189 passed, 2 skipped)",
+      "base_commit": "d7c691cb43a688593e4a7f89dd66db5106dfd3e6",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "agent_errors": 0
     },
     "M3": {
       "title": "Exact solver (\u2264 4x4) \u00b7 impl: junior \u00b7 tests: junior",
@@ -378,6 +379,9 @@
     }
   },
   "events": [
+    "2026-12-10 19:30  M2: claude exited 0; orchestrator ftest -> RESULT: M2 FAILED (1 failed, 189 passed, 2 skipped)",
+    "2026-12-10 19:26  M2: claude attempt 1/3",
+    "2026-12-10 19:26  run started (M2 to M2)",
     "2026-12-10 19:25  M1: _dev compacted for the next milestone: REVIEW + STATUS 42 KB -> 22 KB (history in _dev/archive/)",
     "2026-12-10 19:25  M1: VERDICT APPROVED",
     "2026-12-10 19:25  M1: kept 1 open first-pass item(s) in REVIEW.md",
