@@ -53,3 +53,12 @@ This is round 4. I read only the changes since my last review (2e05457..HEAD): `
 I could not run the suite myself because every Python and Node command needed approval in this session. The RESULT line rests on the orchestrator's newest run (TESTRESULTS 21:56: 213 passed, 2 skipped, node 1 passed) and Codex's independent run with the same counts.
 
 Verdict: APPROVED.
+
+## Codex — 2026-12-10 — after M4b (first pass)
+
+- **R44 (test, for Claude).** In `web/test/M4b.test.js`, “play throws on an illegal action or a finished game” tries SWAP with the rule off only before the opening move. In a scratch copy, changing the SWAP guard in `web/hex.js::HexState.play` to check only that exactly one move was played passed all 17 rules tests. The modified code accepted SWAP after a Black opening with the rule off. Add an assertion that `new HexState(3, false).play(2).play(swapAction(3))` throws. Keep the matching rule-on control.
+- **R45 (test, for Claude).** The same test checks that `HexState.play` throws after a Black win. The ordinary White-win test in `web/test/hex.test.js` checks the outcome and legal actions but never calls `play` again. Changing the terminal guard to reject only Black wins passed all 17 rules tests and allowed a move after White won. Replay `[0, 2, 1, 4, 8, 6]` on a 3×3 board with swap off, assert White won, and assert that `play(3)` throws. Cell 3 is empty, so the occupied-cell guard cannot satisfy the assertion.
+
+The submitted port rejects both illegal moves and matches the fixture expectations. No promises are due by M4b. The milestone grader is `web/test/M4b.test.js`.
+
+**Verdict recommendation: CHANGES.** R44 and R45 are acceptance-test gaps for Claude. No implementer changes requested.
