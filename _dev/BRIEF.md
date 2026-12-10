@@ -1,5 +1,5 @@
-# BRIEF for M4a
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M4a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M4b
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M4b's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -154,8 +154,8 @@ All milestones:
 - M1: Hex rules · impl: junior · tests: junior (done)
 - M2: Canonical encoding and augmentation · impl: claude · tests: claude (done)
 - M3: Exact solver (done)
-- M4a: Rules fixtures (this one)
-- M4b: JS rules port · impl: junior · tests: junior (later)
+- M4a: Rules fixtures (done)
+- M4b: JS rules port · impl: junior · tests: junior (this one)
 - M5: Python MCTS and the search fixture · impl: claude · tests: claude (later)
 - M6: JS MCTS · impl: junior · tests: junior (later)
 - M7: Network · impl: junior · tests: junior (later)
@@ -181,13 +181,11 @@ All milestones:
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 
-### M4a: Rules fixtures (games, encode) · impl: junior · tests: junior
-- Build: `scripts/make_fixtures.py` with functions `make_games()`, `make_encode()` and a `main()` that writes `tests/fixtures/games.json` and `tests/fixtures/encode.json` (sorted keys, indent 1, deterministic: `random.Random(1234)`). It's run as `python scripts/make_fixtures.py`, and M5 adds `search.json` to it. Commit the generated files.
-  - `games.json`: list of `{"name", "n", "swap_rule", "moves", "winners", "final_board"}` where `winners[i]` is `state.winner` after move `i` and `final_board` is the flat row-major board. Include: Black win 3x3, White win 3x3, off-diagonal swap on 3x3 (Black 2, White SWAP, then play on), diagonal swap on 5x5, a swap game won by the swapper on 4x4, and 20 seeded random full games at n = 7 (10 with swap on, where White swaps in about half of those).
-  - `encode.json`: list of `{"name", "n", "swap_rule", "moves", "to_move", "planes" (flat 4*n*n), "legal_mask", "to_canonical" (list over real actions), "from_canonical" (list over canonical actions)}`. Cover n = 3, 4, 5, 7; both colours to move; rule off; rule on before, at and after the swap turn; after an off-diagonal swap; and a finished game (all-zero mask).
-- Acceptance checks:
-  - Running the script twice gives byte-identical files, which equal the committed ones.
-  - Every `games.json` entry replays through `HexState` with the stored winners and board; every `encode.json` entry matches `encode()`, `legal_mask()` and the maps.
-  - The required named cases are present (`swap_offdiag_3`, `swap_diag_5`, `swap_wins_4`, and the rest named in the script).
-- Depends on: M2
+### M4b: JS rules port · impl: junior · tests: junior
+- Build: `web/hex.js` exactly per §2.6, mirroring `game.py` (M1 + M2) line for line in behaviour: same neighbour order, same errors (throw `Error`), same canonical maps. `encode()` returns a `Float32Array` laid out `[plane][r][c]`. No DOM or Node APIs.
+- Acceptance checks (`web/test/M4b.test.js`, reading the fixtures from `tests/fixtures/` via `fs` and `import.meta.url`):
+  - Every `games.json` game replays with identical winners after each move and an identical final board.
+  - Every `encode.json` case gives identical planes, legal mask, `toCanonicalAction`/`fromCanonicalAction` maps.
+  - `play` on an illegal action or a finished game throws; `play` doesn't mutate the original.
+- Depends on: M4a
 
