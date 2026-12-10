@@ -52,3 +52,16 @@
   `RESULT: PASS`. The orchestrator's test command (docs venv) was unaffected throughout.
 
 
+
+<!-- archived after M3 -->
+## UNSURE (archived)
+- M2 (for the SPEC owner): the wording of M2 acceptance check 2 contradicts §2.3. §2.3 says the canonical view is the side to move's frame, where the side to move connects top↔bottom. At a terminal state the side to move is the loser, so in `encode()` of that state the winner's plane 1 connects **left↔right** (column 0 to column n-1), not row 0 to row n-1. I kept §2.3, which is a fixed contract that the JS mirror and the net depend on, and corrected the test to check the intended invariant in both frames (see "M2 attempt 2"). Suggest rewording the SPEC M2 check to match.
+- M2: I couldn't run the offline docs lookup, so these numpy calls are unchecked against the pinned version:
+  - in `game.py`: `np.asarray`, `ndarray.T`, `reshape`, negative-step slicing, `np.integer`, `np.uint8`/`np.float32` `zeros`;
+  - in the tests: `np.array_equal`, `np.all`, `np.nonzero`, `astype`, `np.arange`.
+  
+  All of these are long-standing core numpy. I avoided `np.flatnonzero` and `default_rng` for this reason. Reviewers: please run `docs.py py numpy.<name>` for these.
+- M2: `legal_mask()` returns `np.uint8`, not bool. This matches the shard `mask` dtype (§2.5) and JS `Uint8Array`, and SPEC doesn't fix the Python dtype.
+- M2: `to_canonical_action`/`from_canonical_action`/`rot180_action` accept `np.integer` as well as `int`, so MCTS can pass numpy indices. `play` stays strict (M1 UNSURE below).
+- M2: `augment_rot180` handles one sample only, as specified. It doesn't support a batch `[T,4,n,n]`.
+

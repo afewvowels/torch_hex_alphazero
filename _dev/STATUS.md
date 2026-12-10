@@ -6,7 +6,28 @@
 | M0 Project skeleton, config, storage helpers, referee | complete, awaiting orchestrator run | Closed R21–R24. I couldn't run the tests in this session (see below). The last run that passed was round 5 (98 passed, 2 skipped, node 1/1). |
 | M1 Hex rules | complete, awaiting orchestrator run | `hexaz/game.py` + tests. Full test command: 161 passed, 2 skipped (both pre-existing env skips), node 1/1, exit 0. Both M1 promises done and ticked. |
 | M2 Canonical encoding and augmentation | attempt 2: test fixed, **not run by me**, awaiting orchestrator run | Attempt 1 failed 1 of 190, in `test_terminal_winner_connects_top_bottom_in_canonical_view`. The test was wrong, not `game.py` (see attempt 2 below). Again, every Python/Node command needed approval in this session. The M2 promise is done and ticked. |
-| M3 … M22 | not started | |
+| M3 Exact solver (≤ 4x4) | complete, awaiting orchestrator run | `hexaz/solver.py` + tests. Test command run by me: 203 passed, 2 skipped, node 1/1, exit 0 (59.5 s incl. the slow test). `scripts/referee.sh M3` → RESULT: PASS. See "M3 attempt 1" below. |
+| M4 … M22 | not started | |
+
+## M3 attempt 1 (2026-12-10): exact solver (≤ 4x4)
+- **`hexaz/solver.py`** (new), per the BRIEF M3 section:
+  - `solve(state) -> bool`: negamax over `state.legal_actions()`, stopping at the first winning move (a child that is terminal means the mover just won; otherwise recurse and win iff the opponent loses). Terminal states return `False` (the side to move is the loser, §2.3). Raises `ValueError` when `n > 4`, checked before any memo lookup.
+  - Memoised in the module-level `_MEMO` dict keyed by exactly `(n, swap_rule, board.tobytes(), to_move, swap_available)`.
+  - `winning_moves(state) -> list[int]`: every legal action `a` with `state.play(a)` terminal or `not solve(state.play(a))`, ascending; SWAP sorts last naturally (index n*n). Terminal states give `[]`. Same `n > 4` guard.
+  - New private names beyond §2.2: `_MAX_N` (= 4), `_MEMO`, `_key`, `_search`. The public surface is exactly `solve` and `winning_moves`.
+- **Tests** — every M3 acceptance check:
+  - `tests/milestones/test_M3.py`:
+    - unmarked: empty boards n = 2, 3 (`swap_rule=False`) solve `True`, cross-checked against the file's own exhaustive minimax;
+    - `winning_moves(empty)` literals `[1, 2]` (2x2) and `[2, 3, 4, 5, 6]` (3x3, swap off), each also computed by the independent minimax and asserted equal to the literal (per the BRIEF, the minimax would be the truth on disagreement — it agrees);
+    - 100 random 3x3 positions (seeded, both rule modes, swaps taken when offered) where `solve` equals the independent minimax; coverage asserts: both modes seen and a swap-available position seen;
+    - swap rule on 3x3 after **every** Black opening (all 9): `solve` computes without error, `winning_moves` is ascending, equals the independent oracle's list, and SWAP is in it exactly when the independent minimax says swapping wins (the BRIEF states one direction; I assert the equivalence, which is stronger and holds);
+    - 4x4 positions with ≥ 4 stones (seeded, both modes, redrawn if terminal): each `solve` under 10 s wall-clock;
+    - separate `@pytest.mark.slow` test: empty 4x4 solves `True`.
+    - The independent minimax shares no code with `hexaz`: its own neighbour tuple, its own BFS connectivity over the §2.3 offsets, its own legality including the piece-swap branch (swap modelled as an explicit `swap_from` index, only ever set at the root since the swap exists for exactly one move).
+  - `tests/test_solver.py` (unit): size guard raises for n = 5..13 on both functions; terminal state → `False` / `[]`; the memo key is the spec tuple and repeats hit it; `solve`/`winning_moves` do not mutate the state; return values are plain `bool`s; the defining property of `winning_moves` re-checked directly on a 3x3 swap-rule position.
+- **Measured** (docs venv, Python 3.14.4): empty 2x2/3x3 instant; empty 4x4 → `True` in ~49 s with ~1.27M memo entries and ~261 MiB peak RSS (that is why it is the slow test; the referee deselects it, but the orchestrator's plain `pytest -q` runs it, so the suite takes ~60 s instead of ~10 s). Worst of 12 probed random 4x4 positions with exactly 4 stones: < 1.0 s, far under the 10 s limit. Swap sweep fact worth recording: on 3x3 the swap wins for White exactly after openings {2, 3, 4, 5, 6} — the same cell set as the 3x3 winning-move literal.
+- **Test run**: `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test` → **203 passed, 2 skipped, node 1/1, exit 0** (59.5 s). The 2 skips are the pre-existing env ones. Additionally `bash scripts/referee.sh M3` → `RESULT: PASS`, exit 0 (203 passed, 1 skipped, 1 deselected slow; the repo `.venv` from M1 exists, so the referee used it).
+- Promises: none were due for M3 (BRIEF lists none). I deferred nothing that requires work, but added one M10a line about the unbounded `_MEMO` growth (observation only; the memo design is mandated by the BRIEF). No open REVIEW items (R33 is an optional nit for the SPEC owner; R31/R32 are already promised for M5).
 
 ## M2 attempt 2 (2026-12-10): fix the failing acceptance test
 - **Cause:** the orchestrator's run failed on `n=4 moves=[14, 3, 0, 11, 2, 4, 8, 5, 15, 1, 13, 10, 9, 6]`, which White won. In the terminal state Black (the loser) is to move, so the canonical view is the real board, and White's winning chain runs from column 0 to column n-1. My test asserted that plane 1 connects row 0 to row n-1, which by §2.3 holds only by chance. Earlier games passed because random-filled small boards often connect both ways. `game.py` behaves exactly as §2.3 says, so I made no code change.
@@ -218,13 +239,7 @@ New files:
 New names not in SPEC §2: the referee failure reason `missing root` (a guard: `RESULT: FAIL (missing root)` if the script can't `cd` to its own repo root; unreachable in practice after R1), `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
 
 ## UNSURE
-- M2 (for the SPEC owner): the wording of M2 acceptance check 2 contradicts §2.3. §2.3 says the canonical view is the side to move's frame, where the side to move connects top↔bottom. At a terminal state the side to move is the loser, so in `encode()` of that state the winner's plane 1 connects **left↔right** (column 0 to column n-1), not row 0 to row n-1. I kept §2.3, which is a fixed contract that the JS mirror and the net depend on, and corrected the test to check the intended invariant in both frames (see "M2 attempt 2"). Suggest rewording the SPEC M2 check to match.
-- M2: I couldn't run the offline docs lookup, so these numpy calls are unchecked against the pinned version:
-  - in `game.py`: `np.asarray`, `ndarray.T`, `reshape`, negative-step slicing, `np.integer`, `np.uint8`/`np.float32` `zeros`;
-  - in the tests: `np.array_equal`, `np.all`, `np.nonzero`, `astype`, `np.arange`.
-  
-  All of these are long-standing core numpy. I avoided `np.flatnonzero` and `default_rng` for this reason. Reviewers: please run `docs.py py numpy.<name>` for these.
-- M2: `legal_mask()` returns `np.uint8`, not bool. This matches the shard `mask` dtype (§2.5) and JS `Uint8Array`, and SPEC doesn't fix the Python dtype.
-- M2: `to_canonical_action`/`from_canonical_action`/`rot180_action` accept `np.integer` as well as `int`, so MCTS can pass numpy indices. `play` stays strict (M1 UNSURE below).
-- M2: `augment_rot180` handles one sample only, as specified. It doesn't support a batch `[T,4,n,n]`.
+- M3: `hexaz.solver._MEMO` grows for the life of the process (mandated module-level cache). One empty-4x4 solve leaves ~1.27M entries / ~261 MiB peak RSS. Harmless for correctness and for the tests here, but if M10a scores many held-out positions in one process it should clear or cap the memo between batches; recorded as an M10a promise. No cap added now because the BRIEF fixes the cache design and nothing in M3 needs it.
+- M3: the swap acceptance check says "SWAP appears in `winning_moves` whenever swapping wins" (one direction). I test the equivalence (SWAP in the list ⟺ the independent minimax says the post-swap position loses for the side to move), which is stronger; it holds on all 9 openings. Flagging in case a reviewer reads the BRIEF literally one-way.
+- M3: the orchestrator's test command (`pytest -q`, no marker filter) runs the slow empty-4x4 test, so the suite takes ~60 s instead of ~10 s (`scripts/referee.sh` deselects it). Expected, just noting the runtime change.
 
