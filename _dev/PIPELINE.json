@@ -94,9 +94,9 @@
     },
     "M4a": {
       "title": "Rules fixtures (games, encode) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "review",
       "attempts": 1,
-      "review_rounds": 0,
+      "review_rounds": 1,
       "escalations": 0,
       "last_ftest": "RESULT: M4a PASSED (209 passed, 2 skipped; node 1 passed)",
       "base_commit": "888fecf6859949531c8315d71f496dadc005db6f",
@@ -381,6 +381,7 @@
     }
   },
   "events": [
+    "2026-12-10 20:48  M4a: review round 1 by codex or gemini then claude",
     "2026-12-10 20:48  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (209 passed, 2 skipped; node 1 passed)",
     "2026-12-10 20:31  M4a: junior attempt 1/3",
     "2026-12-10 20:31  run started (M4a to M4a)",
@@ -459,8 +460,7 @@
     "2026-12-10 16:33  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 77.336223)",
     "2026-12-10 16:31  M0: claude attempt 1/3",
     "2026-12-10 16:31  run started (M0 to M0)",
-    "2026-12-10 16:31  M0: --retry: counters reset, starting again with the junior",
-    "2026-12-10 16:20  PAUSED: M0: codex used all its tries and ftest still fails (`RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)`). Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry."
+    "2026-12-10 16:31  M0: --retry: counters reset, starting again with the junior"
   ],
   "first_pass_turn": 1
 }
