@@ -3,7 +3,7 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Project skeleton, config, storage helpers, referee | complete | Closed R13–R16. Local run passed with 96 pytest tests passed, 2 skipped, and 1 Node test passed. |
+| M0 Project skeleton, config, storage helpers, referee | complete | Closed R17–R20. Local run passed with 98 pytest tests passed, 2 skipped, and 1 Node test passed. |
 | M1 … M22 | not started | |
 
 ## M0 round 3, fix 1 (2026-12-10): review items R8, R11, R12
@@ -51,6 +51,15 @@
 - No DECISIONS.md or REVIEW.md exists, and no promises are due. I deferred nothing.
 
 ## Changes per milestone
+
+### M0 (escalation)
+
+- Cleared inherited `NODE_OPTIONS` so `--test-only` cannot skip a failing JavaScript test (R17, R20).
+- Cleared `NODE_TEST_CONTEXT` to keep Node in its normal top-level test-runner mode and `PYTEST_PLUGINS` to prevent inherited plugin imports from altering pytest collection or execution.
+- Disabled `failglob` before expanding the JavaScript test paths so Python-only trees pass without a Bash glob diagnostic (R19).
+- Added `tests/test_referee_node_environment.py` with the R18 regression and a Python-only case with inherited `failglob`. Both reproduced their respective issues before the fix.
+- Ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test`. Pytest passed 98 tests and skipped 2 (the system Python fallback and editable-install checks). Node passed 1 test.
+- No promises were due for M0 and no new work was deferred.
 
 ### M0 (escalation)
 

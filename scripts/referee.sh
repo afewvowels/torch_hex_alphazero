@@ -17,8 +17,8 @@ fail() {
 # CDPATH is unset so `cd` neither searches other dirs nor prints the path (R1).
 # The `missing root` reason is a guard only (STATUS.md lists it as a new name).
 unset CDPATH
-# Ignore inherited pytest options that can skip test execution (R13, R16).
-unset PYTEST_ADDOPTS
+# Ignore inherited runner settings that can change test selection or execution.
+unset PYTEST_ADDOPTS PYTEST_PLUGINS NODE_OPTIONS NODE_TEST_CONTEXT
 ROOT="$(cd -- "$(dirname -- "$0")/.." && pwd)" || fail "missing root"
 cd -- "$ROOT" || fail "missing root"
 
@@ -48,6 +48,7 @@ fi
 echo "referee: $PY -m pytest -q -m \"not slow\" tests/"
 "$PY" -m pytest -q -m "not slow" tests/ || fail "pytest"
 
+shopt -u failglob
 shopt -s nullglob
 JS_TESTS=(web/test/*.test.js)
 shopt -u nullglob
