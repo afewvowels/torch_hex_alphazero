@@ -17,6 +17,8 @@ fail() {
 # CDPATH is unset so `cd` neither searches other dirs nor prints the path (R1).
 # The `missing root` reason is a guard only (STATUS.md lists it as a new name).
 unset CDPATH
+# Ignore inherited pytest options that can skip test execution (R13, R16).
+unset PYTEST_ADDOPTS
 ROOT="$(cd -- "$(dirname -- "$0")/.." && pwd)" || fail "missing root"
 cd -- "$ROOT" || fail "missing root"
 

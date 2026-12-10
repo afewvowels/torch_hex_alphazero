@@ -10,8 +10,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/
 
 ## Tests (referee)
 
-Usage: `scripts/referee.sh M<n>`, where `M<n>` is the milestone name (for example `M0` or `M10c`).
-The referee also requires that milestone's test file to exist. Example:
+Run `scripts/referee.sh M<n>` with the milestone name. The referee requires a
+milestone test file unless the milestone is tagged `tests: none` (`M10c`, `M12`,
+`M15`, `M20b`, or `M22`). For M0, run
 
 ```
 scripts/referee.sh M0

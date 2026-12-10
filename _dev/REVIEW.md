@@ -58,10 +58,10 @@ I re-read the round 3 changes (`scripts/referee.sh` interpreter selection, `test
 
 Codex items: I agree with R13, and it blocks. It's the same kind of fix as R1 (`CDPATH`): the referee is the milestone gate, and an inherited environment variable must never turn a failing suite into `RESULT: PASS`. R15 is fine as an optional nit.
 
-- **R16 (with R13).** `scripts/referee.sh`: put `unset PYTEST_ADDOPTS` next to `unset CDPATH`, with a one-line comment. Then add the R14 test (see below) to `tests/test_referee.py`. It's an ordinary unit test, not a milestone test, so the implementer may write it. If you like, also `unset NODE_OPTIONS` for the `node --test` step, for the same reason (nit, optional).
+- **R16 (with R13).** `scripts/referee.sh`: put `unset PYTEST_ADDOPTS` next to `unset CDPATH`, with a one-line comment. Then add the R14 test (see below) to `tests/test_referee.py`. It's an ordinary unit test, not a milestone test, so the implementer may write it. If you like, also `unset NODE_OPTIONS` for the `node --test` step, for the same reason (nit, optional). — DONE (M0)
 
 Test items (for Claude, not blocking):
-- R14: Agreed. A parametrized case on the existing fake tree with `FAILING_PY` and `env={**os.environ, "PYTEST_ADDOPTS": "--collect-only"}` must give `(1, "RESULT: FAIL (pytest)")`. Since R13 needs exactly this as its regression test, R16 asks the implementer to add it together with the fix.
+- R14: Agreed. A parametrized case on the existing fake tree with `FAILING_PY` and `env={**os.environ, "PYTEST_ADDOPTS": "--collect-only"}` must give `(1, "RESULT: FAIL (pytest)")`. Since R13 needs exactly this as its regression test, R16 asks the implementer to add it together with the fix. — DONE (M0)
 
 Answers to the implementer's UNSURE items:
 - 1: The orchestrator's run after round 3 passed. That is the real result. By reading, the new test cases match the fixed script.
@@ -73,6 +73,6 @@ Promises: nothing open is due by M0. Both open entries are due in M1.
 Blocking: R13 + R16 (one line in `referee.sh` plus one test case).
 
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
-- **R13.** `scripts/referee.sh`, top-level pytest invocation. The referee can certify a failing milestone when it inherits `PYTEST_ADDOPTS=--collect-only`. In a copied tree with one M0 test containing `assert False`, that setting produced “1 test collected” followed by `RESULT: PASS` and exit 0. With the variable unset, the same tree returned `RESULT: FAIL (pytest)` and exit 1. Clear `PYTEST_ADDOPTS` for the referee's pytest subprocess so shell defaults cannot suppress test execution or narrow the suite.  _(from Codex's first pass)_
-- **R15 (nit, optional).** `README.md`, Tests section. The milestone file requirement is stated without its exemptions, and the preceding sentence uses exempt milestone M10c as an example. Qualify the requirement with the no-test milestone exceptions in SPEC §2.1.  _(from Codex's first pass)_
+- **R13.** `scripts/referee.sh`, top-level pytest invocation. The referee can certify a failing milestone when it inherits `PYTEST_ADDOPTS=--collect-only`. In a copied tree with one M0 test containing `assert False`, that setting produced “1 test collected” followed by `RESULT: PASS` and exit 0. With the variable unset, the same tree returned `RESULT: FAIL (pytest)` and exit 1. Clear `PYTEST_ADDOPTS` for the referee's pytest subprocess so shell defaults cannot suppress test execution or narrow the suite.  _(from Codex's first pass)_ — DONE (M0)
+- **R15 (nit, optional).** `README.md`, Tests section. The milestone file requirement is stated without its exemptions, and the preceding sentence uses exempt milestone M10c as an example. Qualify the requirement with the no-test milestone exceptions in SPEC §2.1.  _(from Codex's first pass)_ — DONE (M0)
 

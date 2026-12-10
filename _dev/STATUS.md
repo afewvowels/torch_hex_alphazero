@@ -3,7 +3,7 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Project skeleton, config, storage helpers, referee | implemented; review round 2 fixes done (R8, R11, R12) | The orchestrator's last run passed (76.8 ms). This session couldn't run tests after the round 2 fixes (see round 3, fix 1). |
+| M0 Project skeleton, config, storage helpers, referee | complete | Closed R13–R16. Local run passed with 96 pytest tests passed, 2 skipped, and 1 Node test passed. |
 | M1 … M22 | not started | |
 
 ## M0 round 3, fix 1 (2026-12-10): review items R8, R11, R12
@@ -51,6 +51,14 @@
 - No DECISIONS.md or REVIEW.md exists, and no promises are due. I deferred nothing.
 
 ## Changes per milestone
+
+### M0 (escalation)
+
+- Cleared inherited `PYTEST_ADDOPTS` in `scripts/referee.sh` so collection-only options cannot turn a failing suite into a pass (R13, R16).
+- Added `tests/test_referee_environment.py` for R14. It reproduced exit 0 and `RESULT: PASS` before the fix and now verifies exit 1 and `RESULT: FAIL (pytest)`.
+- Documented the referee's milestone test-file exemptions in `README.md` (R15).
+- Ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test`. Pytest passed 96 tests and skipped 2 (the system Python fallback and editable-install checks). Node passed 1 test.
+- No promises were due for M0. The existing M1 promises remain open.
 
 ### M0 (escalation, takeover)
 
@@ -112,11 +120,4 @@ New names not in SPEC §2: the referee failure reason `missing root` (a guard: `
 
 ## UNSURE
 
-1. **(round 3, fix 1) I couldn't run the tests myself.** This session again blocked every command that runs Python or Node.
-   The R8/R12 fix, its new test and the README change were checked by reading only. The orchestrator's re-run is the
-   first real result.
-2. **By-hand fresh-clone check** (§2.1 setup, then `cd /tmp && <repo>/.venv/bin/python -c "import hexaz"`): still open;
-   now tracked in PROMISES.md as due in M1 (R3).
-3. The referee treats pytest exit code 5 ("no tests collected") as `FAIL (pytest)` (reviewer agreed).
-4. Repo-root `node --test` (the orchestrator's command) could pick up `.js` files under `**/test/**` once a `.venv/` exists in
-   the repo; if that happens, the orchestrator command should become `node --test web/test/` (reviewer agreed: nothing to do in M0).
+- The fresh-clone setup and import check is tracked in PROMISES.md for M1 (R3).
