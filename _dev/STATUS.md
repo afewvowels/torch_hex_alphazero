@@ -7,7 +7,48 @@
 | M1 Hex rules | complete, awaiting orchestrator run | `hexaz/game.py` + tests. Full test command: 161 passed, 2 skipped (both pre-existing env skips), node 1/1, exit 0. Both M1 promises done and ticked. |
 | M2 Canonical encoding and augmentation | attempt 2: test fixed, **not run by me**, awaiting orchestrator run | Attempt 1 failed 1 of 190, in `test_terminal_winner_connects_top_bottom_in_canonical_view`. The test was wrong, not `game.py` (see attempt 2 below). Again, every Python/Node command needed approval in this session. The M2 promise is done and ticked. |
 | M3 Exact solver (≤ 4x4) | complete, awaiting orchestrator run | `hexaz/solver.py` + tests. Test command run by me: 203 passed, 2 skipped, node 1/1, exit 0 (59.5 s incl. the slow test). `scripts/referee.sh M3` → RESULT: PASS. See "M3 attempt 1" below. |
-| M4 … M22 | not started | |
+| M4a Rules fixtures (games, encode) | complete, round 3 (verified + re-run), awaiting orchestrator run | Round 1: `scripts/make_fixtures.py` + committed `tests/fixtures/{games,encode}.json` + `tests/milestones/test_M4a.py`. Claude's review: CHANGES on R40 (blocking) only. Round 2 fixed R40 + R42 (nit) but its run stopped; the work was saved by hand (3d6070b). Round 3 (this session) verified that saved state and re-ran the full suite: 213 passed, 2 skipped, node 1/1, exit 0. No open review items. See "M4a round 3", "M4a round 2" and "M4a attempt 1" below. |
+| M4b … M22 | not started | |
+
+## M4a round 3 (2026-12-10): verification of the hand-saved round 2 (this session)
+- Round 2's run stopped mid-session; its work was committed by hand as 3d6070b. This session verified that saved state item by item instead of redoing it:
+  - R40 fix present: `ENCODE_CASES` has `white_to_move_3_off` `[2]` and `white_to_move_7_on` `[23]`; the committed `encode.json` carries those moves (checked on disk); `rule_on_at_swap_5` stays `[12]` (the milestone test asserts its SWAP entry).
+  - R42 fix present: `main()` writes via `runio.atomic_write_bytes` (module-style import per §2.5).
+  - `tests/test_fixtures.py` (4 tests) present and passing; it is an ordinary test, not a milestone test.
+- Review-item audit against Claude's final after-M4a review (the newest): R40 and R42 marked `— DONE (M4a)`; R38, R39 and R41 carry `— REPLY` as test-owner items deferred to M5 — Claude's own verdict says they are not implementer items (`tests/milestones/` is read-only), so they are left as REPLY, not marked DONE. The PROMISES.md M5 entry covering R38/R39/R41 exists and stays open for the test owner.
+- Promises: nothing due by M4a (BRIEF lists none). Nothing new deferred, so PROMISES.md unchanged.
+- **Test run (this session)**: `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test` → **213 passed, 2 skipped, node 1/1, exit 0** (59.9 s; the 2 skips are the pre-existing env ones). The milestone determinism test re-ran the script against the checkout and confirmed the committed fixtures are byte-identical to its output; `git status` shows no fixture drift after the run.
+
+## M4a round 2 (2026-12-10): review fixes R40 (blocking) + R42 (nit)
+- Claude's after-M4a review: verdict CHANGES, "R40 is the only implementer item. R38, R39 and R41 are test-owner items deferred to M5." No DECISIONS.md exists; no promises were due (BRIEF lists none); the R38/R39/R41 M5 entry was already in PROMISES.md (added by the reviewers), so I added nothing new.
+- **R40 (the White transpose had no fixture coverage):** `scripts/make_fixtures.py::ENCODE_CASES` — `white_to_move_3_off` `[4]` → `[2]` and `white_to_move_7_on` `[24]` → `[23]` (both off the main diagonal, so their canonical planes and cell masks are not transpose-symmetric; a JS port that forgot the White transpose can no longer match them). `rule_on_at_swap_5` stays `[12]` (the milestone test asserts its SWAP entry, and the two changed cases cover the asymmetry). Regenerated `tests/fixtures/encode.json`; `games.json` is byte-identical (the RNG stream does not touch encode cases).
+- **R42 (atomic writes):** `main()` now writes via `runio.atomic_write_bytes` (imported module-style `from hexaz import runio` per §2.5); an interrupted run can no longer leave a truncated fixture. Bytes are unchanged — the milestone determinism test (run twice + foreign cwd) passes.
+- **New ordinary test `tests/test_fixtures.py`** (implementer's half of R41; `tests/milestones/` is read-only): 4 tests —
+  - a live White-to-move entry exists whose `legal_mask[:n*n]` reshaped (n, n) differs from its transpose, and the two named off-diagonal cases are among them (so a switch back to centre stones fails here);
+  - hand-derived canonical planes for `white_to_move_3_off`: Black's stone at real (0, 2) appears at canonical (2, 0) in plane 1, plane 0/2/3 all zero, mask legal everywhere except canonical (2, 0) — a real-order port would put the stone at (0, 2) and fail;
+  - `white_to_move_7_on` offers SWAP (mask[-1] == 1) with an asymmetric mask and the occupied canonical cell at (2, 3);
+  - every White-to-move entry replays legally through `HexState.from_moves`, with `is_terminal()` ⟺ all-zero mask (the finished game is White-to-move and terminal, since `play` flips `to_move` even on the winning move).
+- New private names: none beyond the test file itself (`_entries`, `_live_white`). `tests/test_fixtures.py` is an ordinary test, not a milestone test.
+- **Test run**: `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test` → **213 passed, 2 skipped, node 1/1, exit 0** (was 209; +4 from `tests/test_fixtures.py`). Additionally `bash scripts/referee.sh M4a` → `RESULT: PASS`, exit 0.
+- Nothing deferred; PROMISES.md unchanged (the M5 entry for R38/R39/R41 already exists and stays open for the test owner).
+
+## M4a attempt 1 (2026-12-10): Rules fixtures (games, encode)
+- No DECISIONS.md exists; REVIEW.md has no open items (the M3 review is APPROVED; R34–R36 are already deferred to the M5 promise; R37 is an orchestrator nit). No promises were due for M4a (BRIEF lists none).
+- **`scripts/make_fixtures.py`** (new), per the BRIEF M4a section: `make_games()`, `make_encode()` and `main()`; run as `python scripts/make_fixtures.py`. Writes `tests/fixtures/games.json` (25 entries) and `tests/fixtures/encode.json` (11 entries): sorted keys, indent 1, one trailing newline, `random.Random(1234)`. Output paths resolve from `__file__` (any cwd works, verified); the script has no sys.path logic — `hexaz` comes from the §2.1 editable install. M5 adds `search.json` here.
+  - `games.json` (each entry a full game, ending at the winning move): the 5 named cases first — `black_wins_3`, `white_wins_3`, `swap_offdiag_3`, `swap_diag_5`, `swap_wins_4` — then `random7_off_00..09` and `random7_on_00..09` (n = 7, 10 swap-on, White swaps in exactly 5 of those). `winners[i]` = `state.winner` after move i; `final_board` flat row-major.
+  - The named continuations were found during development and are stored as fixed move lists, so generation never needs the solver: `swap_offdiag_3` (3x3) and `swap_wins_4` (4x4) were completed with the M3 solver's `winning_moves` (greedy: first winning move, else first legal; the 4x4 opening 3 is the first for which `solve` says the swap wins — openings 0–2 lose), `swap_diag_5` (5x5) with a seeded random continuation (dev-time seed 555). `make_games` re-replays every named line through `HexState` and raises if it does not end terminal with the expected winner.
+  - `encode.json` covers n = 3, 4, 5, 7; both colours to move; rule off; rule on before (empty board), at (swap offered) and after (declined, and taken) the swap turn; after an off-diagonal swap; and a finished game (all-zero mask). Entry names are my choice (the BRIEF fixes only the three game names); each entry stores `to_move`, flat `planes`, `legal_mask` and both maps over all `n*n+1` actions.
+- New names beyond §2.2 (script-private constants/helpers): `REPO`, `FIXTURE_DIR`, `SEED`, `NAMED_GAMES`, `ENCODE_CASES`, `_replay`, `_random_game`.
+- **Tests** — `tests/milestones/test_M4a.py`, 6 tests, all unmarked, every M4a acceptance check:
+  - the script run twice as a subprocess (`sys.executable`, interpreter rule) and once from a foreign cwd: byte-identical to each other and to the committed files;
+  - every `games.json` entry replays through `HexState` (exact key set, per-move winners, terminal, flat board);
+  - every `encode.json` entry matches `encode()`, `legal_mask()` and both canonical maps (plus array lengths);
+  - the required named cases are present and match the script's own `NAMED_GAMES` (module loaded via importlib): n, swap_rule, moves, expected winner, and a SWAP move in every swap-rule named game;
+  - random-game coverage: 20 games, 10 off / 10 on, no SWAP in off games, exactly 5 of the on games contain a swap (the test allows 3–7 for "about half");
+  - encode coverage: sizes {3,4,5,7}, both colours to move, both rule modes, before/at/after the swap turn, the off-diagonal swap board (White at (2, 0), Black's stone gone, Black to move), the all-zero finished mask, and planes 2/3 against the rule and the mask's SWAP entry.
+  - The subprocess test puts the repo root on the child's PYTHONPATH: the orchestrator's interpreter (docs venv) does not carry the editable install, and PYTHONPATH gives the child exactly what the install gives. The script itself stays hack-free (no sys.path code).
+- **Test run**: `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test` → **209 passed, 2 skipped, node 1/1, exit 0** (60 s incl. the slow M3 test; the 2 skips are the pre-existing env ones). Additionally `bash scripts/referee.sh M4a` → `RESULT: PASS`, exit 0 (repo .venv, where hexaz is installed). The fixtures are not git-ignored and are committed with this milestone.
+- I deferred nothing new, so PROMISES.md has no new entries.
 
 ## M3 attempt 1 (2026-12-10): exact solver (≤ 4x4)
 - **`hexaz/solver.py`** (new), per the BRIEF M3 section:
@@ -239,7 +280,7 @@ New files:
 New names not in SPEC §2: the referee failure reason `missing root` (a guard: `RESULT: FAIL (missing root)` if the script can't `cd` to its own repo root; unreachable in practice after R1), `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
 
 ## UNSURE
-- M3: `hexaz.solver._MEMO` grows for the life of the process (mandated module-level cache). One empty-4x4 solve leaves ~1.27M entries / ~261 MiB peak RSS. Harmless for correctness and for the tests here, but if M10a scores many held-out positions in one process it should clear or cap the memo between batches; recorded as an M10a promise. No cap added now because the BRIEF fixes the cache design and nothing in M3 needs it.
-- M3: the swap acceptance check says "SWAP appears in `winning_moves` whenever swapping wins" (one direction). I test the equivalence (SWAP in the list ⟺ the independent minimax says the post-swap position loses for the side to move), which is stronger; it holds on all 9 openings. Flagging in case a reviewer reads the BRIEF literally one-way.
-- M3: the orchestrator's test command (`pytest -q`, no marker filter) runs the slow empty-4x4 test, so the suite takes ~60 s instead of ~10 s (`scripts/referee.sh` deselects it). Expected, just noting the runtime change.
+- M4a (RESOLVED by Claude's after-M4a review): "White swaps in about half of those" — I draw the five swapping game indices once with `rng.sample(range(10), 5)`. Reviewer: "fine. It is seeded, deterministic, and exactly 'about half'. No per-game Bernoulli draw is needed."
+- M4a (RESOLVED by Claude's after-M4a review): "(Black 2, White SWAP, then play on)" read as a full game ending at the winning move (side effect: off-diagonal swap frees the opening cell, so `swap_offdiag_3` plays 2 again). Reviewer: "correct. Every games.json entry should be a full game."
+- M4a (RESOLVED by Claude's after-M4a review): encode.json entry names and positions are my choice. Reviewer: "Keep them, apart from the R40 change" (done in round 2).
 

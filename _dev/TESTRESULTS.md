@@ -1,6 +1,98 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-10 21:59 M4a-r4-claude: RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed)
+```
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+.............s..................................................s......  [100%]
+213 passed, 2 skipped in 59.55s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.297672
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.285774
+```
+
+## 2026-12-10 21:56 M4a-a3-junior-fix: RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed)
+```
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+.............s..................................................s......  [100%]
+213 passed, 2 skipped in 59.23s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.372222
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.513513
+```
+
+## 2026-12-10 21:18 M4a-r3-claude: RESULT: M4a PASSED (209 passed, 2 skipped; node 1 passed)
+```
+........................................................................ [ 34%]
+........................................................................ [ 68%]
+.........s..................................................s......      [100%]
+209 passed, 2 skipped in 60.39s (0:01:00)
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.297671
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89.990304
+```
+
+## 2026-12-10 20:48 M4a-a1-junior: RESULT: M4a PASSED (209 passed, 2 skipped; node 1 passed)
+```
+........................................................................ [ 34%]
+........................................................................ [ 68%]
+.........s..................................................s......      [100%]
+209 passed, 2 skipped in 59.04s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.236219
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.991619
+```
+
 ## 2026-12-10 20:31 M3-r2-claude: RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed)
 ```
 ........................................................................ [ 35%]

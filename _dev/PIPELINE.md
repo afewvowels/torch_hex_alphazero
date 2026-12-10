@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-10 20:31
+**Updated:** 2026-12-10 21:59
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -13,7 +13,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M1 Hex rules · impl: junior · tests: junior | done | 1 | 2 | 0 | RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed) |
 | M2 Canonical encoding and augmentation · im | done | 2 | 1 | 0 | RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed) |
 | M3 Exact solver (≤ 4x4) · impl: junior · te | done | 1 | 2 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
-| M4a Rules fixtures (games, encode) · impl: j | implement | 0 | 0 | 0 |  |
+| M4a Rules fixtures (games, encode) · impl: j | done | 3 | 4 | 0 | RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
 | M5 Python MCTS and the search fixture · imp | implement | 0 | 0 | 0 |  |
 | M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,26 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 21:59  M4a: _dev compacted for the next milestone: REVIEW + STATUS 55 KB -> 43 KB (history in _dev/archive/)
+- 2026-12-10 21:59  M4a: VERDICT APPROVED
+- 2026-12-10 21:58  M4a: codex first pass recommends APPROVED
+- 2026-12-10 21:56  M4a: review round 4 by codex or gemini then claude
+- 2026-12-10 21:56  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed)
+- 2026-12-10 21:49  M4a: junior attempt 3/3 (fixing review items)
+- 2026-12-10 21:49  run started (M4a to M4a)
+- 2026-12-10 21:18  M4a: junior attempt 2/3 (fixing review items)
+- 2026-12-10 21:18  M4a: VERDICT CHANGES
+- 2026-12-10 21:18  M4a: kept 1 open first-pass item(s) in REVIEW.md
+- 2026-12-10 21:15  M4a: codex first pass recommends CHANGES
+- 2026-12-10 21:13  M4a: review round 3 by codex or gemini then claude
+- 2026-12-10 21:13  run started (M4a to M4a)
+- 2026-12-10 21:07  stopped with Ctrl+C (run again to resume)
+- 2026-12-10 21:07  M4a: review round 2 by codex or gemini then claude
+- 2026-12-10 21:07  run started (M4a to M4a)
+- 2026-12-10 20:48  M4a: review round 1 by codex or gemini then claude
+- 2026-12-10 20:48  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (209 passed, 2 skipped; node 1 passed)
+- 2026-12-10 20:31  M4a: junior attempt 1/3
+- 2026-12-10 20:31  run started (M4a to M4a)
 - 2026-12-10 20:31  M3: _dev compacted for the next milestone: REVIEW + STATUS 276 KB -> 38 KB (history in _dev/archive/)
 - 2026-12-10 20:31  M3: VERDICT APPROVED
 - 2026-12-10 20:27  M3: codex first pass recommends CHANGES
@@ -101,23 +121,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 16:42  M0: kept 2 open first-pass item(s) in REVIEW.md
 - 2026-12-10 16:41  M0: codex first pass recommends CHANGES
 - 2026-12-10 16:40  M0: review round 3 by codex or gemini then claude
-- 2026-12-10 16:40  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 77.219724)
-- 2026-12-10 16:39  M0: claude attempt 3/3 (fixing review items)
-- 2026-12-10 16:39  M0: VERDICT CHANGES
-- 2026-12-10 16:39  M0: kept 2 open first-pass item(s) in REVIEW.md
-- 2026-12-10 16:38  M0: codex first pass recommends CHANGES
-- 2026-12-10 16:37  M0: review round 2 by codex or gemini then claude
-- 2026-12-10 16:37  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 78.372222)
-- 2026-12-10 16:35  M0: claude attempt 2/3 (fixing review items)
-- 2026-12-10 16:35  M0: VERDICT CHANGES
-- 2026-12-10 16:35  M0: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-10 16:34  M0: codex first pass recommends CHANGES
-- 2026-12-10 16:33  M0: review round 1 by codex or gemini then claude
-- 2026-12-10 16:33  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 77.336223)
-- 2026-12-10 16:31  M0: claude attempt 1/3
-- 2026-12-10 16:31  run started (M0 to M0)
-- 2026-12-10 16:31  M0: --retry: counters reset, starting again with the junior
-- 2026-12-10 16:20  PAUSED: M0: codex used all its tries and ftest still fails (`RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)`). Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.
-- 2026-12-10 16:20  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
-- 2026-12-10 16:19  M0: codex fixes review items (fix 1)
-- 2026-12-10 16:19  M0: codex's work fails ftest - it gets another try

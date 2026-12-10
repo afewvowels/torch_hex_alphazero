@@ -1,5 +1,5 @@
-# BRIEF for M3
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M3's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M4a
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M4a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -153,8 +153,8 @@ All milestones:
 - M0: Project skeleton, config, storage helpers, referee · impl: claude · tests: junior (done)
 - M1: Hex rules · impl: junior · tests: junior (done)
 - M2: Canonical encoding and augmentation · impl: claude · tests: claude (done)
-- M3: Exact solver (this one)
-- M4a: Rules fixtures (later)
+- M3: Exact solver (done)
+- M4a: Rules fixtures (this one)
 - M4b: JS rules port · impl: junior · tests: junior (later)
 - M5: Python MCTS and the search fixture · impl: claude · tests: claude (later)
 - M6: JS MCTS · impl: junior · tests: junior (later)
@@ -181,14 +181,13 @@ All milestones:
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 
-### M3: Exact solver (≤ 4x4) · impl: junior · tests: junior
-- Build: `hexaz/solver.py`. `solve(state) -> bool` returns whether the side to move wins with perfect play. Negamax over `state.legal_actions()`, stopping at the first winning move, memoised in a module-level dict keyed by `(n, swap_rule, board.tobytes(), to_move, swap_available)`. A terminal state returns `False`. `winning_moves(state)` returns every legal action `a` where `state.play(a)` is terminal or `not solve(state.play(a))`, ascending. Raises `ValueError` if `n > 4`.
+### M4a: Rules fixtures (games, encode) · impl: junior · tests: junior
+- Build: `scripts/make_fixtures.py` with functions `make_games()`, `make_encode()` and a `main()` that writes `tests/fixtures/games.json` and `tests/fixtures/encode.json` (sorted keys, indent 1, deterministic: `random.Random(1234)`). It's run as `python scripts/make_fixtures.py`, and M5 adds `search.json` to it. Commit the generated files.
+  - `games.json`: list of `{"name", "n", "swap_rule", "moves", "winners", "final_board"}` where `winners[i]` is `state.winner` after move `i` and `final_board` is the flat row-major board. Include: Black win 3x3, White win 3x3, off-diagonal swap on 3x3 (Black 2, White SWAP, then play on), diagonal swap on 5x5, a swap game won by the swapper on 4x4, and 20 seeded random full games at n = 7 (10 with swap on, where White swaps in about half of those).
+  - `encode.json`: list of `{"name", "n", "swap_rule", "moves", "to_move", "planes" (flat 4*n*n), "legal_mask", "to_canonical" (list over real actions), "from_canonical" (list over canonical actions)}`. Cover n = 3, 4, 5, 7; both colours to move; rule off; rule on before, at and after the swap turn; after an off-diagonal swap; and a finished game (all-zero mask).
 - Acceptance checks:
-  - Empty boards with `swap_rule=False`, n = 2, 3: `solve` is `True` (first player wins). (n = 4: see the slow test below.)
-  - 2x2: `winning_moves(empty) == [1, 2]`. 3x3 (swap off): `winning_moves(empty) == [2, 3, 4, 5, 6]` (the middle row plus the obtuse corners `(0,2)` and `(2,0)`). The test also computes both lists with its own independent minimax (exhaustive play, its own BFS win check over the §2.3 offsets) and asserts it agrees with the literals; if it doesn't, the independent minimax is the truth, and the implementer reports it in STATUS UNSURE rather than editing the test.
-  - On 100 random 3x3 positions (both rule modes), `solve` agrees with the test's independent minimax.
-  - On 4x4 positions with ≥ 4 stones, each solve takes under 10 s.
-  - The empty 4x4 solve (`solve` is `True`) is a **separate** test function marked `@pytest.mark.slow`; the n = 2 and n = 3 empty-board assertions stay in unmarked tests so the referee always runs them.
-  - With `swap_rule=True` on 3x3 after any Black opening, `solve` (White to move) is computed without error and `SWAP` appears in `winning_moves` whenever swapping wins.
-- Depends on: M1
+  - Running the script twice gives byte-identical files, which equal the committed ones.
+  - Every `games.json` entry replays through `HexState` with the stored winners and board; every `encode.json` entry matches `encode()`, `legal_mask()` and the maps.
+  - The required named cases are present (`swap_offdiag_3`, `swap_diag_5`, `swap_wins_4`, and the rest named in the script).
+- Depends on: M2
 
