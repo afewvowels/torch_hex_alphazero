@@ -22,8 +22,10 @@ cd -- "$ROOT" || fail "missing root"
 
 MILESTONE="${1:-}"
 
-# Interpreter rule: .venv/bin/python if it exists, else python3.
-if [ -x "$ROOT/.venv/bin/python" ]; then
+# Interpreter rule: .venv/bin/python if it exists, else python3 (R8, R12).
+# Existence, not executability: a broken venv must fail as `pytest`, never fall
+# back silently. A dangling symlink (base interpreter upgraded away) counts too.
+if [ -e "$ROOT/.venv/bin/python" ] || [ -L "$ROOT/.venv/bin/python" ]; then
     PY="$ROOT/.venv/bin/python"
 else
     PY="python3"

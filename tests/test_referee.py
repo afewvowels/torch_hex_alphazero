@@ -84,6 +84,40 @@ def test_falls_back_to_python3_without_venv(tmp_path):
     assert (code, last) == (0, "RESULT: PASS"), out
 
 
+@pytest.mark.parametrize("broken", ["not_executable", "dangling_symlink"])
+def test_broken_venv_python_fails_instead_of_falling_back(tmp_path, broken):
+    # R8/R12: an existing but unusable .venv/bin/python must give FAIL (pytest),
+    # even though a working python3 is first on PATH.
+    root = make_tree(tmp_path / "repo", {"tests/milestones/test_M0.py": PASSING_PY}, venv=False)
+    py = root / ".venv" / "bin" / "python"
+    py.parent.mkdir(parents=True)
+    if broken == "not_executable":
+        py.write_text(f"#!/usr/bin/env bash\nexec {shlex.quote(sys.executable)} \"$@\"\n")
+        py.chmod(0o644)
+    else:
+        py.symlink_to(tmp_path / "no_such_python3.99")
+        assert py.is_symlink() and not py.exists()
+    # A working, recording python3 first on PATH: using it would give RESULT: PASS.
+    fakebin = tmp_path / "fakebin"
+    fakebin.mkdir()
+    marker = tmp_path / "python3_used"
+    fake_py3 = fakebin / "python3"
+    fake_py3.write_text(
+        "#!/usr/bin/env bash\n"
+        f"touch {shlex.quote(str(marker))}\n"
+        f"exec {shlex.quote(sys.executable)} \"$@\"\n"
+    )
+    fake_py3.chmod(0o755)
+    env = {**os.environ, "PATH": f"{fakebin}{os.pathsep}{os.environ.get('PATH', '')}"}
+    proc = subprocess.run(
+        ["bash", str(root / "scripts" / "referee.sh"), "M0"],
+        cwd=root, env=env, capture_output=True, text=True, timeout=300,
+    )
+    last = proc.stdout.strip().splitlines()[-1]
+    assert (proc.returncode, last) == (1, "RESULT: FAIL (pytest)"), proc.stdout + proc.stderr
+    assert not marker.exists(), "referee fell back to python3 despite an existing venv python"
+
+
 def test_missing_milestone_test(tmp_path):
     root = make_tree(tmp_path / "repo", {"tests/test_unit.py": PASSING_PY})
     code, last, out = run_referee(root, "M99")

@@ -3,8 +3,23 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Project skeleton, config, storage helpers, referee | implemented; review round 1 fixes done (R1, R6, R7) | The orchestrator's last run passed (91 passed, 2 skipped, node 1/1). This session couldn't run tests after the R1 fix (see round 2, fix 1). |
+| M0 Project skeleton, config, storage helpers, referee | implemented; review round 2 fixes done (R8, R11, R12) | The orchestrator's last run passed (76.8 ms). This session couldn't run tests after the round 2 fixes (see round 3, fix 1). |
 | M1 … M22 | not started | |
+
+## M0 round 3, fix 1 (2026-12-10): review items R8, R11, R12
+- **R8 + R12** `scripts/referee.sh`: the interpreter check is now
+  `[ -e "$ROOT/.venv/bin/python" ] || [ -L "$ROOT/.venv/bin/python" ]`, not `-x`. An existing but non-executable
+  venv python, or a dangling venv symlink, is now selected. Running it fails (exit 126/127), so the result is
+  `RESULT: FAIL (pytest)`. The referee falls back to `python3` only when there's no venv python at all.
+- New test `tests/test_referee.py::test_broken_venv_python_fails_instead_of_falling_back`, with cases `not_executable`
+  and `dangling_symlink`. Each fake tree puts a working, recording `python3` wrapper (it execs `sys.executable`) first on
+  `PATH`. The test asserts `(1, "RESULT: FAIL (pytest)")` and that the wrapper was never used. By reading, the old `-x`
+  script used the fallback in both cases and printed `RESULT: PASS`.
+- **R11** `README.md`: the code block is now the runnable `scripts/referee.sh M0`. The usage `scripts/referee.sh M<n>`
+  moved into a prose sentence as inline code, so `test_skeleton.py::test_readme_commands` still finds it.
+- I couldn't run anything again: the test command, `pytest` on one file, and even a `python3` heredoc all
+  "require approval" in this session. Only file reads and edits worked.
+- No promises are due for M0, and I deferred nothing new.
 
 ## M0 round 2, fix 1 (2026-12-10): review items R1, R6, R7
 - **R1** `scripts/referee.sh`: `unset CDPATH` before root discovery (plus `cd --` / `dirname --`). With `CDPATH` set, bash's
@@ -97,8 +112,9 @@ New names not in SPEC §2: the referee failure reason `missing root` (a guard: `
 
 ## UNSURE
 
-1. **(round 2, fix 1) I couldn't run the tests myself.** This session again blocked every command that runs Python, Node or
-   bash. The R1 fix and its new test were checked by reading only; the orchestrator's re-run is the first real result.
+1. **(round 3, fix 1) I couldn't run the tests myself.** This session again blocked every command that runs Python or Node.
+   The R8/R12 fix, its new test and the README change were checked by reading only. The orchestrator's re-run is the
+   first real result.
 2. **By-hand fresh-clone check** (§2.1 setup, then `cd /tmp && <repo>/.venv/bin/python -c "import hexaz"`): still open;
    now tracked in PROMISES.md as due in M1 (R3).
 3. The referee treats pytest exit code 5 ("no tests collected") as `FAIL (pytest)` (reviewer agreed).

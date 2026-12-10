@@ -1,6 +1,28 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-10 16:40 M0-a3-claude-fix: RESULT: M0 PASSED (# duration_ms 77.219724)
+```
+........................................................s............... [ 74%]
+........................s                                                [100%]
+95 passed, 2 skipped in 4.80s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.277006
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.219724
+```
+
 ## 2026-12-10 16:39 M0-r2-claude: RESULT: M0 PASSED (# duration_ms 76.848578)
 ```
 ........................................................s............... [ 75%]
