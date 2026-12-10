@@ -2,8 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** stopped: Ctrl+C  
-**Updated:** 2026-12-10 21:07
+**Status:** running  
+**Updated:** 2026-12-10 21:15
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -13,7 +13,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M1 Hex rules · impl: junior · tests: junior | done | 1 | 2 | 0 | RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed) |
 | M2 Canonical encoding and augmentation · im | done | 2 | 1 | 0 | RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed) |
 | M3 Exact solver (≤ 4x4) · impl: junior · te | done | 1 | 2 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
-| M4a Rules fixtures (games, encode) · impl: j | review | 1 | 2 | 0 | RESULT: M4a PASSED (209 passed, 2 skipped; node 1 passed) |
+| M4a Rules fixtures (games, encode) · impl: j | review | 1 | 3 | 0 | RESULT: M4a PASSED (209 passed, 2 skipped; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
 | M5 Python MCTS and the search fixture · imp | implement | 0 | 0 | 0 |  |
 | M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,9 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 21:15  M4a: codex first pass recommends CHANGES
+- 2026-12-10 21:13  M4a: review round 3 by codex or gemini then claude
+- 2026-12-10 21:13  run started (M4a to M4a)
 - 2026-12-10 21:07  stopped with Ctrl+C (run again to resume)
 - 2026-12-10 21:07  M4a: review round 2 by codex or gemini then claude
 - 2026-12-10 21:07  run started (M4a to M4a)
@@ -118,6 +121,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 16:35  M0: claude attempt 2/3 (fixing review items)
 - 2026-12-10 16:35  M0: VERDICT CHANGES
 - 2026-12-10 16:35  M0: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-10 16:34  M0: codex first pass recommends CHANGES
-- 2026-12-10 16:33  M0: review round 1 by codex or gemini then claude
-- 2026-12-10 16:33  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 77.336223)
