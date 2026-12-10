@@ -82,7 +82,10 @@ def _check_int(key, v):
 def _check_float(key, v):
     if isinstance(v, bool) or not isinstance(v, (int, float)):
         raise ValueError(f"config key {key!r} must be a number, got {v!r}")
-    f = float(v)
+    try:
+        f = float(v)
+    except OverflowError as exc:
+        raise ValueError(f"config key {key!r} must be finite") from exc
     if not math.isfinite(f):
         raise ValueError(f"config key {key!r} must be finite, got {v!r}")
     lo, lo_incl, hi = _FLOAT_RULES[key]

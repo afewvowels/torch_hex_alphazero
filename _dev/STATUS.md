@@ -3,8 +3,17 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Project skeleton, config, storage helpers, referee | implemented, **blocked by the environment** (see "Attempt 2", "Attempt 3" and UNSURE 1) | attempts 2 and 3: no code changes |
+| M0 Project skeleton, config, storage helpers, referee | implemented, verification blocked | System Python lacks pytest. Node, the new regression check, and the offline editable import passed. |
 | M1 … M22 | not started | |
+
+## Changes per milestone
+
+### M0 (escalation)
+
+- Made `scripts/referee.sh` executable so the documented invocation works.
+- Fixed float-key validation in `hexaz/config.py` to raise a key-naming `ValueError` for integers too large to convert to float. Added `tests/milestones/test_M0.py` to cover this case and satisfy the referee's M0 test-file check.
+- Ran the new regression test directly and `node --test` separately. Both passed. In a fresh local clone, installed the project in editable mode using the cached setuptools wheel and imported `hexaz` from `/tmp`.
+- No review or decision files were present, and no promises were due.
 
 ## M0 attempt 3 (2026-12-10): still blocked by the environment, no code changes
 - TESTRESULTS.md shows the same failure for attempts 1 and 2: `/usr/bin/python3: No module named pytest`. No test ran,
@@ -52,6 +61,9 @@ New files:
 New names not in SPEC §2: `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
 
 ## UNSURE
+
+**Current M0 blocker (escalation).** `python3 -m pytest -q && node --test` still exits at `/usr/bin/python3: No module named pytest`. The dependency install in a fresh virtual environment also failed because the configured package source offered no matching torch distribution, and there was no local pytest package. The full pytest suite and the complete documented dependency setup still need verification in M0. The notes below describe the earlier attempts. Items 2 and 4 were resolved during escalation, and the offline editable import partially verifies item 3.
+
 1. **I couldn't run the tests (attempts 1, 2 and 3).** In attempt 3, `pip install` and `py_compile` were blocked as well. Attempt 2 adds this: the orchestrator's system `python3` has no pytest
    (and no numpy or torch), so its run can't pass until that's fixed. See "M0 attempt 2" above. Attempt 1 noted: in this automated session every command that runs tests was blocked by the permission system (`python3 -m pytest -q`, `pytest -q`, `node --test`, `bash scripts/referee.sh` all "require approval", and nobody was there to approve). I checked the code and tests carefully by reading them, but they haven't been executed. The orchestrator's re-run is the first real result.
 2. **`scripts/referee.sh` is not executable yet.** `chmod +x` was blocked as well. The tests call it with `bash …` so they don't depend on the mode bit, but `scripts/referee.sh M<n>` (README, SPEC) needs it. Please run `chmod +x scripts/referee.sh` (or `git update-index --chmod=+x scripts/referee.sh` once it's staged) before committing.

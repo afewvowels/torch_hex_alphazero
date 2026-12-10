@@ -38,15 +38,17 @@
   "milestones": {
     "M0": {
       "title": "Project skeleton, config, storage helpers, referee \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "escalate",
       "attempts": 3,
       "review_rounds": 0,
-      "escalations": 0,
+      "escalations": 1,
       "last_ftest": "RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
       "base_commit": "9ac5df743a1cc2550977b9851a1d4bebe50fefa7",
       "lane_notes": [],
       "verdict_misses": 0,
-      "agent_errors": 0
+      "agent_errors": 0,
+      "owner": "codex",
+      "esc_fixes": 0
     },
     "M1": {
       "title": "Hex rules \u00b7 impl: junior \u00b7 tests: junior",
@@ -369,6 +371,9 @@
     }
   },
   "events": [
+    "2026-12-10 16:19  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
+    "2026-12-10 16:18  M0: escalating to codex",
+    "2026-12-10 16:18  M0: junior used 3 attempts without a pass - escalating",
     "2026-12-10 16:18  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
     "2026-12-10 16:17  M0: claude attempt 3/3",
     "2026-12-10 16:17  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
