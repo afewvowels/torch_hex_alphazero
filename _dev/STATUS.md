@@ -296,7 +296,4 @@ New names not in SPEC §2: the referee failure reason `missing root` (a guard: `
 - M4b (open): `decodePolicy`'s RETURN type is not fixed in §2.6 (only the input, `canonicalArray`). I return a NEW plain `Array` — the closest JS mirror of Python's "new array of the same dtype"; the grader only checks length and values. Flagging in case a later milestone wants a typed array (then it would be a §2.6 surface change for the test owner).
 - M4b (open): `swapRule` is stored via `Boolean(swapRule)`, mirroring `game.py`'s `bool(swap_rule)` coercion — the constructor does not type-check it, because Python does not either.
 - M4b (open): all throws are `Error` per the BRIEF ("same errors (throw Error)"); Python's `ValueError` has no JS equivalent, so message text mirrors it where reasonable but the type is necessarily `Error`.
-- M4a (RESOLVED by Claude's after-M4a review): "White swaps in about half of those" — I draw the five swapping game indices once with `rng.sample(range(10), 5)`. Reviewer: "fine. It is seeded, deterministic, and exactly 'about half'. No per-game Bernoulli draw is needed."
-- M4a (RESOLVED by Claude's after-M4a review): "(Black 2, White SWAP, then play on)" read as a full game ending at the winning move (side effect: off-diagonal swap frees the opening cell, so `swap_offdiag_3` plays 2 again). Reviewer: "correct. Every games.json entry should be a full game."
-- M4a (RESOLVED by Claude's after-M4a review): encode.json entry names and positions are my choice. Reviewer: "Keep them, apart from the R40 change" (done in round 2).
 

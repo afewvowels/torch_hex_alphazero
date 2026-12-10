@@ -72,3 +72,10 @@
 - M3: the swap acceptance check says "SWAP appears in `winning_moves` whenever swapping wins" (one direction). I test the equivalence (SWAP in the list ⟺ the independent minimax says the post-swap position loses for the side to move), which is stronger; it holds on all 9 openings. Flagging in case a reviewer reads the BRIEF literally one-way.
 - M3: the orchestrator's test command (`pytest -q`, no marker filter) runs the slow empty-4x4 test, so the suite takes ~60 s instead of ~10 s (`scripts/referee.sh` deselects it). Expected, just noting the runtime change.
 
+
+<!-- archived after M4b -->
+## UNSURE (archived)
+- M4a (RESOLVED by Claude's after-M4a review): "White swaps in about half of those" — I draw the five swapping game indices once with `rng.sample(range(10), 5)`. Reviewer: "fine. It is seeded, deterministic, and exactly 'about half'. No per-game Bernoulli draw is needed."
+- M4a (RESOLVED by Claude's after-M4a review): "(Black 2, White SWAP, then play on)" read as a full game ending at the winning move (side effect: off-diagonal swap frees the opening cell, so `swap_offdiag_3` plays 2 again). Reviewer: "correct. Every games.json entry should be a full game."
+- M4a (RESOLVED by Claude's after-M4a review): encode.json entry names and positions are my choice. Reviewer: "Keep them, apart from the R40 change" (done in round 2).
+

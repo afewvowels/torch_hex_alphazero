@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-10 22:20
+**Updated:** 2026-12-10 22:22
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -14,7 +14,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M2 Canonical encoding and augmentation · im | done | 2 | 1 | 0 | RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed) |
 | M3 Exact solver (≤ 4x4) · impl: junior · te | done | 1 | 2 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
 | M4a Rules fixtures (games, encode) · impl: j | done | 3 | 4 | 0 | RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed) |
-| M4b JS rules port · impl: junior · tests: ju | review | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
+| M4b JS rules port · impl: junior · tests: ju | done | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
 | M5 Python MCTS and the search fixture · imp | implement | 0 | 0 | 0 |  |
 | M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 22:22  M4b: _dev compacted for the next milestone: REVIEW + STATUS 51 KB -> 43 KB (history in _dev/archive/)
+- 2026-12-10 22:22  M4b: VERDICT APPROVED
 - 2026-12-10 22:20  M4b: codex first pass recommends CHANGES
 - 2026-12-10 22:19  M4b: review round 1 by codex or gemini then claude
 - 2026-12-10 22:19  M4b: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
@@ -119,5 +121,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 19:21  M1: review round 2 by codex or gemini then claude
 - 2026-12-10 19:21  run started (M1 to M1)
 - 2026-12-10 18:07  M1: codex first pass recommends CHANGES
-- 2026-12-10 18:07  M1: LANE: pre_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 18:06  M1: review round 1 by codex or gemini then claude
