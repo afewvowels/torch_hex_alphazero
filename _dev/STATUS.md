@@ -227,15 +227,4 @@ New names not in SPEC §2: the referee failure reason `missing root` (a guard: `
 - M2: `legal_mask()` returns `np.uint8`, not bool. This matches the shard `mask` dtype (§2.5) and JS `Uint8Array`, and SPEC doesn't fix the Python dtype.
 - M2: `to_canonical_action`/`from_canonical_action`/`rot180_action` accept `np.integer` as well as `int`, so MCTS can pass numpy indices. `play` stays strict (M1 UNSURE below).
 - M2: `augment_rot180` handles one sample only, as specified. It doesn't support a batch `[T,4,n,n]`.
-- M1: `HexState.play` rejects non-int actions (floats, strings, bool, and even
-  `np.integer`) with `ValueError`. SPEC §2.3 does not fix the action type; I chose strict
-  Python `int` to match `config.py`'s "bool is not an int" convention, and every producer of
-  actions in later milestones (`legal_actions()`, fixtures) yields Python ints. If a future
-  milestone legitimately passes numpy scalars into `play`, this should be relaxed instead of
-  worked around at the call site.
-- M1 (environment note, resolved): `scripts/referee.sh` on the real repo needs the §2.1
-  `.venv` (or a PATH `python3` with pytest); before I created the repo `.venv` this session it
-  printed `RESULT: FAIL (pytest)` purely for that reason. With the `.venv` in place it prints
-  `RESULT: PASS`. The orchestrator's test command (docs venv) was unaffected throughout.
-
 

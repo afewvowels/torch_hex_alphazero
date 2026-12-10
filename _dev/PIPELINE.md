@@ -11,7 +11,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 |---|---|---|---|---|---|
 | M0 Project skeleton, config, storage helper | done | 1 | 1 | 0 | RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed) |
 | M1 Hex rules · impl: junior · tests: junior | done | 1 | 2 | 0 | RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed) |
-| M2 Canonical encoding and augmentation · im | review | 2 | 1 | 0 | RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed) |
+| M2 Canonical encoding and augmentation · im | done | 2 | 1 | 0 | RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed) |
 | M3 Exact solver (≤ 4x4) · impl: junior · te | implement | 0 | 0 | 0 |  |
 | M4a Rules fixtures (games, encode) · impl: j | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 19:37  M2: _dev compacted for the next milestone: REVIEW + STATUS 34 KB -> 28 KB (history in _dev/archive/)
+- 2026-12-10 19:37  M2: VERDICT APPROVED
 - 2026-12-10 19:37  M2: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-10 19:34  M2: codex first pass recommends CHANGES
 - 2026-12-10 19:32  M2: review round 1 by codex or gemini then claude
