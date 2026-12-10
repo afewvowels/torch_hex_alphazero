@@ -76,3 +76,13 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R13.** `scripts/referee.sh`, top-level pytest invocation. The referee can certify a failing milestone when it inherits `PYTEST_ADDOPTS=--collect-only`. In a copied tree with one M0 test containing `assert False`, that setting produced “1 test collected” followed by `RESULT: PASS` and exit 0. With the variable unset, the same tree returned `RESULT: FAIL (pytest)` and exit 1. Clear `PYTEST_ADDOPTS` for the referee's pytest subprocess so shell defaults cannot suppress test execution or narrow the suite.  _(from Codex's first pass)_ — DONE (M0)
 - **R15 (nit, optional).** `README.md`, Tests section. The milestone file requirement is stated without its exemptions, and the preceding sentence uses exempt milestone M10c as an example. Qualify the requirement with the no-test milestone exceptions in SPEC §2.1.  _(from Codex's first pass)_ — DONE (M0)
 
+
+## Codex — 2026-12-10 — after M0 (first pass)
+
+The prescribed pytest and Node command exited 0 with 96 pytest tests passed, two skipped, and one Node test passed. The skips were the system Python fallback and the editable-install import from another directory. The existing M1 promises cover those checks. No open promise is due in M0. No DECISIONS.md is present.
+
+- **R17.** `scripts/referee.sh`, top-level Node invocation. In a copied tree with a passing M0 Python test and a JavaScript test whose body throws, `NODE_OPTIONS=--test-only bash scripts/referee.sh M0` exited 0 with `RESULT: PASS` on Node 22.5.1. Node skipped the failing test body. The same tree with the option unset exited 1 with `RESULT: FAIL (node)`. Clear `NODE_OPTIONS` for the Node test subprocess so inherited runner defaults cannot suppress JavaScript tests.
+- **R18 (test, for Claude).** `tests/test_referee.py::test_failing_node` checks a failure under normal options. Add a copied-tree case with the same failing JS fixture and child environment `NODE_OPTIONS=--test-only`. Assert exit 1 and final line `RESULT: FAIL (node)`. This guards the false pass from R17 while keeping the ordinary failure case.
+- **R19 (nit, optional).** `scripts/referee.sh`, top-level `JS_TESTS` assignment. With `BASHOPTS=failglob` inherited and no matching JavaScript tests, Bash emits a glob error before the script prints `RESULT: PASS`. Disable `failglob` for this expansion so a Python-only tree follows the expected no-match path quietly.
+
+Blocking item: R17.
