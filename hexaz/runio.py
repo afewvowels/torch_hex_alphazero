@@ -47,8 +47,9 @@ def _fsync_dir(directory: Path) -> None:
 def _write_tmp(path: Path, data: bytes) -> Path:
     """Write `data` to a fresh, fsync'd temp file next to `path`; return its path."""
     tmp = _tmp_path(path)
+    f = open(tmp, "xb")
     try:
-        with open(tmp, "xb") as f:
+        with f:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())

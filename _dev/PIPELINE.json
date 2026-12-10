@@ -38,7 +38,7 @@
   "milestones": {
     "M0": {
       "title": "Project skeleton, config, storage helpers, referee \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "escalate",
+      "phase": "escalate_fix",
       "attempts": 3,
       "review_rounds": 0,
       "escalations": 1,
@@ -48,7 +48,7 @@
       "verdict_misses": 0,
       "agent_errors": 0,
       "owner": "codex",
-      "esc_fixes": 0
+      "esc_fixes": 1
     },
     "M1": {
       "title": "Hex rules \u00b7 impl: junior \u00b7 tests: junior",
@@ -371,6 +371,9 @@
     }
   },
   "events": [
+    "2026-12-10 16:20  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
+    "2026-12-10 16:19  M0: codex fixes review items (fix 1)",
+    "2026-12-10 16:19  M0: codex's work fails ftest - it gets another try",
     "2026-12-10 16:19  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
     "2026-12-10 16:18  M0: escalating to codex",
     "2026-12-10 16:18  M0: junior used 3 attempts without a pass - escalating",

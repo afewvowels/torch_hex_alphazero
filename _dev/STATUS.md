@@ -3,10 +3,16 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Project skeleton, config, storage helpers, referee | implemented, verification blocked | System Python lacks pytest. Node, the new regression check, and the offline editable import passed. |
+| M0 Project skeleton, config, storage helpers, referee | implemented, verification blocked | System Python lacks pytest. Node and the temp-file collision regression passed independently. The earlier offline editable import passed. |
 | M1 … M22 | not started | |
 
 ## Changes per milestone
+
+### M0 (escalation, takeover)
+
+- Fixed `hexaz/runio.py` so a failed exclusive temp-file open cannot delete another writer's file. Cleanup still removes a temp file this call opened if writing or syncing fails.
+- Added `tests/test_runio_temp_collision.py` and ran the regression directly. `node --test` also passed (one test).
+- Found no decision or review files and no promises due.
 
 ### M0 (escalation)
 
@@ -62,7 +68,7 @@ New names not in SPEC §2: `runio.TMP_PREFIX` (= `".tmp_"`), and the private hel
 
 ## UNSURE
 
-**Current M0 blocker (escalation).** `python3 -m pytest -q && node --test` still exits at `/usr/bin/python3: No module named pytest`. The dependency install in a fresh virtual environment also failed because the configured package source offered no matching torch distribution, and there was no local pytest package. The full pytest suite and the complete documented dependency setup still need verification in M0. The notes below describe the earlier attempts. Items 2 and 4 were resolved during escalation, and the offline editable import partially verifies item 3.
+**Current M0 blocker (escalation).** The takeover ran `python3 -m pytest -q && node --test` and reproduced `/usr/bin/python3: No module named pytest`. No local pytest installation or cached wheel was available, and the sandbox could not resolve PyPI. The full pytest suite and complete documented dependency setup still need verification in M0. The notes below describe the earlier attempts. Items 2 and 4 were resolved during escalation, and the offline editable import partially verifies item 3.
 
 1. **I couldn't run the tests (attempts 1, 2 and 3).** In attempt 3, `pip install` and `py_compile` were blocked as well. Attempt 2 adds this: the orchestrator's system `python3` has no pytest
    (and no numpy or torch), so its run can't pass until that's fixed. See "M0 attempt 2" above. Attempt 1 noted: in this automated session every command that runs tests was blocked by the permission system (`python3 -m pytest -q`, `pytest -q`, `node --test`, `bash scripts/referee.sh` all "require approval", and nobody was there to approve). I checked the code and tests carefully by reading them, but they haven't been executed. The orchestrator's re-run is the first real result.
