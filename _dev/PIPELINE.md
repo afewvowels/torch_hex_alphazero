@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** paused: M0: still CHANGES after the junior's and codex's tries. Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.  
 **Updated:** 2026-12-10 16:49
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 16:49  PAUSED: M0: still CHANGES after the junior's and codex's tries. Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.
+- 2026-12-10 16:49  M0: VERDICT CHANGES
 - 2026-12-10 16:49  M0: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-10 16:48  M0: codex first pass recommends CHANGES
 - 2026-12-10 16:46  M0: review round 5 by codex or gemini then claude

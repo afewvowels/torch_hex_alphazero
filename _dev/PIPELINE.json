@@ -1,8 +1,8 @@
 {
   "mod": "torch_hex_alphazero",
   "started": "2026-12-10 16:11",
-  "status": "running",
-  "note": "",
+  "status": "paused",
+  "note": "M0: still CHANGES after the junior's and codex's tries. Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.",
   "order": [
     "M0",
     "M1",
@@ -377,6 +377,8 @@
     }
   },
   "events": [
+    "2026-12-10 16:49  PAUSED: M0: still CHANGES after the junior's and codex's tries. Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.",
+    "2026-12-10 16:49  M0: VERDICT CHANGES",
     "2026-12-10 16:49  M0: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-10 16:48  M0: codex first pass recommends CHANGES",
     "2026-12-10 16:46  M0: review round 5 by codex or gemini then claude",
