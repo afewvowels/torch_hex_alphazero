@@ -3,8 +3,14 @@
 Board `board[r][c]`: r = row from the top, c = column from the left, np.int8
 shape (n, n). Cell action a = r*n + c; SWAP = n*n (so policy/mask vectors have
 length n*n + 1 with SWAP last). BLACK = 1 moves first and connects row 0 to row
-n-1; WHITE = -1 connects column 0 to column n-1. Encoding and the canonical
-views come in M2; this file holds the rules only.
+n-1; WHITE = -1 connects column 0 to column n-1.
+
+Canonical view (M2, what the net sees): for Black to move it is the real
+board; for White to move it is the transpose with the colours' roles swapped,
+so the side to move always connects top<->bottom. Cell actions map
+(r, c) -> (c, r) for White and identically for Black; SWAP maps to itself.
+Augmentation is the 180-degree rotation a -> n*n-1-a (SWAP unchanged), which
+commutes with the transpose, so it can be applied directly to canonical data.
 """
 
 from __future__ import annotations
@@ -16,7 +22,7 @@ WHITE = -1
 EMPTY = 0
 
 # Offsets (dr, dc) in the fixed SPEC order. With these, (0, 0) and (n-1, n-1)
-# are the acute corners: (0, 0)-(1, 1) and (n-1, n-2)-(n-2, n-1) are NOT
+# are the acute corners: (0, 0)-(1, 1) and (n-2, n-2)-(n-1, n-1) are NOT
 # neighbours (there is no (1, 1) offset), but (0, 1)-(1, 0) and friends are.
 NEIGHBOR_OFFSETS = ((-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0))
 
@@ -24,6 +30,49 @@ NEIGHBOR_OFFSETS = ((-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0))
 def swap_action(n: int) -> int:
     """The action index of the SWAP move for board size n."""
     return n * n
+
+
+def _check_action(n: int, a) -> int:
+    """Validate an action index in [0, n*n] (SWAP included); returns it."""
+    if isinstance(a, bool) or not isinstance(a, (int, np.integer)):
+        raise ValueError(f"action must be an int, got {a!r}")
+    a = int(a)
+    if not (0 <= a <= n * n):
+        raise ValueError(f"action out of range for n={n}: {a}")
+    return a
+
+
+def rot180_action(n: int, a) -> int:
+    """180-degree rotation (r, c) -> (n-1-r, n-1-c), i.e. a -> n*n-1-a; SWAP fixed."""
+    a = _check_action(n, a)
+    if a == n * n:
+        return a
+    return n * n - 1 - a
+
+
+def augment_rot180(planes, pi, mask):
+    """Rotate one sample by 180 degrees; returns NEW arrays (inputs untouched).
+
+    `planes` is [4, n, n] (every plane rotated), `pi` and `mask` are [n*n+1]
+    (cell entries reversed, the trailing SWAP entry kept in place). Dtypes are
+    preserved. Works on canonical data because the rotation commutes with the
+    canonical transpose.
+    """
+    planes = np.asarray(planes)
+    pi = np.asarray(pi)
+    mask = np.asarray(mask)
+    if planes.ndim != 3 or planes.shape[0] != 4 or planes.shape[1] != planes.shape[2]:
+        raise ValueError(f"planes must have shape [4, n, n], got {planes.shape}")
+    n = planes.shape[1]
+    for name, vec in (("pi", pi), ("mask", mask)):
+        if vec.shape != (n * n + 1,):
+            raise ValueError(f"{name} must have shape [{n * n + 1}], got {vec.shape}")
+    new_planes = planes[:, ::-1, ::-1].copy()
+    new_pi = pi.copy()
+    new_pi[: n * n] = pi[: n * n][::-1]
+    new_mask = mask.copy()
+    new_mask[: n * n] = mask[: n * n][::-1]
+    return new_planes, new_pi, new_mask
 
 
 def _has_won(board: np.ndarray, color: int) -> bool:
@@ -161,3 +210,64 @@ class HexState:
             row = " ".join(glyph[int(self.board[r, c])] for c in range(self.n))
             lines.append(" " * r + row)
         return "\n".join(lines)
+
+    # --- Canonical view (M2, SPEC §2.3) --------------------------------------
+
+    def to_canonical_action(self, a) -> int:
+        """Real action -> canonical: (r, c) -> (c, r) for White, identity for Black."""
+        a = _check_action(self.n, a)
+        n = self.n
+        if a == n * n or self.to_move == BLACK:
+            return a
+        r, c = divmod(a, n)
+        return c * n + r
+
+    def from_canonical_action(self, a) -> int:
+        """Canonical action -> real. The transpose is its own inverse."""
+        return self.to_canonical_action(a)
+
+    def encode(self) -> np.ndarray:
+        """float32 [4, n, n]: own stones, opponent stones (both canonical),
+        all-ones if the swap rule is on, all-ones if swap is available now."""
+        n = self.n
+        me = self.to_move
+        own = self.board == me
+        opp = self.board == -me
+        if me == WHITE:
+            own = own.T
+            opp = opp.T
+        planes = np.zeros((4, n, n), dtype=np.float32)
+        planes[0] = own
+        planes[1] = opp
+        if self.swap_rule:
+            planes[2] = 1.0
+        if self.swap_available():
+            planes[3] = 1.0
+        return planes
+
+    def legal_mask(self) -> np.ndarray:
+        """uint8 [n*n+1] in canonical order: empty cells, plus SWAP iff
+        available. All zeros when the game is over."""
+        n = self.n
+        mask = np.zeros(n * n + 1, dtype=np.uint8)
+        if self.is_terminal():
+            return mask
+        empty = self.board == EMPTY
+        if self.to_move == WHITE:
+            empty = empty.T
+        mask[: n * n] = empty.reshape(n * n)
+        if self.swap_available():
+            mask[n * n] = 1
+        return mask
+
+    def decode_policy(self, canonical_vec) -> np.ndarray:
+        """Canonical [n*n+1] vector -> real order, as a NEW array of the same
+        dtype: real[a] = canonical[to_canonical_action(a)]."""
+        vec = np.asarray(canonical_vec)
+        n = self.n
+        if vec.shape != (n * n + 1,):
+            raise ValueError(f"policy must have shape [{n * n + 1}], got {vec.shape}")
+        real = vec.copy()
+        if self.to_move == WHITE:
+            real[: n * n] = vec[: n * n].reshape(n, n).T.reshape(n * n)
+        return real

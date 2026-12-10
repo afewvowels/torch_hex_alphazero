@@ -5,7 +5,54 @@
 |---|---|---|
 | M0 Project skeleton, config, storage helpers, referee | complete, awaiting orchestrator run | Closed R21–R24. I couldn't run the tests in this session (see below). The last run that passed was round 5 (98 passed, 2 skipped, node 1/1). |
 | M1 Hex rules | complete, awaiting orchestrator run | `hexaz/game.py` + tests. Full test command: 161 passed, 2 skipped (both pre-existing env skips), node 1/1, exit 0. Both M1 promises done and ticked. |
-| M2 … M22 | not started | |
+| M2 Canonical encoding and augmentation | attempt 2: test fixed, **not run by me**, awaiting orchestrator run | Attempt 1 failed 1 of 190, in `test_terminal_winner_connects_top_bottom_in_canonical_view`. The test was wrong, not `game.py` (see attempt 2 below). Again, every Python/Node command needed approval in this session. The M2 promise is done and ticked. |
+| M3 … M22 | not started | |
+
+## M2 attempt 2 (2026-12-10): fix the failing acceptance test
+- **Cause:** the orchestrator's run failed on `n=4 moves=[14, 3, 0, 11, 2, 4, 8, 5, 15, 1, 13, 10, 9, 6]`, which White won. In the terminal state Black (the loser) is to move, so the canonical view is the real board, and White's winning chain runs from column 0 to column n-1. My test asserted that plane 1 connects row 0 to row n-1, which by §2.3 holds only by chance. Earlier games passed because random-filled small boards often connect both ways. `game.py` behaves exactly as §2.3 says, so I made no code change.
+- **Test fix** (`tests/milestones/test_M2.py`, same test, same RNG and coverage; it checks more than before):
+  - terminal `encode()`: `planes[1].T` connects top↔bottom (the winner connects left↔right in the loser's frame), and `planes[0]` does not connect top↔bottom;
+  - the winner's own canonical view: take the position before the winning move (winner to move), set plane 0 at `to_canonical_action(winning move)`, and check it connects top↔bottom. This is the literal "in canonical view the winner connects top↔bottom";
+  - those two frames hold the same stones: `own == planes[1].T`.
+- I checked by reading the code: there's only one ply between `prev` and the terminal state, a SWAP is never a winning move, and `encode` transposes exactly when White is to move. So the frames differ by exactly one transpose.
+- Nothing deferred, so no new PROMISES entries. No open REVIEW items (R30 already has a REPLY).
+
+## M2 attempt 1 (2026-12-10): canonical encoding and augmentation
+- **`hexaz/game.py`**, new module functions:
+  - `rot180_action(n, a)`: `a -> n*n-1-a`; `SWAP` stays fixed.
+  - `augment_rot180(planes, pi, mask)`: one sample `[4,n,n]`, `[n*n+1]`, `[n*n+1]`. Returns new arrays of the same dtypes: every plane rotated with `[:, ::-1, ::-1]`, the cell entries of `pi`/`mask` reversed, the `SWAP` entry kept. Wrong shapes raise `ValueError`.
+  - It works on canonical data directly. The rotation commutes with the transpose, `(r,c)->(c,r)->(n-1-c,n-1-r)` either way. It also commutes with the swap: Black at `rot(r,c)` swaps to `rot(c,r)`.
+- **New `HexState` methods (§2.3):**
+  - `to_canonical_action(a)` and `from_canonical_action(a)`: the transpose for White, the identity for Black, `SWAP -> SWAP`.
+  - `encode()`: float32 `[4,n,n]`. It uses `board == to_move` / `board == -to_move`, transposed for White. Plane 2 is the rule, plane 3 is `swap_available()`.
+  - `legal_mask()`: uint8 `[n*n+1]` in canonical order (empty cells transposed for White), with `SWAP` iff available. It is all zeros when terminal.
+  - `decode_policy(vec)`: a new array of the same dtype. For White, `real[:n*n] = vec[:n*n].reshape(n,n).T`. `SWAP` is copied as is. The wrong length raises `ValueError`.
+- **New private name:** `game._check_action(n, a)`. It accepts a Python `int` or `np.integer` in `[0, n*n]` and rejects `bool`/float/str with `ValueError`. `play` keeps its strict Python-int rule from M1.
+- **R27 (nit):** fixed the `NEIGHBOR_OFFSETS` comment to `(n-2,n-2)`–`(n-1,n-1)`. **R30 (optional):** not done; I replied in REVIEW.md.
+- **Tests:**
+  - `tests/milestones/test_M2.py` covers every M2 acceptance check:
+    - planes 0/1 against the board for both colours over random states (sizes 2–7, swaps included), plus a hand-made White-to-move case;
+    - 50 terminal games (sizes 3–7, both modes, at least 5 forced swaps) where plane 1 connects top to bottom, using the test's own BFS, and plane 0 does not;
+    - the four plane 2/3 cases;
+    - the mask is exactly the mapped `legal_actions()`, and both maps are inverse permutations for both colours, with `SWAP` fixed;
+    - one-hot `decode_policy` for every action;
+    - `augment_rot180` applied twice is the identity, keeps `SWAP` and leaves its inputs untouched;
+    - augmentation agrees with encoding the rotated game at every ply of 40 no-swap games (planes, mask and a one-hot pi);
+    - a hand-computed off-diagonal swap (3x3, `[1, 9]`, then `8` for the White-to-move view).
+  - `tests/test_game.py` gained four unit tests: bad action values, dtypes and fresh result arrays, `decode_policy` dtype/no aliasing with a hand-checked permutation, and bad shapes for `augment_rot180`.
+- **Promise (R25, R26, R28, R29), DONE and ticked.** Changes to `tests/milestones/test_M1.py`:
+  - **R25:** `to_move` after both wins.
+  - **R26:** the pre-swap state is snapshotted and checked unchanged, `t is not s`, and the full post-swap board is compared, for both the off-diagonal and the diagonal swap.
+  - **R28:** in the random-games test, every non-terminal ply asserts `legal_actions()` equals the test's own `_expected_legal` and samples from that list. The RNG stream is unchanged, so the size/mode coverage still holds. Added `test_7x7_corner_opening_legal_actions` for both modes.
+  - **R29:** the test's own `_connects` runs after every ply and must agree with `winner`, `is_terminal()` and `to_move`. Added the deterministic `test_7x7_black_column0_win_on_ply_13`.
+- **Test run: none of my own.** These all returned "This command requires approval":
+  - `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q`
+  - `node --test`
+  - `.venv/bin/python -m pytest ...`
+  - the docs lookup through the docs venv (`docs.py` under system `python3` reports `NOT FOUND: numpy` because that interpreter has no numpy)
+  
+  I re-read every new test against the code by hand, including the hand-computed arrays. The orchestrator's run is the first real one.
+- I deferred nothing new, so PROMISES.md has no new entries.
 
 ## M1 attempt 1 (2026-12-10): Hex rules
 - **Built `hexaz/game.py`** (rules only; encoding is M2): `BLACK = 1`, `WHITE = -1`,
@@ -171,15 +218,13 @@ New files:
 New names not in SPEC §2: the referee failure reason `missing root` (a guard: `RESULT: FAIL (missing root)` if the script can't `cd` to its own repo root; unreachable in practice after R1), `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
 
 ## UNSURE
-- M1: `HexState.play` rejects non-int actions (floats, strings, bool, and even
-  `np.integer`) with `ValueError`. SPEC §2.3 does not fix the action type; I chose strict
-  Python `int` to match `config.py`'s "bool is not an int" convention, and every producer of
-  actions in later milestones (`legal_actions()`, fixtures) yields Python ints. If a future
-  milestone legitimately passes numpy scalars into `play`, this should be relaxed instead of
-  worked around at the call site.
-- M1 (environment note, resolved): `scripts/referee.sh` on the real repo needs the §2.1
-  `.venv` (or a PATH `python3` with pytest); before I created the repo `.venv` this session it
-  printed `RESULT: FAIL (pytest)` purely for that reason. With the `.venv` in place it prints
-  `RESULT: PASS`. The orchestrator's test command (docs venv) was unaffected throughout.
-
+- M2 (for the SPEC owner): the wording of M2 acceptance check 2 contradicts §2.3. §2.3 says the canonical view is the side to move's frame, where the side to move connects top↔bottom. At a terminal state the side to move is the loser, so in `encode()` of that state the winner's plane 1 connects **left↔right** (column 0 to column n-1), not row 0 to row n-1. I kept §2.3, which is a fixed contract that the JS mirror and the net depend on, and corrected the test to check the intended invariant in both frames (see "M2 attempt 2"). Suggest rewording the SPEC M2 check to match.
+- M2: I couldn't run the offline docs lookup, so these numpy calls are unchecked against the pinned version:
+  - in `game.py`: `np.asarray`, `ndarray.T`, `reshape`, negative-step slicing, `np.integer`, `np.uint8`/`np.float32` `zeros`;
+  - in the tests: `np.array_equal`, `np.all`, `np.nonzero`, `astype`, `np.arange`.
+  
+  All of these are long-standing core numpy. I avoided `np.flatnonzero` and `default_rng` for this reason. Reviewers: please run `docs.py py numpy.<name>` for these.
+- M2: `legal_mask()` returns `np.uint8`, not bool. This matches the shard `mask` dtype (§2.5) and JS `Uint8Array`, and SPEC doesn't fix the Python dtype.
+- M2: `to_canonical_action`/`from_canonical_action`/`rot180_action` accept `np.integer` as well as `int`, so MCTS can pass numpy indices. `play` stays strict (M1 UNSURE below).
+- M2: `augment_rot180` handles one sample only, as specified. It doesn't support a batch `[T,4,n,n]`.
 

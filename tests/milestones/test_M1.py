@@ -42,6 +42,15 @@ def _connects(board, n, color):
     return False
 
 
+def _expected_legal(board, n, swap_rule, n_moves):
+    """Independent legal list for a NON-terminal state: ascending empty cells,
+    then SWAP (= n*n) iff the rule is on and exactly one move has been played."""
+    cells = [r * n + c for r in range(n) for c in range(n) if board[r][c] == EMPTY]
+    if swap_rule and n_moves == 1:
+        cells.append(n * n)
+    return cells
+
+
 def _play_all(n, swap_rule, moves):
     s = HexState(n, swap_rule)
     for a in moves:
@@ -58,6 +67,7 @@ def test_black_column0_win():
     assert s.is_terminal()
     assert s.legal_actions() == []
     assert s.terminal_value() == -1.0
+    assert s.to_move == WHITE  # turn flips on the winning ply: the loser is to move (R25)
     with pytest.raises(ValueError):
         s.play(8)  # any further move raises once the game is over
 
@@ -71,6 +81,7 @@ def test_white_row0_win():
     assert s.is_terminal()
     assert s.legal_actions() == []
     assert s.terminal_value() == -1.0
+    assert s.to_move == BLACK  # the loser is to move (R25)
 
 
 # --- Acceptance 3: connectivity geometry (neighbour relations) ------------------
@@ -116,10 +127,18 @@ def test_swap_after_one_move():
     assert la[-1] == swap_action(3) == 9  # SWAP is offered, last
     assert 9 in la
 
+    before = (s.board.tolist(), list(s.moves), s.to_move, s.winner)
     t = s.play(9)  # White swaps
+    # The pre-swap state is untouched and a new object is returned (R26).
+    assert t is not s
+    assert (s.board.tolist(), list(s.moves), s.to_move, s.winner) == before
+    assert before == ([[EMPTY, EMPTY, BLACK], [EMPTY] * 3, [EMPTY] * 3], [2], WHITE, EMPTY)
+    # The complete post-swap board: exactly one White stone at (2, 0).
+    assert t.board.tolist() == [[EMPTY] * 3, [EMPTY] * 3, [WHITE, EMPTY, EMPTY]]
     assert t.board[0, 2] == EMPTY      # Black's stone removed
     assert t.board[2, 0] == WHITE      # White stone placed at (c, r)
     assert t.to_move == BLACK
+    assert t.winner == EMPTY
     assert t.moves == [2, 9]
     assert not t.swap_available()
     assert 9 not in t.legal_actions()  # no longer legal
@@ -128,7 +147,11 @@ def test_swap_after_one_move():
 def test_swap_on_diagonal_keeps_cell_changes_colour():
     s = HexState(3, swap_rule=True).play(4)  # Black plays the centre (1,1)
     assert s.swap_available()
+    before = (s.board.tolist(), list(s.moves), s.to_move, s.winner)
     t = s.play(9)
+    assert t is not s
+    assert (s.board.tolist(), list(s.moves), s.to_move, s.winner) == before  # R26
+    assert t.board.tolist() == [[EMPTY] * 3, [EMPTY, WHITE, EMPTY], [EMPTY] * 3]
     assert t.board[1, 1] == WHITE  # same cell (r == c), colour flipped
     assert t.moves == [4, 9]
     assert t.to_move == BLACK
@@ -197,11 +220,22 @@ def test_random_games_end_with_one_connected_winner():
         guard = 0
         limit = 4 * n * n + 10
         while not s.is_terminal():
-            actions = s.legal_actions()
-            assert actions, f"non-terminal state with no legal actions (n={n})"
-            s = s.play(rng.choice(actions))
+            # R28: the legal list must equal an independent expectation, and the
+            # random move is drawn from that expectation, not from game.py.
+            expected = _expected_legal(s.board, n, swap_rule, len(s.moves))
+            assert expected, f"non-terminal state with no legal actions (n={n})"
+            assert s.legal_actions() == expected, f"n={n} moves={s.moves}"
+            mover = s.to_move
+            s = s.play(rng.choice(expected))
+            # R29: the independent oracle after every ply must agree with game.py.
+            mover_won = _connects(s.board, n, mover)
+            assert not _connects(s.board, n, -mover), f"non-mover connected: {s.moves}"
+            assert s.is_terminal() == mover_won, f"n={n} moves={s.moves}"
+            assert s.winner == (mover if mover_won else EMPTY)
+            assert s.to_move == -mover
             guard += 1
             assert guard <= limit, "game did not terminate"
+        assert s.legal_actions() == []
 
         # Exactly one winner: the game stopped on a definite colour, not EMPTY.
         assert s.winner in (BLACK, WHITE)
@@ -213,3 +247,36 @@ def test_random_games_end_with_one_connected_winner():
 
     # Coverage: every size 2..9 in both rule modes actually occurred.
     assert seen == {(n, sr) for n in range(2, 10) for sr in (False, True)}
+
+
+# --- R28: the 7x7 corner opening, exact legal list in both swap modes ----------
+
+@pytest.mark.parametrize("swap_rule", [False, True])
+def test_7x7_corner_opening_legal_actions(swap_rule):
+    s = HexState(7, swap_rule).play(0)  # Black takes the acute corner (0, 0)
+    expected = list(range(1, 49)) + ([49] if swap_rule else [])
+    assert s.legal_actions() == expected
+    assert 48 in s.legal_actions()  # the opposite corner is still a legal reply
+    assert s.swap_available() == swap_rule
+
+
+# --- R29: deterministic 13-ply 7x7 win (default board size) ---------------------
+
+def test_7x7_black_column0_win_on_ply_13():
+    n = 7
+    black = [r * n for r in range(n)]           # column 0: 0, 7, ..., 42
+    white = [r * n + 6 for r in range(n - 1)]   # column 6: 6, 13, ..., 41
+    seq = [a for pair in zip(black, white) for a in pair] + [black[-1]]
+    assert len(seq) == 13
+    s = HexState(n, False)
+    for i, a in enumerate(seq):
+        assert not s.is_terminal(), f"ended early before ply {i + 1}"
+        s = s.play(a)
+        connected = _connects(s.board, n, BLACK)
+        assert connected == (i == 12)
+        assert s.is_terminal() == connected
+        assert not _connects(s.board, n, WHITE)
+    assert s.winner == BLACK
+    assert s.to_move == WHITE
+    assert s.terminal_value() == -1.0
+    assert s.legal_actions() == []

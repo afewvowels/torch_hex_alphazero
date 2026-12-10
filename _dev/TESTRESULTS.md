@@ -1,6 +1,85 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-10 19:37 M2-r1-claude: RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed)
+```
+........................................................................ [ 37%]
+....................................................................s... [ 75%]
+...............................................s                         [100%]
+190 passed, 2 skipped in 7.33s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.406479
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88.654043
+```
+
+## 2026-12-10 19:32 M2-a2-claude: RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed)
+```
+........................................................................ [ 37%]
+....................................................................s... [ 75%]
+...............................................s                         [100%]
+190 passed, 2 skipped in 7.04s
+TAP version 13
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 1 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 5.268507
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.273848
+```
+
+## 2026-12-10 19:30 M2-a1-claude: RESULT: M2 FAILED (1 failed, 189 passed, 2 skipped)
+```
+...............F........................................................ [ 37%]
+....................................................................s... [ 75%]
+...............................................s                         [100%]
+=================================== FAILURES ===================================
+__________ test_terminal_winner_connects_top_bottom_in_canonical_view __________
+    def test_terminal_winner_connects_top_bottom_in_canonical_view():
+        rng = random.Random(2026)
+        covered = set()
+        swaps = 0
+        games = 0
+        while games < 50:
+            n = 3 + games % 5  # sizes 3..7
+            swap_rule = (games // 5) % 2 == 1
+            force_swap = swap_rule and games % 3 == 0
+            s, _ = _random_game(rng, n, swap_rule, force_swap=force_swap)
+            assert s.is_terminal()
+            if swap_action(n) in s.moves:
+                swaps += 1
+            # The side to move is the loser; the winner's stones are plane 1.
+            assert s.to_move == -s.winner
+            planes = s.encode()
+>           assert _top_bottom(planes[1]), f"n={n} moves={s.moves}"
+E           AssertionError: n=4 moves=[14, 3, 0, 11, 2, 4, 8, 5, 15, 1, 13, 10, 9, 6]
+E           assert False
+E            +  where False = _top_bottom(array([[0., 1., 0., 1.],\n       [1., 1., 1., 0.],\n       [0., 0., 1., 1.],\n       [0., 0., 0., 0.]], dtype=float32))
+tests/milestones/test_M2.py:120: AssertionError
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M2.py::test_terminal_winner_connects_top_bottom_in_canonical_view
+1 failed, 189 passed, 2 skipped in 7.29s
+```
+
 ## 2026-12-10 19:25 M1-r2-claude: RESULT: M1 PASSED (161 passed, 2 skipped; node 1 passed)
 ```
 ........................................................................ [ 44%]

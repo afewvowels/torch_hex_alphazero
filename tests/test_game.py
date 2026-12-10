@@ -7,7 +7,16 @@ covers the API surface around them.
 import numpy as np
 import pytest
 
-from hexaz.game import BLACK, EMPTY, NEIGHBOR_OFFSETS, WHITE, HexState, swap_action
+from hexaz.game import (
+    BLACK,
+    EMPTY,
+    NEIGHBOR_OFFSETS,
+    WHITE,
+    HexState,
+    augment_rot180,
+    rot180_action,
+    swap_action,
+)
 
 
 def test_constants():
@@ -184,3 +193,64 @@ def test_terminal_value_only_when_over():
         w.play(8)
     with pytest.raises(ValueError):
         w.play(swap_action(3))
+
+
+# --- M2 API surface: canonical view and augmentation -------------------------
+
+def test_canonical_action_rejects_bad_actions():
+    s = HexState(3)
+    for bad in (-1, 10, True, 1.0, "1", None):
+        with pytest.raises(ValueError):
+            s.to_canonical_action(bad)
+        with pytest.raises(ValueError):
+            s.from_canonical_action(bad)
+    with pytest.raises(ValueError):
+        rot180_action(3, 10)
+    with pytest.raises(ValueError):
+        rot180_action(3, -1)
+
+
+def test_encode_and_mask_dtypes_and_fresh_arrays():
+    s = HexState(4, True).play(5)
+    p = s.encode()
+    m = s.legal_mask()
+    assert p.dtype == np.float32 and p.shape == (4, 4, 4)
+    assert m.dtype == np.uint8 and m.shape == (17,)
+    # Callers may mutate the results without touching the state.
+    p[:] = 7
+    m[:] = 0
+    assert s.encode()[0].sum() == 0 and s.encode()[1].sum() == 1
+    assert s.legal_mask().sum() == 16  # 15 empty cells + SWAP
+    board_before = s.board.copy()
+    s.encode()
+    s.legal_mask()
+    assert np.array_equal(s.board, board_before)
+
+
+def test_decode_policy_shape_dtype_and_no_aliasing():
+    s = HexState(3).play(1)  # White to move
+    canon = np.arange(10, dtype=np.float64)
+    real = s.decode_policy(canon)
+    assert real.dtype == np.float64 and real.shape == (10,)
+    assert real is not canon
+    assert canon.tolist() == list(range(10))
+    # real[a] = canon[(c, r)]: real (0,1)=a1 <- canon (1,0)=3, real (1,2)=a5 <- canon 7.
+    assert real.tolist() == [0, 3, 6, 1, 4, 7, 2, 5, 8, 9]
+    with pytest.raises(ValueError):
+        s.decode_policy(np.zeros(9))
+
+
+def test_augment_rejects_bad_shapes_and_leaves_inputs():
+    planes = np.zeros((4, 3, 3), dtype=np.float32)
+    planes[0, 0, 0] = 1
+    pi = np.arange(10, dtype=np.float32)
+    mask = np.ones(10, dtype=np.uint8)
+    rp, rpi, rm = augment_rot180(planes, pi, mask)
+    assert rp[0, 2, 2] == 1 and planes[0, 0, 0] == 1 and planes[0, 2, 2] == 0
+    assert pi.tolist() == list(range(10))
+    with pytest.raises(ValueError):
+        augment_rot180(np.zeros((3, 3, 3)), pi, mask)
+    with pytest.raises(ValueError):
+        augment_rot180(planes, np.zeros(9), mask)
+    with pytest.raises(ValueError):
+        augment_rot180(planes, pi, np.zeros(11))

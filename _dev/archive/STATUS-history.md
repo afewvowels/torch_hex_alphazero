@@ -37,3 +37,18 @@
 - Ran the new regression test directly and `node --test` separately. Both passed. In a fresh local clone, installed the project in editable mode using the cached setuptools wheel and imported `hexaz` from `/tmp`.
 - No review or decision files were present, and no promises were due.
 
+
+<!-- archived after M2 -->
+## UNSURE (archived)
+- M1: `HexState.play` rejects non-int actions (floats, strings, bool, and even
+  `np.integer`) with `ValueError`. SPEC §2.3 does not fix the action type; I chose strict
+  Python `int` to match `config.py`'s "bool is not an int" convention, and every producer of
+  actions in later milestones (`legal_actions()`, fixtures) yields Python ints. If a future
+  milestone legitimately passes numpy scalars into `play`, this should be relaxed instead of
+  worked around at the call site.
+- M1 (environment note, resolved): `scripts/referee.sh` on the real repo needs the §2.1
+  `.venv` (or a PATH `python3` with pytest); before I created the repo `.venv` this session it
+  printed `RESULT: FAIL (pytest)` purely for that reason. With the `.venv` in place it prints
+  `RESULT: PASS`. The orchestrator's test command (docs venv) was unaffected throughout.
+
+
