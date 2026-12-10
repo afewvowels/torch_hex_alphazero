@@ -1,5 +1,5 @@
-# BRIEF for M2
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M2's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M3
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M3's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -152,8 +152,8 @@ runs/<run>/
 All milestones:
 - M0: Project skeleton, config, storage helpers, referee · impl: claude · tests: junior (done)
 - M1: Hex rules · impl: junior · tests: junior (done)
-- M2: Canonical encoding and augmentation · impl: claude · tests: claude (this one)
-- M3: Exact solver (later)
+- M2: Canonical encoding and augmentation · impl: claude · tests: claude (done)
+- M3: Exact solver (this one)
 - M4a: Rules fixtures (later)
 - M4b: JS rules port · impl: junior · tests: junior (later)
 - M5: Python MCTS and the search fixture · impl: claude · tests: claude (later)
@@ -181,14 +181,14 @@ All milestones:
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 
-### M2: Canonical encoding and augmentation · impl: claude · tests: claude
-- Build: add to `HexState`: `to_canonical_action(a)`, `from_canonical_action(a)`, `encode()`, `legal_mask()`, `decode_policy(canonical_vec) -> np.ndarray` (real order: `real[a] = canonical[to_canonical_action(a)]`), all exactly as §2.3. Add module functions `rot180_action(n, a)` and `augment_rot180(planes, pi, mask) -> (planes, pi, mask)` (works on one sample `[4,n,n]`, `[n*n+1]`, `[n*n+1]`, returns new arrays).
+### M3: Exact solver (≤ 4x4) · impl: junior · tests: junior
+- Build: `hexaz/solver.py`. `solve(state) -> bool` returns whether the side to move wins with perfect play. Negamax over `state.legal_actions()`, stopping at the first winning move, memoised in a module-level dict keyed by `(n, swap_rule, board.tobytes(), to_move, swap_available)`. A terminal state returns `False`. `winning_moves(state)` returns every legal action `a` where `state.play(a)` is terminal or `not solve(state.play(a))`, ascending. Raises `ValueError` if `n > 4`.
 - Acceptance checks:
-  - For Black to move, `encode()` planes 0/1 equal `board == BLACK` / `board == WHITE`. For White to move, plane 0 equals `(board == WHITE).T` and plane 1 `(board == BLACK).T`.
-  - In canonical view the winner always connects top↔bottom: for 50 random finished games (sizes 3–7, both rule modes, including games with a swap), take `encode()` of the **terminal** state. Its side to move is the loser, so the winner's stones are plane 1; the test checks (with its own BFS over `NEIGHBOR_OFFSETS`) that plane 1 connects row 0 to row n-1.
-  - Planes 2/3 for the four cases: rule off; rule on at move 0; rule on at move 1 (swap available); rule on after swap. Plane 3 is 1 only in the "move 1, rule on" case.
-  - `legal_mask()[to_canonical_action(a)] == 1` exactly for `a` in `legal_actions()`; `SWAP` maps to itself; both maps are inverses for every action and both colours.
-  - `decode_policy` of a one-hot canonical vector at `to_canonical_action(a)` is one-hot at `a`.
-  - `augment_rot180` applied twice is the identity; it keeps `SWAP` entries fixed; and it agrees with encoding the rotated game (play the rotated move list on a fresh state, for games without swap; and for a game with an off-diagonal swap, check against hand-computed planes).
+  - Empty boards with `swap_rule=False`, n = 2, 3: `solve` is `True` (first player wins). (n = 4: see the slow test below.)
+  - 2x2: `winning_moves(empty) == [1, 2]`. 3x3 (swap off): `winning_moves(empty) == [2, 3, 4, 5, 6]` (the middle row plus the obtuse corners `(0,2)` and `(2,0)`). The test also computes both lists with its own independent minimax (exhaustive play, its own BFS win check over the §2.3 offsets) and asserts it agrees with the literals; if it doesn't, the independent minimax is the truth, and the implementer reports it in STATUS UNSURE rather than editing the test.
+  - On 100 random 3x3 positions (both rule modes), `solve` agrees with the test's independent minimax.
+  - On 4x4 positions with ≥ 4 stones, each solve takes under 10 s.
+  - The empty 4x4 solve (`solve` is `True`) is a **separate** test function marked `@pytest.mark.slow`; the n = 2 and n = 3 empty-board assertions stay in unmarked tests so the referee always runs them.
+  - With `swap_rule=True` on 3x3 after any Black opening, `solve` (White to move) is computed without error and `SWAP` appears in `winning_moves` whenever swapping wins.
 - Depends on: M1
 
