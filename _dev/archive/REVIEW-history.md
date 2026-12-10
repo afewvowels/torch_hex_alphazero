@@ -21,3 +21,13 @@ The prescribed command passed locally with 93 pytest tests passed, two skipped, 
 - **R10 (test, for Claude).** `tests/test_runio.py::test_publish_no_replace_concurrent` checks the directory only after the threads finish. Direct exclusive creation followed by a write could satisfy those assertions while exposing incomplete bytes and causing readers or identical publishers to observe the wrong contents. Wrap `hexaz.runio.os.link` in a deterministic test to verify the final name is absent and the same-directory temp file already contains the full payload at the publication boundary. Also inject a link failure and assert the target remains absent and the temp file is removed.
 - **R11 (nit, optional).** `README.md`, Tests command block. Copying `scripts/referee.sh M<n>` into Bash produces a syntax error because the angle brackets are parsed as redirections. Show `scripts/referee.sh M0` as a runnable example and explain the milestone argument in prose. Keep the usage notation in prose if needed by `tests/test_skeleton.py::test_readme_commands`.
 
+
+<!-- first-pass reviews of M0, superseded by the final review -->
+## Codex — 2026-12-10 — after M0 (first pass)
+
+The prescribed command exited 0 locally with 95 pytest tests passed, two skipped, and one Node test passed. The skips were the ambient `python3` fallback and the installed-package import from another directory. Both are covered by existing M1 promises. No open promise is due in M0.
+
+- **R13.** `scripts/referee.sh`, top-level pytest invocation. The referee can certify a failing milestone when it inherits `PYTEST_ADDOPTS=--collect-only`. In a copied tree with one M0 test containing `assert False`, that setting produced “1 test collected” followed by `RESULT: PASS` and exit 0. With the variable unset, the same tree returned `RESULT: FAIL (pytest)` and exit 1. Clear `PYTEST_ADDOPTS` for the referee's pytest subprocess so shell defaults cannot suppress test execution or narrow the suite.
+- **R14 (test, for Claude).** `tests/test_referee.py::test_failing_pytest` checks the normal failure path but never supplies collection-only options. Add a case using the copied referee and its existing interpreter wrapper, with `PYTEST_ADDOPTS=--collect-only` in the child environment. Assert exit 1 and the final line `RESULT: FAIL (pytest)` for the failing test.
+- **R15 (nit, optional).** `README.md`, Tests section. The milestone file requirement is stated without its exemptions, and the preceding sentence uses exempt milestone M10c as an example. Qualify the requirement with the no-test milestone exceptions in SPEC §2.1.
+
