@@ -1,0 +1,3 @@
+Appended O1–O7 to [PLAN-REVIEW.md](/home/keith/ai-projects/projects/torch_hex_alphazero/_dev/PLAN-REVIEW.md:4), with O7 marked optional. The main changes are to validate browser play before scaling training, define the Python–JavaScript contract for swap and search, and set measurable criteria for learning and difficulty. The project contains planning files only.
+
+VERDICT: CHANGES
