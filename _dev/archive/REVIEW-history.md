@@ -55,3 +55,15 @@ Independent run of the requested pytest and Node command passed with 98 pytest t
 
 Recommendation: changes for R21. The default test run is green, and the reproduced failure concerns the referee's milestone-file gate.
 
+
+<!-- first-pass reviews of M0, superseded by the final review -->
+## Codex — 2026-12-10 — after M0 (first pass)
+
+No new review items. I checked the M0 code and tests against SPEC §2.1, §2.2, §2.4, §2.5 and the milestone acceptance checks. No DECISIONS.md is present.
+
+The referee now compares each exemption as a complete, case-sensitive token. The tests cover the five exemptions, adjacent exemption names passed as one argument, and lowercase names under inherited `nocasematch`. The two-file Node test shows that a failing second file still makes the referee fail. R21–R24 are resolved.
+
+The required pytest and Node command exited 0 with 100 Python tests passed, two skipped, and one Node test passed. With the docs venv first on PATH, pytest passed 101 tests, including the `python3` fallback case. The editable import from another directory still skipped because `hexaz` was not installed in that interpreter. The fresh-clone setup check and deferred storage and referee tests are already recorded in PROMISES.md for M1. No open promise is due at M0.
+
+VERDICT: APPROVED
+
