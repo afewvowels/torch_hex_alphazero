@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-10 21:59
+**Updated:** 2026-12-10 22:11
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -14,7 +14,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M2 Canonical encoding and augmentation · im | done | 2 | 1 | 0 | RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed) |
 | M3 Exact solver (≤ 4x4) · impl: junior · te | done | 1 | 2 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
 | M4a Rules fixtures (games, encode) · impl: j | done | 3 | 4 | 0 | RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed) |
-| M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
+| M4b JS rules port · impl: junior · tests: ju | review_test | 0 | 0 | 0 |  |
 | M5 Python MCTS and the search fixture · imp | implement | 0 | 0 | 0 |  |
 | M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,28 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-10 22:11  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:11  M4b: claude reviews the new test (final say)
+- 2026-12-10 22:11  M4b: codex first pass recommends APPROVED
+- 2026-12-10 22:11  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:10  M4b: codex reviews the new test (first pass)
+- 2026-12-10 22:10  M4b: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:10  M4b: test validation passed
+- 2026-12-10 22:10  M4b: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:07  M4b: test-writer (junior) attempt 1
+- 2026-12-10 22:07  M4b: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:07  M4b: test review: CHANGES
+- 2026-12-10 22:07  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:07  M4b: claude reviews the new test (final say)
+- 2026-12-10 22:07  M4b: codex first pass recommends CHANGES
+- 2026-12-10 22:07  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:06  M4b: codex reviews the new test (first pass)
+- 2026-12-10 22:06  M4b: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:06  M4b: test validation passed
+- 2026-12-10 22:06  M4b: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:00  M4b: test-writer (junior) attempt 1
+- 2026-12-10 22:00  M4b: the test has no [M4b] checks yet - the test-writer goes first
+- 2026-12-10 22:00  run started (M4b to M4b)
 - 2026-12-10 21:59  M4a: _dev compacted for the next milestone: REVIEW + STATUS 55 KB -> 43 KB (history in _dev/archive/)
 - 2026-12-10 21:59  M4a: VERDICT APPROVED
 - 2026-12-10 21:58  M4a: codex first pass recommends APPROVED
@@ -99,25 +121,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 17:00  M0: VERDICT APPROVED
 - 2026-12-10 16:59  M0: codex first pass recommends APPROVED
 - 2026-12-10 16:58  M0: review round 1 by codex or gemini then claude
-- 2026-12-10 16:58  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (100 passed, 2 skipped; node 1 passed)
-- 2026-12-10 16:57  M0: claude attempt 1/3
-- 2026-12-10 16:57  run started (M0 to M0)
-- 2026-12-10 16:57  M0: --retry: counters reset, starting again with the junior
-- 2026-12-10 16:49  PAUSED: M0: still CHANGES after the junior's and codex's tries. Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.
-- 2026-12-10 16:49  M0: VERDICT CHANGES
-- 2026-12-10 16:49  M0: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-10 16:48  M0: codex first pass recommends CHANGES
-- 2026-12-10 16:46  M0: review round 5 by codex or gemini then claude
-- 2026-12-10 16:46  M0: codex exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 79.024559)
-- 2026-12-10 16:45  M0: codex fixes review items (fix 1)
-- 2026-12-10 16:45  M0: VERDICT CHANGES
-- 2026-12-10 16:45  M0: kept 2 open first-pass item(s) in REVIEW.md
-- 2026-12-10 16:44  M0: codex first pass recommends CHANGES
-- 2026-12-10 16:43  M0: review round 4 by codex or gemini then claude
-- 2026-12-10 16:43  M0: codex exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 79.269357)
-- 2026-12-10 16:42  M0: escalating to codex
-- 2026-12-10 16:42  M0: junior used 3 sessions without approval - escalating
-- 2026-12-10 16:42  M0: VERDICT CHANGES
-- 2026-12-10 16:42  M0: kept 2 open first-pass item(s) in REVIEW.md
-- 2026-12-10 16:41  M0: codex first pass recommends CHANGES
-- 2026-12-10 16:40  M0: review round 3 by codex or gemini then claude
