@@ -42,7 +42,7 @@
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
-      "last_ftest": "RESULT: M0 PASSED (# duration_ms 77.336223)",
+      "last_ftest": "RESULT: M0 PASSED (# duration_ms 77.504668)",
       "base_commit": "9ac5df743a1cc2550977b9851a1d4bebe50fefa7",
       "lane_notes": [],
       "verdict_misses": 0,
@@ -377,6 +377,7 @@
     }
   },
   "events": [
+    "2026-12-10 16:35  M0: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-10 16:34  M0: codex first pass recommends CHANGES",
     "2026-12-10 16:33  M0: review round 1 by codex or gemini then claude",
     "2026-12-10 16:33  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (# duration_ms 77.336223)",
@@ -397,5 +398,6 @@
     "2026-12-10 16:16  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)",
     "2026-12-10 16:11  M0: claude attempt 1/3",
     "2026-12-10 16:11  run started (M0 to M0)"
-  ]
+  ],
+  "first_pass_turn": 1
 }
