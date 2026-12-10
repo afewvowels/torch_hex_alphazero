@@ -1,0 +1,46 @@
+# PIPELINE.md
+Written by the orchestrator. Don't edit by hand.
+
+**Mod:** torch_hex_alphazero  
+**Status:** running  
+**Updated:** 2026-12-10 16:16
+
+To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
+
+| Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
+|---|---|---|---|---|---|
+| M0 Project skeleton, config, storage helper | implement | 1 | 0 | 0 | RESULT: M0 FAILED (/usr/bin/python3: No module named pytest) |
+| M1 Hex rules · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
+| M2 Canonical encoding and augmentation · im | implement | 0 | 0 | 0 |  |
+| M3 Exact solver (≤ 4x4) · impl: junior · te | implement | 0 | 0 | 0 |  |
+| M4a Rules fixtures (games, encode) · impl: j | implement | 0 | 0 | 0 |  |
+| M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
+| M5 Python MCTS and the search fixture · imp | implement | 0 | 0 | 0 |  |
+| M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
+| M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
+| M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
+| M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
+| M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
+| M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
+| M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
+| M11 ONNX export and parity · impl: claude ·  | implement | 0 | 0 | 0 |  |
+| M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
+| M13a Farm hub and HTTP client (protocol) · im | implement | 0 | 0 | 0 |  |
+| M13b Remote worker over the hub (retries and  | implement | 0 | 0 | 0 |  |
+| M13c Farm launcher · impl: claude · tests: cl | implement | 0 | 0 | 0 |  |
+| M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
+| M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
+| M15 7x7 training runs · impl: keith · tests: | implement | 0 | 0 | 0 |  |
+| M16 Board page (human vs human) · impl: clau | implement | 0 | 0 | 0 |  |
+| M17 Search worker, lifecycle and first AI op | implement | 0 | 0 | 0 |  |
+| M18 Heatmap, swap share and win estimate · i | implement | 0 | 0 | 0 |  |
+| M19 Exhibit flow: self-play demo, Play Again | implement | 0 | 0 | 0 |  |
+| M20 Level qualification script · impl: junio | implement | 0 | 0 | 0 |  |
+| M20b Pick and qualify the shipped levels · im | implement | 0 | 0 | 0 |  |
+| M21 Ship-ready 7x7 build · impl: junior · te | implement | 0 | 0 | 0 |  |
+| M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
+
+## Events (newest first)
+- 2026-12-10 16:16  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (/usr/bin/python3: No module named pytest)
+- 2026-12-10 16:11  M0: claude attempt 1/3
+- 2026-12-10 16:11  run started (M0 to M0)

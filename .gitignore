@@ -1,3 +1,10 @@
 _dev/logs/
 _dev/.orchestrator.lock
 _dev/PAUSE
+.venv/
+runs/
+farm.ini
+__pycache__/
+.tmp_*
+*.egg-info/
+.pytest_cache/

@@ -1,0 +1,29 @@
+# STATUS.md: torch_hex_alphazero (implementer's notes)
+
+## Milestones
+| Milestone | State | Notes |
+|---|---|---|
+| M0 Project skeleton, config, storage helpers, referee | implemented, **tests not run by implementer** (see UNSURE 1) | attempt 1 |
+| M1 … M22 | not started | |
+
+## M0: what changed (attempt 1)
+New files:
+- `requirements.txt` (torch, numpy, onnx, onnxruntime, pytest), `pyproject.toml` (setuptools build, `[project] name = "hexaz"`, `version = "0.1.0"`, `requires-python = ">=3.11"`, `packages = ["hexaz"]`, pytest `markers` + `testpaths`), `.gitignore` (kept the existing orchestrator lines; added the §2.1 entries plus `*.egg-info/`, `.pytest_cache/`), `README.md` (exact §2.1 setup command and `scripts/referee.sh M<n>`).
+- `hexaz/__init__.py` (`__version__ = "0.1.0"`).
+- `hexaz/config.py`: `DEFAULTS` (§2.4, no `run`), `RUN_NAME_RE`, `validate_config` (the only home of the rules; returns a new dict with `run` first then the DEFAULTS order; bool is rejected for ints and floats; ints accepted for float keys and stored as float; `run` checked with `re.fullmatch` so `"x\n"` is rejected), `load_config` (tomllib; `run` = stem only if absent), `save_config` (validates first, then `key = value` lines through `runio.atomic_write_bytes`; strings written as JSON strings, which are valid TOML basic strings; floats with `repr`; bools `true`/`false`).
+- `hexaz/runio.py`: `atomic_write_bytes` (`.tmp_<basename>.<uuid4hex>` in the same dir, opened `xb`, fsync, `os.replace`, best-effort dir fsync, tmp removed on failure), `atomic_write_json` (indent 2, UTF-8, trailing newline), `publish_no_replace` (tmp + `os.link`; on `FileExistsError` compares sha256 → `"same"`/`"conflict"`; tmp always removed), `read_json(path, default=None)` (only a missing file returns the default; bad JSON raises), `sha256_file` (1 MiB chunks), `ckpt_name` (rejects negative/non-int/bool with `ValueError`), `is_tmp` (basename starts with `.tmp_`), frozen dataclass `RunPaths` with exactly the 14 fields from the spec plus `ensure()`, and `run_paths()` (creates nothing).
+- `configs/hex4_tiny.toml`, `configs/hex5_smoke.toml`, `configs/hex7_short.toml` (no `run` key, so the stem is used; hex7_short only has a comment, so every value is a default).
+- `scripts/referee.sh`: `set -u`, root = `$(dirname "$0")/..`, `.venv/bin/python` else `python3`, optional `M<n>` argument, `NO_TEST_MILESTONES="M10c M12 M15 M20b M22"` (exact word match, so `M1` doesn't match `M12`), checks for the missing test first, then `pytest -q -m "not slow" tests/`, then `node --test web/test/*.test.js` if any exist. The last line is `RESULT: PASS` / `RESULT: FAIL (missing test|pytest|node)`.
+- Empty `tests/fixtures/`, `tests/milestones/`, `web/test/` (each with `.gitkeep`), `web/package.json`.
+- Tests: `tests/test_config.py`, `tests/test_runio.py`, `tests/test_referee.py` (fake trees in `tmp_path` with a `.venv/bin/python` wrapper that records it was used, so the interpreter rule is checked too; also a no-venv `python3` fallback case, other-cwd cases with a decoy `tests/` in the cwd, a relative script path, slow tests excluded, and a JS-only milestone test), `tests/test_skeleton.py`, `web/test/package.test.js`. These cover every M0 acceptance check in SPEC except the by-hand one.
+
+New names not in SPEC §2: `runio.TMP_PREFIX` (= `".tmp_"`), and the private helpers `_write_tmp`, `_fsync_dir`, `_unlink_quiet`, `_check_int`, `_check_float`, `_toml_value`.
+
+## UNSURE
+1. **I couldn't run the tests.** In this automated session every command that runs tests was blocked by the permission system (`python3 -m pytest -q`, `pytest -q`, `node --test`, `bash scripts/referee.sh` all "require approval", and nobody was there to approve). I checked the code and tests carefully by reading them, but they haven't been executed. The orchestrator's re-run is the first real result.
+2. **`scripts/referee.sh` is not executable yet.** `chmod +x` was blocked as well. The tests call it with `bash …` so they don't depend on the mode bit, but `scripts/referee.sh M<n>` (README, SPEC) needs it. Please run `chmod +x scripts/referee.sh` (or `git update-index --chmod=+x scripts/referee.sh` once it's staged) before committing.
+3. **By-hand check not done:** "fresh clone + §2.1 setup + `cd /tmp && <repo>/.venv/bin/python -c "import hexaz"`" needs venv/pip (and a torch download), which this session couldn't run. `tests/test_skeleton.py::test_import_from_other_cwd` runs the same import from a temp cwd with `sys.executable`, and skips if hexaz isn't installed for that interpreter. This still needs doing by hand.
+4. `tests/milestones/test_M0.py` is for the test-writer (junior), so I didn't create it. Until it exists, `scripts/referee.sh M0` reports `RESULT: FAIL (missing test)`, which is the intended behaviour.
+5. The referee treats pytest exit code 5 ("no tests collected") as `FAIL (pytest)`. The repo always has tests, so this only matters for empty fake trees.
+6. Repo-root `node --test` (the orchestrator's command) uses Node's default globs, which include `**/test/**/*.js`. Once a `.venv/` exists in the repo, any `test/` folders with `.js` files inside site-packages could be picked up. There aren't any today, but if that ever happens the fix is to run `node --test web/test/` (as the referee does).
+7. `pyproject.toml` lists no `dependencies` (they're in `requirements.txt`, per §2.1), so `pip install -e .` doesn't pull torch a second time.

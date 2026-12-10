@@ -1,0 +1,186 @@
+"""scripts/referee.sh, run on fake trees (never on the real repo, to avoid recursion)."""
+
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parent.parent
+REFEREE = REPO / "scripts" / "referee.sh"
+
+PASSING_PY = "def test_ok():\n    assert True\n"
+FAILING_PY = "def test_bad():\n    assert False\n"
+SLOW_FAILING_PY = (
+    "import pytest\n\n@pytest.mark.slow\ndef test_slow_bad():\n    assert False\n"
+)
+PASSING_JS = "import test from 'node:test';\ntest('ok', () => {});\n"
+FAILING_JS = (
+    "import test from 'node:test';\nimport assert from 'node:assert';\n"
+    "test('bad', () => { assert.strictEqual(1, 2); });\n"
+)
+
+needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+
+
+def make_tree(root: Path, files: dict[str, str], venv: bool = True) -> Path:
+    """A fake repo: scripts/referee.sh plus `files`. With `venv`, a `.venv/bin/python`
+    wrapper that runs this interpreter and records that it was used."""
+    (root / "scripts").mkdir(parents=True)
+    shutil.copy(REFEREE, root / "scripts" / "referee.sh")
+    (root / "tests" / "milestones").mkdir(parents=True)
+    (root / "web" / "test").mkdir(parents=True)
+    (root / "web" / "package.json").write_text('{"private": true, "type": "module"}\n')
+    (root / "pytest.ini").write_text(
+        "[pytest]\nmarkers =\n    slow: long-running, excluded from the referee\n"
+    )
+    for rel, text in files.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    if venv:
+        py = root / ".venv" / "bin" / "python"
+        py.parent.mkdir(parents=True)
+        marker = root / "venv_used"
+        py.write_text(
+            "#!/usr/bin/env bash\n"
+            f"touch {shlex.quote(str(marker))}\n"
+            f"exec {shlex.quote(sys.executable)} \"$@\"\n"
+        )
+        py.chmod(0o755)
+    return root
+
+
+def run_referee(root: Path, milestone: str | None, cwd: Path | None = None):
+    args = ["bash", str(root / "scripts" / "referee.sh")]
+    if milestone:
+        args.append(milestone)
+    proc = subprocess.run(
+        args, cwd=cwd or root, capture_output=True, text=True, timeout=300
+    )
+    lines = proc.stdout.strip().splitlines()
+    last = lines[-1] if lines else ""
+    return proc.returncode, last, proc.stdout + proc.stderr
+
+
+def test_pass(tmp_path):
+    root = make_tree(tmp_path / "repo", {"tests/milestones/test_M0.py": PASSING_PY})
+    code, last, out = run_referee(root, "M0")
+    assert (code, last) == (0, "RESULT: PASS"), out
+    assert (root / "venv_used").exists(), "referee must prefer .venv/bin/python"
+
+
+def test_falls_back_to_python3_without_venv(tmp_path):
+    if shutil.which("python3") is None:
+        pytest.skip("no python3 on PATH")
+    probe = subprocess.run(["python3", "-c", "import pytest"], capture_output=True)
+    if probe.returncode != 0:
+        pytest.skip("python3 on PATH has no pytest")
+    root = make_tree(tmp_path / "repo", {"tests/milestones/test_M0.py": PASSING_PY}, venv=False)
+    code, last, out = run_referee(root, "M0")
+    assert (code, last) == (0, "RESULT: PASS"), out
+
+
+def test_missing_milestone_test(tmp_path):
+    root = make_tree(tmp_path / "repo", {"tests/test_unit.py": PASSING_PY})
+    code, last, out = run_referee(root, "M99")
+    assert (code, last) == (1, "RESULT: FAIL (missing test)"), out
+
+
+@needs_node
+def test_js_milestone_test_counts(tmp_path):
+    root = make_tree(
+        tmp_path / "repo",
+        {"tests/test_unit.py": PASSING_PY, "web/test/M7.test.js": PASSING_JS},
+    )
+    code, last, out = run_referee(root, "M7")
+    assert (code, last) == (0, "RESULT: PASS"), out
+
+
+@pytest.mark.parametrize("m", ["M10c", "M12", "M15", "M20b", "M22"])
+def test_no_test_milestones_pass_without_file(tmp_path, m):
+    root = make_tree(tmp_path / "repo", {"tests/test_unit.py": PASSING_PY})
+    code, last, out = run_referee(root, m)
+    assert (code, last) == (0, "RESULT: PASS"), out
+
+
+def test_similar_names_are_not_exempt(tmp_path):
+    # M1 must not match M12 / M10c by substring.
+    root = make_tree(tmp_path / "repo", {"tests/test_unit.py": PASSING_PY})
+    for m in ("M1", "M10", "M2"):
+        code, last, out = run_referee(root, m)
+        assert (code, last) == (1, "RESULT: FAIL (missing test)"), (m, out)
+
+
+def test_failing_pytest(tmp_path):
+    root = make_tree(
+        tmp_path / "repo",
+        {"tests/milestones/test_M0.py": PASSING_PY, "tests/test_bad.py": FAILING_PY},
+    )
+    code, last, out = run_referee(root, "M0")
+    assert (code, last) == (1, "RESULT: FAIL (pytest)"), out
+
+
+def test_slow_tests_excluded(tmp_path):
+    root = make_tree(
+        tmp_path / "repo",
+        {"tests/milestones/test_M0.py": PASSING_PY, "tests/test_slow.py": SLOW_FAILING_PY},
+    )
+    code, last, out = run_referee(root, "M0")
+    assert (code, last) == (0, "RESULT: PASS"), out
+
+
+@needs_node
+def test_failing_node(tmp_path):
+    root = make_tree(
+        tmp_path / "repo",
+        {"tests/milestones/test_M0.py": PASSING_PY, "web/test/x.test.js": FAILING_JS},
+    )
+    code, last, out = run_referee(root, "M0")
+    assert (code, last) == (1, "RESULT: FAIL (node)"), out
+
+
+@needs_node
+def test_passing_node(tmp_path):
+    root = make_tree(
+        tmp_path / "repo",
+        {"tests/milestones/test_M0.py": PASSING_PY, "web/test/x.test.js": PASSING_JS},
+    )
+    code, last, out = run_referee(root, "M0")
+    assert (code, last) == (0, "RESULT: PASS"), out
+
+
+@pytest.mark.parametrize(
+    "files, milestone, expected",
+    [
+        ({"tests/milestones/test_M0.py": PASSING_PY}, "M0", (0, "RESULT: PASS")),
+        ({"tests/test_unit.py": PASSING_PY}, "M99", (1, "RESULT: FAIL (missing test)")),
+        (
+            {"tests/milestones/test_M0.py": PASSING_PY, "tests/test_bad.py": FAILING_PY},
+            "M0",
+            (1, "RESULT: FAIL (pytest)"),
+        ),
+    ],
+)
+def test_other_cwd_same_result(tmp_path, files, milestone, expected):
+    root = make_tree(tmp_path / "repo", files)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "tests").mkdir()  # a decoy tests/ dir in the cwd must not be used
+    (elsewhere / "tests" / "test_decoy.py").write_text(FAILING_PY)
+    code, last, out = run_referee(root, milestone, cwd=elsewhere)
+    assert (code, last) == expected, out
+    # relative invocation path from another cwd, too
+    rel = Path("..") / "repo" / "scripts" / "referee.sh"
+    proc = subprocess.run(
+        ["bash", str(rel), milestone], cwd=elsewhere, capture_output=True, text=True, timeout=300
+    )
+    assert (proc.returncode, proc.stdout.strip().splitlines()[-1]) == expected, proc.stdout
+
+
+def test_real_referee_constants():
+    text = REFEREE.read_text()
+    assert 'NO_TEST_MILESTONES="M10c M12 M15 M20b M22"' in text
+    assert "set -u" in text
