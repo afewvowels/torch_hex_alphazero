@@ -125,7 +125,7 @@
     },
     "M5": {
       "title": "Python MCTS and the search fixture \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -133,22 +133,22 @@
       "base_commit": "d272b2e30a844cdcd87986d68c0fe06087e69ae6",
       "lane_notes": [],
       "verdict_misses": 0,
-      "test_escalated": false,
-      "test_by_tag": false,
-      "test_attempts": 1,
-      "test_esc_tries": 0,
+      "test_escalated": true,
+      "test_by_tag": true,
+      "test_attempts": 2,
+      "test_esc_tries": 1,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\n..\n\nI'm sending it back for **two small fixes**. I accept two of Codex's points, reject one, and leave the last as optional.\n\n**Accepted (the test-writer must fix these):**\n\n1. **Terminal backup isn't checked when batching (`leaf_batch=8`).** Part (c) at `tests/milestones/test_M5.py:756` only checks which move gets most visits, so a batched search could back up wrong terminal values and still pass.\n   - Run `test_terminal_backup_exact` for both `leaf_batch` 1 and 8: build it with `MCTS(ev, leaf_batch=lb)`.\n   - Keep its current assertions: `visits == expected` exactly (all `sims` on `win`), `q == 1.0`, and `ev.calls == [[moves]]` (only the root reaches the evaluator).\n   - SPEC doesn't say how terminal leaves mix with batching, but this outcome is the same either way. Under virtual loss the forced move still scores `-1 + 1.5\u00b7\u221a2/2 \u2248 0.06`, which beats 0 for the zero-prior moves. So the selection either repeats or collides, and every visit lands on `win` with `q = 1`.\n   - In part (c), also assert `float(res.q) > 0.9`. SPEC's win-in-one check includes that.\n\n2. **Nothing checks that `make_search()` exists.** SPEC names this function, but `test_search_fixture_regenerates_byte_identical` (`:448`) only runs `main()`. In the same test:\n   - Load the temp-tree copy of `scripts/make_fixtures.py` with `importlib.util.spec_from_file_location`.\n   - Assert `callable(getattr(mod, \"make_search\", None))`. Don't call it, so nothing gets written.\n\n**Rejected:**\n\n- **Leftover virtual loss after the last batch.** Every path includes a root edge, so a leak changes either the root visits (checked by `visits.sum() == sims` and the match with the oracle's visits) or `q` (checked against the oracle within 1e-12). The one case left is a leak on a deeper edge in the final batch. No name SPEC fixes can see that, and it can't change any result. Requiring access to internal fields would be unfair.\n\n**Optional (do them only if they're quick):**\n\n- **Noise draw.** `:784` requires exactly `rng.dirichlet(np.full(k, alpha))`. SPEC only says \"Dirichlet(alpha) (numpy rng)\", so also accept the gamma-normalised draw `g = rng.gamma(alpha, size=k); g / g.sum()`. The replay check is what has teeth here.\n- **Default device.** Build one `NetEvaluator(net)` without `device=` so SPEC's CPU default gets exercised.\n\n**Other checks:**\n\n- **Coverage:** every SPEC M5 acceptance check has a test.\n- **Safety:** fine. The fixture is regenerated in a temp tree and run from a different working directory, and global RNG state is restored.\n- **Speed:** looks like seconds, but I haven't measured it. `hexaz.mcts` doesn't exist yet, and the orchestrator's validation log was empty, so the full runtime is still unverified.\n- **API lookup:** the offline docs tool returned NOT FOUND for `numpy` and `numpy.random.Generator.dirichlet`/`gamma`. Codex says the same lookups resolved in the project environment, so it may be a problem with the tool, but I couldn't confirm either function myself.\n\nVERDICT: CHANGES\n\n",
+      "test_feedback": "Validation passed.\n`tests/milestones/test_M5.py` before M5 is built: exit 2 (it must fail now).\n==================================== ERRORS ====================================\n_________________ ERROR collecting tests/milestones/test_M5.py _________________\nImportError while importing test module '/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M5.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/milestones/test_M5.py:45: in <module>\n    from hexaz.mcts import (\nE   ModuleNotFoundError: No module named 'hexaz.mcts'\n=========================== short test summary info ============================\nERROR tests/milestones/test_M5.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 1.84s",
       "esc_fixes": 0,
       "test_asked": "..\n\nI'm sending it back for **two small fixes**. I accept two of Codex's points, reject one, and leave the last as optional.\n\n**Accepted (the test-writer must fix these):**\n\n1. **Terminal backup isn't checked when batching (`leaf_batch=8`).** Part (c) at `tests/milestones/test_M5.py:756` only checks which move gets most visits, so a batched search could back up wrong terminal values and still pass.\n   - Run `test_terminal_backup_exact` for both `leaf_batch` 1 and 8: build it with `MCTS(ev, leaf_batch=lb)`.\n   - Keep its current assertions: `visits == expected` exactly (all `sims` on `win`), `q == 1.0`, and `ev.calls == [[moves]]` (only the root reaches the evaluator).\n   - SPEC doesn't say how terminal leaves mix with batching, but this outcome is the same either way. Under virtual loss the forced move still scores `-1 + 1.5\u00b7\u221a2/2 \u2248 0.06`, which beats 0 for the zero-prior moves. So the selection either repeats or collides, and every visit lands on `win` with `q = 1`.\n   - In part (c), also assert `float(res.q) > 0.9`. SPEC's win-in-one check includes that.\n\n2. **Nothing checks that `make_search()` exists.** SPEC names this function, but `test_search_fixture_regenerates_byte_identical` (`:448`) only runs `main()`. In the same test:\n   - Load the temp-tree copy of `scripts/make_fixtures.py` with `importlib.util.spec_from_file_location`.\n   - Assert `callable(getattr(mod, \"make_search\", None))`. Don't call it, so nothing gets written.\n\n**Rejected:**\n\n- **Leftover virtual loss after the last batch.** Every path includes a root edge, so a leak changes either the root visits (checked by `visits.sum() == sims` and the match with the oracle's visits) or `q` (checked against the oracle within 1e-12). The one case left is a leak on a deeper edge in the final batch. No name SPEC fixes can see that, and it can't change any result. Requiring access to internal fields would be unfair.\n\n**Optional (do them only if they're quick):**\n\n- **Noise draw.** `:784` requires exactly `rng.dirichlet(np.full(k, alpha))`. SPEC only says \"Dirichlet(alpha) (numpy rng)\", so also accept the gamma-normalised draw `g = rng.gamma(alpha, size=k); g / g.sum()`. The replay check is what has teeth here.\n- **Default device.** Build one `NetEvaluator(net)` without `device=` so SPEC's CPU default gets exercised.\n\n**Other checks:**\n\n- **Coverage:** every SPEC M5 acceptance check has a test.\n- **Safety:** fine. The fixture is regenerated in a temp tree and run from a different working directory, and global RNG state is restored.\n- **Speed:** looks like seconds, but I haven't measured it. `hexaz.mcts` doesn't exist yet, and the orchestrator's validation log was empty, so the full runtime is still unverified.\n- **API lookup:** the offline docs tool returned NOT FOUND for `numpy` and `numpy.random.Generator.dirichlet`/`gamma`. Codex says the same lookups resolved in the project environment, so it may be a problem with the tool, but I couldn't confirm either function myself.\n\nVERDICT: CHANGES\n\n",
       "owner": "",
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
+          "test_attempts": 2,
+          "test_esc_tries": 1,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
@@ -411,6 +411,9 @@
     }
   },
   "events": [
+    "2026-12-11 00:31  M5: test validation passed",
+    "2026-12-11 00:30  M5: test-writer (claude) attempt 2",
+    "2026-12-11 00:30  M5: SPEC says claude writes this test",
     "2026-12-11 00:30  M5: test review: CHANGES",
     "2026-12-11 00:29  M5: claude reviews the new test (final say)",
     "2026-12-11 00:29  M5: codex first pass recommends CHANGES",
@@ -487,10 +490,7 @@
     "2026-12-10 22:11  M4b: codex first pass recommends APPROVED",
     "2026-12-10 22:11  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
     "2026-12-10 22:10  M4b: codex reviews the new test (first pass)",
-    "2026-12-10 22:10  M4b: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
-    "2026-12-10 22:10  M4b: test validation passed",
-    "2026-12-10 22:10  M4b: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
-    "2026-12-10 22:07  M4b: test-writer (junior) attempt 1"
+    "2026-12-10 22:10  M4b: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)"
   ],
   "first_pass_turn": 1
 }
