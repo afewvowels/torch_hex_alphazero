@@ -314,7 +314,7 @@
     },
     "M10b": {
       "title": "Local launcher and benchmark script \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -323,17 +323,24 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
+          "test_attempts": 1,
+          "test_esc_tries": 1,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_escalated": true,
+      "test_by_tag": true,
+      "test_attempts": 1,
+      "test_esc_tries": 1,
+      "test_author": "claude",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M10b.py` before M10b is built: exit 1\nERROR tests/milestones/test_M10b.py::test_spawn_failure_returns_1_creates_stop_and_stops_trainer\nERROR tests/milestones/test_M10b.py::test_simultaneous_supervise_exactly_one_runs\nERROR tests/milestones/test_M10b.py::test_second_supervise_while_first_runs_returns_2_and_starts_nothing\nERROR tests/milestones/test_M10b.py::test_live_foreign_lock_returns_2_and_changes_nothing\nERROR tests/milestones/test_M10b.py::test_stale_lock_is_replaced[dead-pid] - ...\nERROR tests/milestones/test_M10b.py::test_stale_lock_is_replaced[garbage] - A...\nERROR tests/milestones/test_M10b.py::test_lock_not_removed_if_no_longer_ours\nERROR tests/milestones/test_M10b.py::test_timer_stop_all_children_see_stop_and_return_0\nERROR tests/milestones/test_M10b.py::test_child_failure_creates_stop_and_returns_1[worker]\nERROR tests/milestones/test_M10b.py::test_child_failure_creates_stop_and_returns_1[trainer-after-ready]\nERROR tests/milestones/test_M10b.py::test_child_ignoring_stop_is_killed_after_grace\nERROR tests/milestones/test_M10b.py::test_stale_stop_is_removed_at_start - As...\nERROR tests/milestones/test_M10b.py::test_build_commands_gives_the_exact_lists\nERROR tests/milestones/test_M10b.py::test_real_clean_directory_launch_produces_a_shard\n1 failed, 8 passed, 17 errors in 12.26s"
     },
     "M10c": {
       "title": "Learning proof and throughput numbers \u00b7 impl: keith \u00b7 tests: none",
@@ -524,6 +531,9 @@
     }
   },
   "events": [
+    "2026-12-11 16:16  M10b: test validation passed",
+    "2026-12-11 16:11  M10b: test-writer (claude) attempt 1",
+    "2026-12-11 16:11  M10b: SPEC says claude writes this test",
     "2026-12-11 16:11  M10b: the test has no [M10b] checks yet - the test-writer goes first",
     "2026-12-11 16:11  run started (M10b to M10b)",
     "2026-12-11 16:11  M10a: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)",
@@ -600,10 +610,7 @@
     "2026-12-11 11:08  M8: test-writer (junior) attempt 1",
     "2026-12-11 11:08  M8: the test has no [M8] checks yet - the test-writer goes first",
     "2026-12-11 11:08  run started (M8 to M8)",
-    "2026-12-11 11:07  M7: _dev compacted for the next milestone: REVIEW + STATUS 70 KB -> 65 KB (history in _dev/archive/)",
-    "2026-12-11 11:07  M7: VERDICT APPROVED",
-    "2026-12-11 11:05  M7: codex first pass recommends CHANGES",
-    "2026-12-11 11:02  M7: review round 1 by codex or gemini then claude"
+    "2026-12-11 11:07  M7: _dev compacted for the next milestone: REVIEW + STATUS 70 KB -> 65 KB (history in _dev/archive/)"
   ],
   "first_pass_turn": 1
 }
