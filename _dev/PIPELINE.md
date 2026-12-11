@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 11:38
+**Updated:** 2026-12-11 11:48
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -18,7 +18,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed) |
 | M7 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed) |
-| M8 Self-play and shards (single box) · impl | write_test | 0 | 0 | 0 |  |
+| M8 Self-play and shards (single box) · impl | review_test | 0 | 0 | 0 |  |
 | M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
 | M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 11:48  M8: test validation passed
+- 2026-12-11 11:38  M8: test-writer (junior) attempt 2
 - 2026-12-11 11:38  M8: test review: CHANGES
 - 2026-12-11 11:37  M8: claude reviews the new test (final say)
 - 2026-12-11 11:37  M8: codex first pass recommends CHANGES
@@ -122,5 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 00:30  M5: test-writer (claude) attempt 2
 - 2026-12-11 00:30  M5: SPEC says claude writes this test
 - 2026-12-11 00:30  M5: test review: CHANGES
-- 2026-12-11 00:29  M5: claude reviews the new test (final say)
-- 2026-12-11 00:29  M5: codex first pass recommends CHANGES

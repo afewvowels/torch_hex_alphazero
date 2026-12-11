@@ -215,7 +215,7 @@
     },
     "M8": {
       "title": "Self-play and shards (single box) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -224,10 +224,10 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 1,
+          "test_attempts": 2,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
@@ -235,10 +235,10 @@
           "verdict_misses": 0
         }
       },
-      "test_attempts": 1,
+      "test_attempts": 2,
       "test_author": "junior",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\n approx(1.0)` and that the rest of that row is 0. A uniform-over-legal `pi` then fails.\n   - In `test_recorded_game_replays...`, assert `z0 == (1.0 if winner == BLACK else -1.0)`. The current check lets `z[0] = 0` pass for a White win.\n\n3. **Keep: shard format on disk and returned dtypes** (`test_write_shard_read_shard_roundtrip...`).\n   - Open the raw file with `np.load(path, allow_pickle=False)`. Assert:\n     - `planes` is `uint8`, `pi` is `float32`, `mask` is `uint8`, `z` is `float32`.\n     - `meta` has shape `()` and a str dtype (`dtype.kind == \"U\"`), and `json.loads(str(raw[\"meta\"]))` gives a dict.\n   - Assert the returned dtypes too: `arrays[\"planes\"]`, `arrays[\"pi\"]` and `arrays[\"z\"]` are `float32` (`assert_array_equal` ignores dtype).\n   - This format is the contract the M9 trainer and the M13 hub read, so a writer and reader that agree on the wrong format must not pass.\n\n4. **Keep: the `max_shards=1` worker test must inspect its output.** `read_shard` the one shard in `games/` and assert:\n   - `meta[\"run\"] == \"m8_wm\"`, `meta[\"worker\"] == \"w1\"`, `meta[\"board_size\"] == 3`\n   - `meta[\"n_games\"] == 1`, `meta[\"ckpt_steps\"] == [1]`\n   - `meta[\"n_positions\"] == len(arrays[\"z\"]) > 0`\n   \n   As written, an empty file with a matching name passes.\n\n5. **Keep, adjusted: STOP while running, and bounded worker tests.**\n   - (a) Every STOP test creates the file before `worker_main` starts, so a build that checks STOP only once at start passes. Add one test that serves `latest.json` and a real tiny checkpoint (as in the `max_shards` test) through a fake transport. Its `push_shard` creates `stop_path` and returns `\"accepted\"`; pass `max_shards=None` and `games_per_shard=1`. Assert that `worker_main` returns and that exactly one push happened. This exercises the between-games check without the 10 s wait poll.\n   - (b) Run every `worker_main` call in a daemon `threading.Thread`, `join(timeout=60)`, and assert the thread is not alive. Re-raise any exception it caught, so the `HubForbidden` test still checks `pytest.raises`. Without this, broken STOP, `max_shards` or `HubForbidden` handling hangs the referee forever. For example, the `HubForbidden` test has `latest=None` and no `stop_path`.\n\n**Dropped or moved to Later**\n- **Later:** STOP created during the wait for `latest()`. The spec's 10 s poll makes that test cost at least 10 s; 5a already covers STOP arriving mid-run.\n- **Later (M9/M13b):** a checkpoint change between games, `HubError`/`ChecksumError` retries and the CLI run-identity exit. They're in the build text, but not in M8's acceptance list.\n- **No change needed:** fairness, safety and speed. Everything uses `tmp_path` and the fixed names. The R62 test only runs temp copies of the script. Pre-build, the file runs in about 2\u20134 s, and the worker tests use a 3x3 board, 8 sims and 1 game per shard.\n\n**Coverage:** each SPEC M8 acceptance check has a test. The only gap is STOP arriving while the worker is already running (item 5a).\n\nVERDICT: CHANGES\n\n",
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M8.py` before M8 is built: exit 1\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M8.py::test_play_game_shapes_dtypes_pi_mask_z_and_swap_alternation\nFAILED tests/milestones/test_M8.py::test_visits_to_canonical_pi_white_swap_turn_is_exact\nFAILED tests/milestones/test_M8.py::test_recorded_game_replays_legally_and_winner_matches_first_z\nFAILED tests/milestones/test_M8.py::test_write_shard_read_shard_roundtrip_meta_and_filename\nFAILED tests/milestones/test_M8.py::test_new_shard_id_format_and_uniqueness\nFAILED tests/milestones/test_M8.py::test_push_shard_accepted_then_duplicate_then_conflict\nFAILED tests/milestones/test_M8.py::test_fetch_checkpoint_returns_path_and_raises_checksum_error\nFAILED tests/milestones/test_M8.py::test_worker_main_hubforbidden_raises_and_shard_stays_in_outbox\nFAILED tests/milestones/test_M8.py::test_worker_main_hubrejected_moves_shard_to_rejected\nFAILED tests/milestones/test_M8.py::test_worker_main_max_shards_one_produces_one_shard_and_empty_outbox\nFAILED tests/milestones/test_M8.py::test_worker_main_returns_when_stop_appears_during_the_run\nFAILED tests/milestones/test_M8.py::test_worker_main_pushes_a_shard_left_in_the_outbox_on_start\nFAILED tests/milestones/test_M8.py::test_worker_main_conflicting_outbox_shard_ends_up_in_rejected\n13 failed, 4 passed in 2.44s",
       "test_asked": "approx(1.0)` and that the rest of that row is 0. A uniform-over-legal `pi` then fails.\n   - In `test_recorded_game_replays...`, assert `z0 == (1.0 if winner == BLACK else -1.0)`. The current check lets `z[0] = 0` pass for a White win.\n\n3. **Keep: shard format on disk and returned dtypes** (`test_write_shard_read_shard_roundtrip...`).\n   - Open the raw file with `np.load(path, allow_pickle=False)`. Assert:\n     - `planes` is `uint8`, `pi` is `float32`, `mask` is `uint8`, `z` is `float32`.\n     - `meta` has shape `()` and a str dtype (`dtype.kind == \"U\"`), and `json.loads(str(raw[\"meta\"]))` gives a dict.\n   - Assert the returned dtypes too: `arrays[\"planes\"]`, `arrays[\"pi\"]` and `arrays[\"z\"]` are `float32` (`assert_array_equal` ignores dtype).\n   - This format is the contract the M9 trainer and the M13 hub read, so a writer and reader that agree on the wrong format must not pass.\n\n4. **Keep: the `max_shards=1` worker test must inspect its output.** `read_shard` the one shard in `games/` and assert:\n   - `meta[\"run\"] == \"m8_wm\"`, `meta[\"worker\"] == \"w1\"`, `meta[\"board_size\"] == 3`\n   - `meta[\"n_games\"] == 1`, `meta[\"ckpt_steps\"] == [1]`\n   - `meta[\"n_positions\"] == len(arrays[\"z\"]) > 0`\n   \n   As written, an empty file with a matching name passes.\n\n5. **Keep, adjusted: STOP while running, and bounded worker tests.**\n   - (a) Every STOP test creates the file before `worker_main` starts, so a build that checks STOP only once at start passes. Add one test that serves `latest.json` and a real tiny checkpoint (as in the `max_shards` test) through a fake transport. Its `push_shard` creates `stop_path` and returns `\"accepted\"`; pass `max_shards=None` and `games_per_shard=1`. Assert that `worker_main` returns and that exactly one push happened. This exercises the between-games check without the 10 s wait poll.\n   - (b) Run every `worker_main` call in a daemon `threading.Thread`, `join(timeout=60)`, and assert the thread is not alive. Re-raise any exception it caught, so the `HubForbidden` test still checks `pytest.raises`. Without this, broken STOP, `max_shards` or `HubForbidden` handling hangs the referee forever. For example, the `HubForbidden` test has `latest=None` and no `stop_path`.\n\n**Dropped or moved to Later**\n- **Later:\n\nVERDICT: CHANGES"
     },
     "M9": {
@@ -463,6 +463,8 @@
     }
   },
   "events": [
+    "2026-12-11 11:48  M8: test validation passed",
+    "2026-12-11 11:38  M8: test-writer (junior) attempt 2",
     "2026-12-11 11:38  M8: test review: CHANGES",
     "2026-12-11 11:37  M8: claude reviews the new test (final say)",
     "2026-12-11 11:37  M8: codex first pass recommends CHANGES",
@@ -540,9 +542,7 @@
     "2026-12-11 00:31  M5: test validation passed",
     "2026-12-11 00:30  M5: test-writer (claude) attempt 2",
     "2026-12-11 00:30  M5: SPEC says claude writes this test",
-    "2026-12-11 00:30  M5: test review: CHANGES",
-    "2026-12-11 00:29  M5: claude reviews the new test (final say)",
-    "2026-12-11 00:29  M5: codex first pass recommends CHANGES"
+    "2026-12-11 00:30  M5: test review: CHANGES"
   ],
   "first_pass_turn": 1
 }
