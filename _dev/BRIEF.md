@@ -206,16 +206,6 @@ All milestones:
   - `build_commands` gives the exact lists above. `bench` on `hex4_tiny` with `games=1`, `leaf_batches=[1, 4]` returns one dict per leaf batch with a positive `games_per_hour_per_core`.
 - Depends on: M9
 
-## Test promises due by M10b (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M10b (tests): trainer resume optimizer fidelity: right after restart, before any step, compare every Adam state tensor (`exp_avg`, `exp_avg_sq`, `step`) and the `param_groups` with the committed checkpoint's optimizer state (from R74 / M9)
-- [ ] M10b (tests): CLI STOP during the idle wait: create STOP after the poll wait has begun (long `--poll`), assert exit well before the poll ends; and STOP with trained-but-uncommitted steps publishes the pending checkpoint (from R75 / M9)
-- [ ] M10b (tests): commit a ledger with accepted and rejected ids, restart the trainer, and assert the rejected ids survive and are never passed to `read_shard` on the next `ingest()` (from R76 / M9)
-- [ ] M10b (tests): A generator that ignores `--seed` would pass. Add a check that two different seeds give different output. (from the M10a test review)
-- [ ] M10b (tests): `solver_accuracy` rule mode. A recording evaluator asserts `state.swap_rule is False` on every root and leaf state it receives, on both held-out files (from R81 / M10a)
-- [ ] M10b (tests): a 4x4 multi-simulation accuracy oracle. On `heldout_4.json`, compare `solver_accuracy(StubEvaluator(), ...)` at sims 1 and 32 with a direct `MCTS(..., leaf_batch=1)` + `select_action(..., 0)` computation, so that a size-specific simulation clamp fails (from R82 / M10a)
-
 ## Promises due by M10b (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
