@@ -126,12 +126,16 @@
     "M5": {
       "title": "Python MCTS and the search fixture \u00b7 impl: claude \u00b7 tests: claude",
       "phase": "implement",
-      "attempts": 0,
+      "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
-      "last_ftest": "",
+      "last_ftest": "RESULT: M5 FAILED (1 failed, 236 passed, 2 skipped)",
       "base_commit": "d272b2e30a844cdcd87986d68c0fe06087e69ae6",
-      "lane_notes": [],
+      "lane_notes": [
+        "junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M2.py` - restored it (tests and WORKFLOW are read only)",
+        "junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M3.py` - restored it (tests and WORKFLOW are read only)",
+        "junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M4a.py` - restored it (tests and WORKFLOW are read only)"
+      ],
       "verdict_misses": 0,
       "test_escalated": true,
       "test_by_tag": true,
@@ -412,6 +416,11 @@
     }
   },
   "events": [
+    "2026-12-11 00:44  M5: claude exited 0; orchestrator ftest -> RESULT: M5 FAILED (1 failed, 236 passed, 2 skipped)",
+    "2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M4a.py` - restored it (tests and WORKFLOW are read only)",
+    "2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M3.py` - restored it (tests and WORKFLOW are read only)",
+    "2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M2.py` - restored it (tests and WORKFLOW are read only)",
+    "2026-12-11 00:33  M5: claude attempt 1/3",
     "2026-12-11 00:33  M5: test approved - the implementer starts",
     "2026-12-11 00:33  M5: 1 test idea(s) from the review became promises for M6's test-writer",
     "2026-12-11 00:32  M5: claude reviews the new test (final say)",
@@ -486,12 +495,7 @@
     "2026-12-10 22:22  M4b: VERDICT APPROVED",
     "2026-12-10 22:20  M4b: codex first pass recommends CHANGES",
     "2026-12-10 22:19  M4b: review round 1 by codex or gemini then claude",
-    "2026-12-10 22:19  M4b: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
-    "2026-12-10 22:19  M4b: junior exited 0; orchestrator ftest -> RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed)",
-    "2026-12-10 22:11  M4b: junior attempt 1/3",
-    "2026-12-10 22:11  M4b: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
-    "2026-12-10 22:11  M4b: test approved - the implementer starts",
-    "2026-12-10 22:11  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it"
+    "2026-12-10 22:19  M4b: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)"
   ],
   "first_pass_turn": 1
 }

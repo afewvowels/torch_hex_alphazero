@@ -1,7 +1,8 @@
 """Generate the shared rules fixtures (BRIEF M4a, SPEC §2.3).
 
-Writes `tests/fixtures/games.json` and `tests/fixtures/encode.json`
-(sorted keys, indent 1, one trailing newline). Generation is fully
+Writes `tests/fixtures/games.json`, `tests/fixtures/encode.json` and (M5)
+`tests/fixtures/search.json` (sorted keys, indent 1, one trailing newline;
+search.json holds StubEvaluator MCTS results). Generation is fully
 deterministic: the 20 random games come from `random.Random(1234)`,
 everything else is a fixed move list replayed through `hexaz.game.HexState`,
 the reference implementation. The Python and JavaScript rule ports are
@@ -13,7 +14,6 @@ Run as:  python scripts/make_fixtures.py
 Output paths are resolved from this file's location, so the working
 directory does not matter. `hexaz` must be importable for the running
 interpreter (the §2.1 editable install); this script has no sys.path logic.
-M5 adds search.json to this script.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from pathlib import Path
 
 from hexaz import runio
 from hexaz.game import BLACK, WHITE, HexState, swap_action
+from hexaz.mcts import MCTS, StubEvaluator
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE_DIR = REPO / "tests" / "fixtures"
@@ -192,9 +193,60 @@ def make_encode() -> list[dict]:
     return cases
 
 
+# The fixed search positions (BRIEF M5): (name, n, swap_rule, moves, sims,
+# c_puct). Searched with StubEvaluator, no noise, leaf_batch = 1. Coverage:
+# n = 2, 3, 4; sims 1, 8, 64; positions one move from a win (so searches
+# meet terminal leaves); a swap-available position; a position just after a
+# swap; both colours to move; a non-default c_puct.
+# The expected results were also derived by hand, simulation by simulation
+# (see STATUS.md, M5): empty_2_s8 passes two exact PUCT ties (first maximum
+# wins), black_wins_in_one_3_s8 meets terminal leaves twice, and
+# last_cell_2_s64 is White's forced winning last cell (every simulation is a
+# terminal leaf, q = 1).
+SEARCH_CASES = [
+    ("empty_2_s8", 2, False, [], 8, 1.5),
+    ("last_cell_2_s64", 2, False, [0, 2, 1], 64, 1.5),
+    ("empty_3_s1", 3, False, [], 1, 1.5),
+    ("black_wins_in_one_3_s1", 3, False, [0, 1, 3, 4], 1, 1.5),
+    ("black_wins_in_one_3_s8", 3, False, [0, 1, 3, 4], 8, 1.5),
+    ("swap_avail_3_s1", 3, True, [2], 1, 1.5),
+    ("after_swap_3_s1", 3, True, [2, 9], 1, 1.5),
+    ("empty_4_s1", 4, False, [], 1, 1.5),
+    ("swap_avail_4_s1", 4, True, [5], 1, 2.5),
+]
+
+
+def make_search() -> list[dict]:
+    """The search.json list: root visits and q of a StubEvaluator search
+    (no noise, leaf_batch = 1) for every SEARCH_CASES position."""
+    entries = []
+    for name, n, swap_rule, moves, sims, c_puct in SEARCH_CASES:
+        state, _winners = _replay(n, swap_rule, moves)
+        if state.is_terminal():
+            raise ValueError(f"search case {name!r} is terminal")
+        res = MCTS(StubEvaluator(), c_puct=c_puct, leaf_batch=1).search(state, sims)
+        entries.append(
+            {
+                "name": name,
+                "n": n,
+                "swap_rule": swap_rule,
+                "moves": list(moves),
+                "sims": sims,
+                "c_puct": c_puct,
+                "visits": [int(v) for v in res.visits],
+                "q": float(res.q),
+            }
+        )
+    return entries
+
+
 def main() -> None:
     FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
-    for filename, data in (("games.json", make_games()), ("encode.json", make_encode())):
+    for filename, data in (
+        ("games.json", make_games()),
+        ("encode.json", make_encode()),
+        ("search.json", make_search()),
+    ):
         text = json.dumps(data, sort_keys=True, indent=1) + "\n"
         # Atomic write (R42): an interrupted run cannot leave a truncated
         # fixture in the checkout.

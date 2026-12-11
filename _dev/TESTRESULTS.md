@@ -1,6 +1,47 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 00:44 M5-a1-claude: RESULT: M5 FAILED (1 failed, 236 passed, 2 skipped)
+```
+..................................................F..................... [ 30%]
+........................................................................ [ 60%]
+.....................................s.................................. [ 90%]
+................s......                                                  [100%]
+=================================== FAILURES ===================================
+________________ test_search_fixture_regenerates_byte_identical ________________
+tmp_path = PosixPath('/tmp/pytest-of-keith/pytest-0/test_search_fixture_regenerate0')
+    def test_search_fixture_regenerates_byte_identical(tmp_path):
+        committed = SEARCH_JSON.read_bytes()
+        tree = tmp_path / "tree"
+        (tree / "scripts").mkdir(parents=True)
+        for src in SCRIPTS.glob("*.py"):
+            shutil.copy2(src, tree / "scripts" / src.name)
+        foreign = tmp_path / "elsewhere"
+        foreign.mkdir()
+        out = tree / "tests" / "fixtures" / "search.json"
+        assert not out.exists()
+        # hexaz comes from the documented editable install, nothing else.
+        proc = subprocess.run(
+            [sys.executable, str(tree / "scripts" / "make_fixtures.py")],
+            cwd=str(foreign),
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/tmp/pytest-of-keith/pytest-0/test_search_fixture_regenerate0/tree/scripts/make_fixtures.py", line 25, in <module>
+E             from hexaz import runio
+E         ModuleNotFoundError: No module named 'hexaz'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/keith/ai-projects/docs/venv/bin/python', '/tmp/pytest-of-keith/pytest-0/test_search_fixt...ake_fixtures.py", line 25, in <module>\n    from hexaz import runio\nModuleNotFoundError: No module named \'hexaz\'\n').returncode
+tests/milestones/test_M5.py:478: AssertionError
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M5.py::test_search_fixture_regenerates_byte_identical
+1 failed, 236 passed, 2 skipped in 62.19s (0:01:02)
+```
+
 ## 2026-12-10 22:22 M4b-r1-claude: RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed)
 ```
   ...
