@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 09:31  M6: claude reviews the new test
 - 2026-12-11 09:31  M6: its test was written but never approved - reviewing it before the build starts
 - 2026-12-11 09:31  run started (M6 to M6)
 - 2026-12-11 09:31  M6: --retry: counters reset, starting again with the junior
@@ -124,4 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:41  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
 - 2026-12-10 22:40  M5: codex reviews the new test (final say)
 - 2026-12-10 22:40  M5: gemini first pass recommends APPROVED
-- 2026-12-10 22:40  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
