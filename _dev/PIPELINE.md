@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-10 22:22
+**Updated:** 2026-12-11 00:53
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -15,7 +15,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M3 Exact solver (≤ 4x4) · impl: junior · te | done | 1 | 2 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
 | M4a Rules fixtures (games, encode) · impl: j | done | 3 | 4 | 0 | RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | done | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
-| M5 Python MCTS and the search fixture · imp | implement | 0 | 0 | 0 |  |
+| M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
@@ -41,83 +41,84 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
-- 2026-12-10 22:22  M4b: _dev compacted for the next milestone: REVIEW + STATUS 51 KB -> 43 KB (history in _dev/archive/)
-- 2026-12-10 22:22  M4b: VERDICT APPROVED
-- 2026-12-10 22:20  M4b: codex first pass recommends CHANGES
-- 2026-12-10 22:19  M4b: review round 1 by codex or gemini then claude
-- 2026-12-10 22:19  M4b: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:19  M4b: junior exited 0; orchestrator ftest -> RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed)
-- 2026-12-10 22:11  M4b: junior attempt 1/3
-- 2026-12-10 22:11  M4b: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:11  M4b: test approved - the implementer starts
-- 2026-12-10 22:11  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:11  M4b: claude reviews the new test (final say)
-- 2026-12-10 22:11  M4b: codex first pass recommends APPROVED
-- 2026-12-10 22:11  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:10  M4b: codex reviews the new test (first pass)
-- 2026-12-10 22:10  M4b: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:10  M4b: test validation passed
-- 2026-12-10 22:10  M4b: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:07  M4b: test-writer (junior) attempt 1
-- 2026-12-10 22:07  M4b: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:07  M4b: test review: CHANGES
-- 2026-12-10 22:07  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:07  M4b: claude reviews the new test (final say)
-- 2026-12-10 22:07  M4b: codex first pass recommends CHANGES
-- 2026-12-10 22:07  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:06  M4b: codex reviews the new test (first pass)
-- 2026-12-10 22:06  M4b: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:06  M4b: test validation passed
-- 2026-12-10 22:06  M4b: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:00  M4b: test-writer (junior) attempt 1
-- 2026-12-10 22:00  M4b: the test has no [M4b] checks yet - the test-writer goes first
-- 2026-12-10 22:00  run started (M4b to M4b)
-- 2026-12-10 21:59  M4a: _dev compacted for the next milestone: REVIEW + STATUS 55 KB -> 43 KB (history in _dev/archive/)
-- 2026-12-10 21:59  M4a: VERDICT APPROVED
-- 2026-12-10 21:58  M4a: codex first pass recommends APPROVED
-- 2026-12-10 21:56  M4a: review round 4 by codex or gemini then claude
-- 2026-12-10 21:56  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed)
-- 2026-12-10 21:49  M4a: junior attempt 3/3 (fixing review items)
-- 2026-12-10 21:49  run started (M4a to M4a)
-- 2026-12-10 21:18  M4a: junior attempt 2/3 (fixing review items)
-- 2026-12-10 21:18  M4a: VERDICT CHANGES
-- 2026-12-10 21:18  M4a: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-10 21:15  M4a: codex first pass recommends CHANGES
-- 2026-12-10 21:13  M4a: review round 3 by codex or gemini then claude
-- 2026-12-10 21:13  run started (M4a to M4a)
-- 2026-12-10 21:07  stopped with Ctrl+C (run again to resume)
-- 2026-12-10 21:07  M4a: review round 2 by codex or gemini then claude
-- 2026-12-10 21:07  run started (M4a to M4a)
-- 2026-12-10 20:48  M4a: review round 1 by codex or gemini then claude
-- 2026-12-10 20:48  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (209 passed, 2 skipped; node 1 passed)
-- 2026-12-10 20:31  M4a: junior attempt 1/3
-- 2026-12-10 20:31  run started (M4a to M4a)
-- 2026-12-10 20:31  M3: _dev compacted for the next milestone: REVIEW + STATUS 276 KB -> 38 KB (history in _dev/archive/)
-- 2026-12-10 20:31  M3: VERDICT APPROVED
-- 2026-12-10 20:27  M3: codex first pass recommends CHANGES
-- 2026-12-10 20:27  M3: the review didn't reach REVIEW.md - the orchestrator saved the reply there (check the reviewer's write permissions)
-- 2026-12-10 20:25  M3: review round 2 by codex or gemini then claude
-- 2026-12-10 20:25  run started (M3 to M3)
-- 2026-12-10 19:48  M3: review round 1 by codex or gemini then claude
-- 2026-12-10 19:48  M3: junior exited 0; orchestrator ftest -> RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed)
-- 2026-12-10 19:38  M3: junior attempt 1/3
-- 2026-12-10 19:38  run started (M3 to M3)
-- 2026-12-10 19:37  M2: _dev compacted for the next milestone: REVIEW + STATUS 34 KB -> 28 KB (history in _dev/archive/)
-- 2026-12-10 19:37  M2: VERDICT APPROVED
-- 2026-12-10 19:37  M2: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-10 19:34  M2: codex first pass recommends CHANGES
-- 2026-12-10 19:32  M2: review round 1 by codex or gemini then claude
-- 2026-12-10 19:32  M2: claude exited 0; orchestrator ftest -> RESULT: M2 PASSED (190 passed, 2 skipped; node 1 passed)
-- 2026-12-10 19:30  M2: claude attempt 2/3
-- 2026-12-10 19:30  M2: claude exited 0; orchestrator ftest -> RESULT: M2 FAILED (1 failed, 189 passed, 2 skipped)
-- 2026-12-10 19:26  M2: claude attempt 1/3
-- 2026-12-10 19:26  run started (M2 to M2)
-- 2026-12-10 19:25  M1: _dev compacted for the next milestone: REVIEW + STATUS 42 KB -> 22 KB (history in _dev/archive/)
-- 2026-12-10 19:25  M1: VERDICT APPROVED
-- 2026-12-10 19:25  M1: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-10 19:25  M1: LANE: reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 19:23  M1: codex first pass recommends CHANGES
-- 2026-12-10 19:23  M1: LANE: pre_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 19:21  M1: review round 2 by codex or gemini then claude
-- 2026-12-10 19:21  run started (M1 to M1)
-- 2026-12-10 18:07  M1: codex first pass recommends CHANGES
+- 2026-12-11 00:53  M5: _dev compacted for the next milestone: REVIEW + STATUS 61 KB -> 57 KB (history in _dev/archive/)
+- 2026-12-11 00:53  M5: VERDICT APPROVED
+- 2026-12-11 00:53  M5: kept 1 open first-pass item(s) in REVIEW.md
+- 2026-12-11 00:49  M5: codex first pass recommends CHANGES
+- 2026-12-11 00:47  M5: review round 1 by codex or gemini then claude
+- 2026-12-11 00:47  M5: claude exited 0; orchestrator ftest -> RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed)
+- 2026-12-11 00:44  M5: claude attempt 2/3
+- 2026-12-11 00:44  M5: claude exited 0; orchestrator ftest -> RESULT: M5 FAILED (1 failed, 236 passed, 2 skipped)
+- 2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M4a.py` - restored it (tests and WORKFLOW are read only)
+- 2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M3.py` - restored it (tests and WORKFLOW are read only)
+- 2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M2.py` - restored it (tests and WORKFLOW are read only)
+- 2026-12-11 00:33  M5: claude attempt 1/3
+- 2026-12-11 00:33  M5: test approved - the implementer starts
+- 2026-12-11 00:33  M5: 1 test idea(s) from the review became promises for M6's test-writer
+- 2026-12-11 00:32  M5: claude reviews the new test (final say)
+- 2026-12-11 00:32  M5: codex first pass recommends APPROVED
+- 2026-12-11 00:31  M5: codex reviews the new test (first pass)
+- 2026-12-11 00:31  M5: test validation passed
+- 2026-12-11 00:30  M5: test-writer (claude) attempt 2
+- 2026-12-11 00:30  M5: SPEC says claude writes this test
+- 2026-12-11 00:30  M5: test review: CHANGES
+- 2026-12-11 00:29  M5: claude reviews the new test (final say)
+- 2026-12-11 00:29  M5: codex first pass recommends CHANGES
+- 2026-12-11 00:28  M5: codex reviews the new test (first pass)
+- 2026-12-11 00:28  M5: its test was written but never approved - reviewing it before the build starts
+- 2026-12-11 00:28  run started (M5 to M5)
+- 2026-12-11 00:28  M5: --retry: counters reset, starting again with the junior
+- 2026-12-10 22:58  PAUSED: M5: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+- **Blocking grading bug — per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle’s values. They never obser. Needs you; resume with --retry.
+- 2026-12-10 22:58  M5: test review: CHANGES
+- 2026-12-10 22:57  M5: codex reviews the new test
+- 2026-12-10 22:57  M5: test validation passed
+- 2026-12-10 22:55  M5: test-writer (claude) attempt 2
+- 2026-12-10 22:55  M5: test review: CHANGES
+- 2026-12-10 22:54  M5: codex reviews the new test
+- 2026-12-10 22:54  M5: test validation passed
+- 2026-12-10 22:53  M5: test-writer (claude) attempt 1
+- 2026-12-10 22:53  M5: test review: CHANGES
+- 2026-12-10 22:52  M5: codex reviews the new test
+- 2026-12-10 22:52  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:52  run started (M5 to M5)
+- 2026-12-10 22:46  stopped with Ctrl+C (run again to resume)
+- 2026-12-10 22:46  M5: gemini reviews the new test (first pass)
+- 2026-12-10 22:46  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:46  M5: test validation passed
+- 2026-12-10 22:46  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:45  M5: test-writer (claude) attempt 1
+- 2026-12-10 22:45  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:45  M5: test review: CHANGES
+- 2026-12-10 22:45  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:44  M5: codex reviews the new test (final say)
+- 2026-12-10 22:44  M5: gemini first pass recommends APPROVED
+- 2026-12-10 22:44  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:43  M5: gemini reviews the new test (first pass)
+- 2026-12-10 22:43  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:43  M5: test validation passed
+- 2026-12-10 22:43  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:41  M5: test-writer (claude) attempt 1
+- 2026-12-10 22:41  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:41  M5: test review: CHANGES
+- 2026-12-10 22:41  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:40  M5: codex reviews the new test (final say)
+- 2026-12-10 22:40  M5: gemini first pass recommends APPROVED
+- 2026-12-10 22:40  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:39  M5: gemini reviews the new test (first pass)
+- 2026-12-10 22:39  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:39  M5: test validation passed
+- 2026-12-10 22:39  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:32  M5: test-writer (claude) attempt 1
+- 2026-12-10 22:32  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:32  M5: test review: CHANGES
+- 2026-12-10 22:32  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:30  M5: codex reviews the new test (final say)
+- 2026-12-10 22:30  M5: gemini first pass recommends CHANGES
+- 2026-12-10 22:30  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:29  M5: gemini reviews the new test (first pass)
+- 2026-12-10 22:29  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-10 22:29  M5: test validation passed
+- 2026-12-10 22:29  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
+- 2026-12-10 22:23  M5: test-writer (claude) attempt 1
+- 2026-12-10 22:23  M5: SPEC says claude writes this test

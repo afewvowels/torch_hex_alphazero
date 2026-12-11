@@ -1,6 +1,175 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 00:53 M5-r1-claude: RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed)
+```
+  ...
+# Subtest: hand-worked White-to-move state: planes, mask and canonical maps
+ok 9 - hand-worked White-to-move state: planes, mask and canonical maps
+  ---
+  duration_ms: 0.648356
+  ...
+# Subtest: diagonal swap keeps the cell; off-diagonal swap moves the stone
+ok 10 - diagonal swap keeps the cell; off-diagonal swap moves the stone
+  ---
+  duration_ms: 0.616072
+  ...
+# Subtest: rule planes follow the rule and the swap availability
+ok 11 - rule planes follow the rule and the swap availability
+  ---
+  duration_ms: 0.442756
+  ...
+# Subtest: rot180Action is an involution over every action, SWAP fixed
+ok 12 - rot180Action is an involution over every action, SWAP fixed
+  ---
+  duration_ms: 0.609941
+  ...
+# Subtest: the constructor accepts 2 and 13 and rejects everything else
+ok 13 - the constructor accepts 2 and 13 and rejects everything else
+  ---
+  duration_ms: 0.734013
+  ...
+# Subtest: play and rot180Action reject non-integer and out-of-range actions
+ok 14 - play and rot180Action reject non-integer and out-of-range actions
+  ---
+  duration_ms: 0.591362
+  ...
+# Subtest: decodePolicy rejects vectors of the wrong length
+ok 15 - decodePolicy rejects vectors of the wrong length
+  ---
+  duration_ms: 0.667653
+  ...
+# Subtest: mutating a played state cannot reach the original
+ok 16 - mutating a played state cannot reach the original
+  ---
+  duration_ms: 0.520658
+  ...
+# Subtest: NEIGHBOR_OFFSETS is the fixed SPEC 2.3 order
+ok 17 - NEIGHBOR_OFFSETS is the fixed SPEC 2.3 order
+  ---
+  duration_ms: 1.390588
+  ...
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 18 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 7.299166
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140.841729
+```
+
+## 2026-12-11 00:47 M5-a2-claude: RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed)
+```
+  ...
+# Subtest: hand-worked White-to-move state: planes, mask and canonical maps
+ok 9 - hand-worked White-to-move state: planes, mask and canonical maps
+  ---
+  duration_ms: 0.630232
+  ...
+# Subtest: diagonal swap keeps the cell; off-diagonal swap moves the stone
+ok 10 - diagonal swap keeps the cell; off-diagonal swap moves the stone
+  ---
+  duration_ms: 0.590094
+  ...
+# Subtest: rule planes follow the rule and the swap availability
+ok 11 - rule planes follow the rule and the swap availability
+  ---
+  duration_ms: 0.460707
+  ...
+# Subtest: rot180Action is an involution over every action, SWAP fixed
+ok 12 - rot180Action is an involution over every action, SWAP fixed
+  ---
+  duration_ms: 0.600531
+  ...
+# Subtest: the constructor accepts 2 and 13 and rejects everything else
+ok 13 - the constructor accepts 2 and 13 and rejects everything else
+  ---
+  duration_ms: 0.793382
+  ...
+# Subtest: play and rot180Action reject non-integer and out-of-range actions
+ok 14 - play and rot180Action reject non-integer and out-of-range actions
+  ---
+  duration_ms: 0.62958
+  ...
+# Subtest: decodePolicy rejects vectors of the wrong length
+ok 15 - decodePolicy rejects vectors of the wrong length
+  ---
+  duration_ms: 0.683433
+  ...
+# Subtest: mutating a played state cannot reach the original
+ok 16 - mutating a played state cannot reach the original
+  ---
+  duration_ms: 1.928492
+  ...
+# Subtest: NEIGHBOR_OFFSETS is the fixed SPEC 2.3 order
+ok 17 - NEIGHBOR_OFFSETS is the fixed SPEC 2.3 order
+  ---
+  duration_ms: 0.35647
+  ...
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 18 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 7.894681
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.54113
+```
+
+## 2026-12-11 00:44 M5-a1-claude: RESULT: M5 FAILED (1 failed, 236 passed, 2 skipped)
+```
+..................................................F..................... [ 30%]
+........................................................................ [ 60%]
+.....................................s.................................. [ 90%]
+................s......                                                  [100%]
+=================================== FAILURES ===================================
+________________ test_search_fixture_regenerates_byte_identical ________________
+tmp_path = PosixPath('/tmp/pytest-of-keith/pytest-0/test_search_fixture_regenerate0')
+    def test_search_fixture_regenerates_byte_identical(tmp_path):
+        committed = SEARCH_JSON.read_bytes()
+        tree = tmp_path / "tree"
+        (tree / "scripts").mkdir(parents=True)
+        for src in SCRIPTS.glob("*.py"):
+            shutil.copy2(src, tree / "scripts" / src.name)
+        foreign = tmp_path / "elsewhere"
+        foreign.mkdir()
+        out = tree / "tests" / "fixtures" / "search.json"
+        assert not out.exists()
+        # hexaz comes from the documented editable install, nothing else.
+        proc = subprocess.run(
+            [sys.executable, str(tree / "scripts" / "make_fixtures.py")],
+            cwd=str(foreign),
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/tmp/pytest-of-keith/pytest-0/test_search_fixture_regenerate0/tree/scripts/make_fixtures.py", line 25, in <module>
+E             from hexaz import runio
+E         ModuleNotFoundError: No module named 'hexaz'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/keith/ai-projects/docs/venv/bin/python', '/tmp/pytest-of-keith/pytest-0/test_search_fixt...ake_fixtures.py", line 25, in <module>\n    from hexaz import runio\nModuleNotFoundError: No module named \'hexaz\'\n').returncode
+tests/milestones/test_M5.py:478: AssertionError
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M5.py::test_search_fixture_regenerates_byte_identical
+1 failed, 236 passed, 2 skipped in 62.19s (0:01:02)
+```
+
 ## 2026-12-10 22:22 M4b-r1-claude: RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed)
 ```
   ...
