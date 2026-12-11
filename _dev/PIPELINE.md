@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 18:11
+**Updated:** 2026-12-11 18:14
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -39,9 +39,12 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M20b Pick and qualify the shipped levels · im | implement | 0 | 0 | 0 |  |
 | M21 Ship-ready 7x7 build · impl: junior · te | implement | 0 | 0 | 0 |  |
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
-| M45 Grader edit: run the M4a fixture test in | review | 1 | 0 | 0 | RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed) |
+| M45 Grader edit: run the M4a fixture test in | review | 1 | 1 | 0 | RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed) |
 
 ## Events (newest first)
+- 2026-12-11 18:14  M45: codex first pass recommends CHANGES
+- 2026-12-11 18:14  M45: LANE: pre_reviewer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
+- 2026-12-11 18:11  M45: review round 1 by codex or gemini then claude
 - 2026-12-11 18:11  M45: junior exited 0; orchestrator ftest -> RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed)
 - 2026-12-11 17:58  M45: junior attempt 1/3
 - 2026-12-11 17:58  M45: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
@@ -119,6 +122,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 11:38  M8: test review: CHANGES
 - 2026-12-11 11:37  M8: claude reviews the new test (final say)
 - 2026-12-11 11:37  M8: codex first pass recommends CHANGES
-- 2026-12-11 11:36  M8: codex reviews the new test (first pass)
-- 2026-12-11 11:36  M8: test validation passed
-- 2026-12-11 11:08  M8: test-writer (junior) attempt 1

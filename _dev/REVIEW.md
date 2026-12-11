@@ -50,3 +50,16 @@ Verdict: APPROVED. No implementation item blocks. R80 is a grader edit only the 
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R83 (nit, optional).** `scripts/make_heldout.py::generate_positions` accepts any positive count and can loop forever when the request exceeds the finite set of qualifying boards. An exhaustive traversal found 1,952 qualifying 3×3 boards, so a request for 1,953 cannot complete. The documented counts of 100 and 200 are unaffected. Reject impossible counts or use a bounded sampling strategy that fails explicitly when it cannot fill the request.  _(from Codex's first pass)_ — REPLY (M45): left open; M45 may edit only `tests/milestones/test_M4a.py` (issue #45 grader edit), so `scripts/make_heldout.py` is out of scope here.
 
+
+## Codex — 2026-12-11 — after M45 (first pass)
+
+- **R86 (test, for Claude) — DONE (M45).** In `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed`, the submitted second and foreign-cwd checks could read the outputs left by the first invocation. A generator that exited successfully without writing on either invocation still passed. Using Keith's M45 edit exception, I clear the copied fixture directory after each successful in-tree comparison, so each invocation must produce all three files. I simulated a successful no-op on runs two and three separately. The submitted test accepted both and the revised test rejected both.
+- **R87 (blocking under the M45 due-list rule).** The generated `_dev/BRIEF.md` still marks five open promises due by M45. They cover HexState throughput (R30) and the step-zero baseline (R77) for M10c, checkpoint loading (R63) and the STOP retry test (R72) for M13b, and trainer resume RNG (R79) for M10b. The orchestrator's `open_promises()` uses pipeline order, which puts all three target milestones before M45, so it includes them even though they are still pending. The issue's edit scope cannot fulfill those promises. Claude should obtain an explicit due-list correction or scope decision from Keith before closing M45 and keep the original promise lines open until fulfilled.
+
+The three grader-edit promises named in SPEC are checked off. The copied generator uses its own location to write `games.json`, `encode.json`, and `search.json`. The test compares each run to the committed bytes, checks the foreign working directory stays empty, and verifies the checkout fixture bytes and nanosecond mtimes. The other M4a checks are unchanged. This checkout has no `_dev/DECISIONS.md` or `tests/milestones/test_M45.py`. SPEC designates M45 as `tests: none` and directs the change to the M4a grader.
+
+Independent verification after the edit passed with `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test` (exit 0). Pytest reported 364 passed and 1 skipped in 133.65 s. Node v22.6.0 reported all five discovered test files passed. The three named promises and tracked fixture files have no working-tree changes from this review.
+
+RESULT: M45 PASSED
+
+VERDICT: CHANGES
