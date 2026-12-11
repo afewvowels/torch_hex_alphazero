@@ -150,7 +150,7 @@
       "step_started": {
         "phase": "implement",
         "counters": {
-          "attempts": 0,
+          "attempts": 1,
           "test_attempts": 2,
           "test_esc_tries": 1,
           "review_rounds": 0,
