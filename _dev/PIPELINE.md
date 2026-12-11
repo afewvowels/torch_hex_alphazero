@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** idle  
 **Updated:** 2026-12-11 13:08
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 13:08  finished the requested range (M8 to M8)
 - 2026-12-11 13:08  M8: _dev compacted for the next milestone: REVIEW + STATUS 90 KB -> 27 KB (history in _dev/archive/)
 - 2026-12-11 13:08  M8: VERDICT APPROVED
 - 2026-12-11 13:06  M8: codex first pass recommends CHANGES
@@ -123,4 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 01:07  M6: claude reviews the new test (final say)
 - 2026-12-11 01:07  M6: codex first pass recommends CHANGES
 - 2026-12-11 01:07  M6: codex reviews the new test (first pass)
-- 2026-12-11 01:07  M6: test validation passed
