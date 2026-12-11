@@ -53,3 +53,6 @@ Verdict: APPROVED. No code item blocks. R73 is a grader-file edit that only the 
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R77 (nit, optional).** `hexaz/train.py::Trainer.__init__` applies Xavier to the final cell-policy convolution after `make_net`. The trainer's fresh weights are therefore different from a separately seeded `make_net` baseline. For the M10c comparison, score the trainer's committed step-zero checkpoint as the untrained baseline. Tracked in PROMISES.md.  _(from Codex's first pass)_
 
+
+## Test ideas for later — M10a (from the test review, not blocking; for the test owner)
+- A generator that ignores `--seed` would pass. Add a check that two different seeds give different output.
