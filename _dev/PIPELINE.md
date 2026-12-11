@@ -2,11 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** paused: M6: the test-writer and codex couldn't produce a valid test. Last problems: PROBLEMS: every test already passes before M6 is built, so they don't test anything
-`tests/milestones/test_M6.py` before M6 is built: exit 0 (it must fail now).
-..........                                                               [100%]
-10 passed in 6.14s. Needs you; resume with --retry.  
-**Updated:** 2026-12-11 01:13
+**Status:** running  
+**Updated:** 2026-12-11 09:31
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -19,7 +16,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M4a Rules fixtures (games, encode) · impl: j | done | 3 | 4 | 0 | RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | done | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
 | M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
-| M6 JS MCTS · impl: junior · tests: junior | write_test | 0 | 0 | 0 |  |
+| M6 JS MCTS · impl: junior · tests: junior | review_test | 0 | 0 | 0 |  |
 | M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
 | M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
@@ -44,6 +41,9 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 09:31  M6: its test was written but never approved - reviewing it before the build starts
+- 2026-12-11 09:31  run started (M6 to M6)
+- 2026-12-11 09:31  M6: --retry: counters reset, starting again with the junior
 - 2026-12-11 01:13  PAUSED: M6: the test-writer and codex couldn't produce a valid test. Last problems: PROBLEMS: every test already passes before M6 is built, so they don't test anything
 `tests/milestones/test_M6.py` before M6 is built: exit 0 (it must fail now).
 ..........                                                               [100%]
@@ -125,6 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:40  M5: codex reviews the new test (final say)
 - 2026-12-10 22:40  M5: gemini first pass recommends APPROVED
 - 2026-12-10 22:40  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:39  M5: gemini reviews the new test (first pass)
-- 2026-12-10 22:39  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:39  M5: test validation passed
