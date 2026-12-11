@@ -1,5 +1,5 @@
-# BRIEF for M8
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M8's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M9
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M9's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -159,8 +159,8 @@ All milestones:
 - M5: Python MCTS and the search fixture · impl: claude · tests: claude (done)
 - M6: JS MCTS · impl: junior · tests: junior (done)
 - M7: Network · impl: junior · tests: junior (done)
-- M8: Self-play and shards (this one)
-- M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex (later)
+- M8: Self-play and shards (done)
+- M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex (this one)
 - M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (later)
 - M10b: Local launcher and benchmark script · impl: claude · tests: claude (later)
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
@@ -181,21 +181,42 @@ All milestones:
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 
-### M8: Self-play and shards (single box) · impl: junior · tests: junior
-- Build: `hexaz/selfplay.py` and `LocalTransport` in `hexaz/farm.py`.
-  - `play_game(evaluator, n, swap_rule, cfg, rng)`: plays one game from the empty board with `MCTS(evaluator, cfg c_puct/dirichlet/leaf_batch)` and `add_noise=True`, `sims = cfg["sims_selfplay"]`. Before each move, record `encode()`, `legal_mask()` and `visits_to_canonical_pi(state, visits)` = the visit distribution converted to **canonical** order (`pi[state.to_canonical_action(a)] = visits[a] / sum(visits)` for every real action `a`). Pick the move with `select_action`, temperature 1 for plies `< cfg["temp_moves"]`, else 0. At the end, `z = +1` for positions whose side to move is the winner, else `-1`. Returns `(samples, record)` with `samples = {"planes", "pi", "mask", "z"}` numpy arrays and `record = {"moves", "winner", "swap_rule"}`.
-  - `new_shard_id(worker)` = `f"{worker}_{uuid.uuid4().hex}"` (worker names match `[A-Za-z0-9-]+`). `write_shard(out_dir, worker, samples_list, meta)` concatenates games, fills `meta` (§2.5), writes `out_dir/<id>.npz` atomically (`np.savez_compressed` into a `BytesIO`, then `atomic_write_bytes`), and returns `(shard_id, path)`. `read_shard(path)` returns `(arrays, meta)` per §2.5.
-  - `hexaz/farm.py`: `class ChecksumError(Exception)`, `class HubError(Exception)` (retriable), `class HubRejected(Exception)` (permanent), `class ShardConflict(HubRejected)`, `class HubForbidden(HubRejected)` (bad token: fatal everywhere); `LocalTransport(run_dir)` with `latest() -> dict | None` (reads `latest.json`), `fetch_checkpoint(info) -> path` (path `ckpt/<info["file"]>` per §2.5; verifies `sha256`, raises `ChecksumError` on mismatch), and `push_shard(local_path, shard_id) -> "accepted" | "duplicate"` via `publish_no_replace(games/<id>.npz, bytes)`: `"created"` → `"accepted"`, `"same"` → `"duplicate"`, `"conflict"` → raise `ShardConflict`.
-  - `worker_main(transport, run, worker, cfg, device="cpu", max_shards=None, outbox=None, seed=None, stop_path=None, retry_wait=15)`: first re-pushes anything left in `outbox`; then loops: wait (poll every 10 s) until `transport.latest()` exists; before **each game**, if the latest step differs from the loaded one, fetch and load that checkpoint (pinned for the whole game); per game `swap_rule = rng.random() < cfg["swap_mix"]`; after `games_per_shard` games, write the shard to `outbox`, push it, delete it from `outbox` after `accepted`/`duplicate`. **Errors** (check in this order): `HubForbidden` anywhere → raise (the worker exits non-zero; the shard stays in `outbox`); `HubError` or `ChecksumError` → keep the shard / don't switch checkpoint, sleep `retry_wait`, retry; any other `HubRejected` (incl. `ShardConflict`) on a push → move the shard to `outbox/rejected/`, log, continue; any other `HubRejected` on `latest`/`fetch` → raise. Stops after `max_shards` or when `stop_path` (if given) exists, checked between games and during waits.
-  - CLI (local form): `python -m hexaz.selfplay runs/<run> --worker NAME [--shards K] [--device cpu] [--seed S]` (local transport; config from `runs/<run>/config.toml`, waiting (poll 1 s, checking `STOP`) until that file exists, and exiting 1 if its `run` differs from the dir's basename; `outbox` = `runs/<run>/workers/<worker>/outbox`; `stop_path` = `runs/<run>/STOP`). M13b adds the remote form.
-- Acceptance checks (use `StubEvaluator` or a tiny untrained net, n = 3 or 4, small sims):
-  - Shapes and dtypes per §2.5; each `pi` row sums to 1 and is 0 wherever `mask` is 0; `z` is ±1 and alternates sign between consecutive plies, **including across a swap**.
-  - Canonical target on White's swap turn (exact): 3x3, `swap_rule=True`, moves `[1]` (Black at `(0,1)`, White to move). Visits in real order: `visits[3] = 6` (cell `(1,0)`), `visits[5] = 1` (cell `(1,2)`), `visits[9] = 3` (`SWAP`), others 0. `visits_to_canonical_pi` gives `pi[1] = 0.6` (`(1,0)` transposed is `(0,1)`), `pi[7] = 0.1` (`(1,2)` → `(2,1)`), `pi[9] = 0.3`, all others 0.
-  - A recorded game replays legally and its winner matches `z` of the first position (Black to move: `z = +1` iff Black won).
-  - `write_shard` → `read_shard` round-trips; the meta has every §2.5 field; the file name matches `^[A-Za-z0-9-]+_[0-9a-f]{32}\.npz$`.
-  - `push_shard` twice with the same id and bytes returns `accepted` then `duplicate`, leaving one file; the same id with different bytes raises `ShardConflict` and the stored file is unchanged.
-  - `fetch_checkpoint` with a wrong `sha256` raises `ChecksumError`.
-  - `worker_main` with a fake transport whose `push_shard` raises `HubForbidden` → `worker_main` raises and the shard stays in `outbox` (not `rejected/`); raising `HubRejected` instead → the shard moves to `rejected/`.
-  - `worker_main` with a hand-made `latest.json` and `max_shards=1` produces exactly one shard in `games/` and an empty outbox; a shard left in the outbox beforehand is pushed on start; a conflicting outbox shard ends up in `outbox/rejected/`; creating `stop_path` makes it return.
-- Depends on: M5, M7
+### M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex
+- Build: `hexaz/train.py`.
+  - `ReplayBuffer(window_games)`: `add_shard(shard_id, arrays, n_games)`; `n_games`, `n_positions`; evicts whole oldest shards while `n_games > window_games` (never evicts the newest shard); `sample(batch_size, rng) -> (planes, pi, mask, z)` uniform over positions, each sample rotated with `augment_rot180` with probability 0.5.
+  - `policy_value_loss(logits, value, pi, mask, z)`: masked logits (illegal → `-1e9`), cross-entropy `-(pi * log_softmax).sum(1).mean()` plus `mse(value.squeeze(1), z)`; returns `(total, policy_loss, value_loss)`.
+  - `Trainer(run_dir, device="cpu")`:
+    - **Fresh run** and **resume** exactly as §2.5 "Resume" (orphan deletion, ledger from the checkpoint, CSV truncation, oldest-to-newest buffer rebuild). A fresh run: `torch.manual_seed(cfg["seed"])`, `make_net`, `Adam(lr, weight_decay)`, step 0, empty ledger, then publishes step 0 with the §2.5 commit protocol. Restored buffer shards don't count as new games.
+    - `ingest() -> int`: new shard files in `games/` (not tmp, not in ledger `shards` or `rejected`), in §2.5 ingest order; reject (append to `rejected`, log a line) any shard whose meta `run` or `board_size` doesn't match; otherwise append to `shards`, add `n_games` to `games_ingested`, and `add_shard` to the buffer. Returns the number of new games. The ledger lives in memory until the next commit.
+    - `train_steps(k) -> int`: runs up to `k` steps, but only while `buffer.n_games >= min_buffer_games` and `step < steps_per_game * games_ingested`; appends a `train_log.csv` row per step.
+    - `save()`: the §2.5 commit protocol (`save_checkpoint(..., ledger=self.ledger)` → `latest.json` → mirror); no-op at the committed step.
+    - `committed_step` attribute: the step of the last commit.
+  - CLI: `python -m hexaz.train runs/<run> [--init configs/<x>.toml] [--device cpu|cuda] [--max-steps K] [--poll S]`. Without `--init`, `runs/<run>/config.toml` must exist (else exit 1), and its `run` must equal the dir's basename (§2.4). `--init` loads the source with `load_config` (resolving `run` per §2.4) and writes it with `save_config` to `runs/<run>/config.toml`; it refuses (exit 1) if the run dir's basename differs from the resolved `run`, or if a `config.toml` already exists with a different dict. `--max-steps K` is an **absolute** step number (on resume too): the trainer never goes past step K. Loop, in this order each iteration:
+    1. If `STOP` exists: `save()` and exit 0.
+    2. If `--max-steps` is given and `step >= K`: `save()` and exit 0.
+    3. `ingest()`.
+    4. `k = ckpt_every - step % ckpt_every`, then `k = min(k, K - step)` if `--max-steps` is given; `done = train_steps(k)`.
+    5. If `done > 0` and (`step % ckpt_every == 0` or `step == K`): `save()`.
+    6. If `done == 0` (no new shards, or shards arrived but the buffer is below `min_buffer_games` or the step cap is reached): sleep `poll` seconds (`--poll`, default 5.0), checking `STOP` every 0.5 s.
+- Acceptance checks (failures are injected by patching `hexaz.runio.atomic_write_bytes`/`atomic_write_json` to raise on the k-th call, then building a fresh `Trainer` as the "restart"):
+  - A fresh run creates `ckpt_0000000.pt` whose embedded ledger is empty, and a `latest.json` whose sha256 matches. Crash between the step-0 checkpoint and `latest.json` → restart deletes the orphan and starts fresh (one `ckpt_0000000.pt`, valid `latest.json`).
+  - Ingest: 3 shards → `games_ingested` equals their games; a second `ingest()` adds 0; a shard with another `board_size` or `run` is rejected and never retried. Ingest order follows `(mtime, shard_id)` (set mtimes with `os.utime`, two shards with equal mtime).
+  - **Crash before commit:** commit at step S with shards A,B; ingest C,D, train to S', then crash after writing `ckpt_S'` but before `latest.json`. Restart: `committed_step == S`, model weights equal the step-S weights, `ckpt_S'` is deleted, ledger `shards == [A, B]`, `train_log.csv` has no row with step > S; the next `ingest()` adds exactly C,D (in that order) and the ledger is `[A, B, C, D]`.
+  - **Crash after commit, before mirror:** same, but the crash is after `latest.json` and before `ingested.json`. Restart: `committed_step == S'`, ledger `[A, B, C, D]` from the checkpoint (even though the mirror still says `[A, B]`), the mirror is rewritten, and the next `ingest()` adds 0.
+  - **Replay restore:** with `window_games` smaller than the total, after restart the buffer holds the same shard ids in the same order as the live buffer had at the commit.
+  - STOP right after a save writes no new files; STOP at step 0 after the fresh publication writes no new files.
+  - Real CLI (subprocess with `sys.executable`, `configs/hex4_tiny.toml` copied to `<tmp>/capt.toml` with `ckpt_every = 200`, run dir `<tmp>/runs/capt` started with `--init <tmp>/capt.toml`, enough shards pre-placed in `games/` for ≥ 10 steps, `--poll 0.1`): `--max-steps 3` exits 0 with `latest.json` at step 3, checkpoints exactly `ckpt_0000000.pt` and `ckpt_0000003.pt`, and 3 rows in `train_log.csv`. Running it again with `--max-steps 3` exits 0 and changes no file (same listing and hashes). Running it with `--max-steps 5` ends at step 5. `--init` with a run dir whose name differs from the config's `run` exits 1.
+  - The step cap holds (`step <= steps_per_game * games_ingested`) and no training happens below `min_buffer_games`.
+  - Committed checkpoints are never overwritten (hash of an earlier committed `.pt` unchanged after later saves); the write order is checkpoint, `latest.json`, mirror.
+  - Loss decreases on a fixed small buffer over 200 steps (overfit check) for `hex4_tiny`.
+  - Window eviction keeps `n_games <= window_games` except for the single newest shard.
+- Depends on: M8
 
+## Test promises due by M9 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M9 (tests): (carried over) Codex's earlier "Later" point stays deferred, as last round decided. (from the M8 test review)
+- [ ] M9 (tests): `test_M8.py` play_game content checks: compare each recorded plane with `encode()` of the replayed pre-move state, and each `pi` row with a hand-mapped distribution from controlled nonuniform visits, including an asymmetric White-to-move position (from R66 / M8)
+- [ ] M9 (tests): `test_M8.py` play_game settings: a recording search/selector asserts the cfg MCTS params, `sims_selfplay`, `add_noise=True`, the supplied rng, and temperature 1 below / 0 at and after `temp_moves` (from R67 / M8)
+- [ ] M9 (tests): `test_M8.py` worker pinning: a fake transport publishes a new step during game one of a multi-game shard; assert game two uses it, whole-game evaluator pinning, per-game swap flags from `swap_mix`, `n_games` and ordered `ckpt_steps`; an unchanged step reuses the evaluator (from R68 / M8)
+- [ ] M9 (tests): R62 is still open in substance: `test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` calls `_run_script(REPO)` and `_run_script(tmp_path)` on the checkout's generator. Run every invocation in fresh temp-tree copies and assert the checkout's fixture bytes and mtimes are unchanged (from R69 / M8)
