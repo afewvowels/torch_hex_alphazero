@@ -513,7 +513,7 @@
     },
     "M45": {
       "title": "Grader edit: run the M4a fixture test in temp copies (issue #45 \u00b7 tests: none)",
-      "phase": "implement",
+      "phase": "review",
       "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
@@ -526,9 +526,9 @@
       "test_esc_tries": 0,
       "esc_fixes": 0,
       "step_started": {
-        "phase": "implement",
+        "phase": "review",
         "counters": {
-          "attempts": 0,
+          "attempts": 1,
           "test_attempts": 0,
           "test_esc_tries": 0,
           "review_rounds": 0,

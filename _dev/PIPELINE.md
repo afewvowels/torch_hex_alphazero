@@ -39,7 +39,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M20b Pick and qualify the shipped levels · im | implement | 0 | 0 | 0 |  |
 | M21 Ship-ready 7x7 build · impl: junior · te | implement | 0 | 0 | 0 |  |
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
-| M45 Grader edit: run the M4a fixture test in | implement | 1 | 0 | 0 | RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed) |
+| M45 Grader edit: run the M4a fixture test in | review | 1 | 0 | 0 | RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed) |
 
 ## Events (newest first)
 - 2026-12-11 18:11  M45: junior exited 0; orchestrator ftest -> RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed)
