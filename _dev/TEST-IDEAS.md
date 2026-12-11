@@ -16,3 +16,6 @@ none.
 ## Test ideas for later — M7 (from the test review, not blocking; for the test owner)
 none.
 
+## Test ideas for later — M8 (from the test review, not blocking; for the test owner)
+- (carried over) Codex's earlier "Later" point stays deferred, as last round decided.
+
