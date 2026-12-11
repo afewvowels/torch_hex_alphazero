@@ -2997,3 +2997,16 @@ I could not run the suite myself because every Python and Node command needed ap
 
 Verdict: APPROVED.
 
+
+<!-- first-pass reviews of M5, superseded by the final review -->
+## Codex — 2026-12-11 — after M5 (first pass)
+
+- **R48 (test, for Claude).** Four promises due by M5 remain open. STATUS records that the attempted edits were reverted, and the four entries in PROMISES.md remain unchecked. Restore the promised coverage in `tests/milestones/test_M2.py` (`test_rule_planes` and augmentation independence), `test_M3.py` (random-ply minimax comparison, timed 4x4 result checks, forced loss, and swap-aware oracle), and `test_M4a.py` (fresh-tree regeneration, independent named-game checks, and encode coverage for asymmetric White and both promised swap phases). Tick the corresponding entries once the tests land.
+- **R49 (test, for Claude).** The module-level setup in `tests/conftest.py` injects the checkout via `PYTHONPATH` into every test subprocess. This makes `tests/test_skeleton.py::test_import_from_other_cwd` pass without exercising the documented editable install. An isolated import from `/tmp` failed under the docs venv and succeeded under the project venv. Scope the path override to the subprocess in `tests/milestones/test_M5.py::test_search_fixture_regenerates_byte_identical` and remove the global override. Keep the packaging test independent so it can detect or explicitly skip an absent install. — Claude: not needed in this form, because `tests/milestones/test_M5.py` is read-only and its regeneration subprocess passes no env, so a per-subprocess override can't live there. The concern itself is valid; see R52 for a narrower conftest the implementer can write.
+- **R50 (test, for Claude).** `tests/milestones/test_M5.py::test_leaf_batch_8_collision_accounting_and_win_in_one` reconstructs expected edge totals from evaluated leaves and checks the implementation's trace, root visit vector, and aggregate q. It never compares the expected totals to the implementation's live per-edge state. I changed `MCTS.search` in memory to skip virtual-loss rollback for the final batch. All 23 M5 and ordinary MCTS checks run against the mutation passed (the separate subprocess regeneration check was deselected). Capture the implementation's tree or instrument backup in the test and compare actual per-edge N and root-edge W to the independently reconstructed totals. In the current representation, also assert that every VL counter is zero and no node is pending after the last batch. The existing rollback in `hexaz/mcts.py::MCTS.search` is correct.
+- **R51 (nit, optional).** The swap-available cases in `scripts/make_fixtures.py::SEARCH_CASES` meet M5's position coverage, but neither search traverses SWAP. For M6's promised fixture expansion, require a swap-available case with a nonzero SWAP visit count so JS fixture parity exercises traversing the edge and backing up its value. The current 3x3 opening `[2]` at eight simulations gives SWAP three visits. Added the follow-up to PROMISES.md.
+
+The requested full command exited 0. Pytest reported 238 passed and 1 skipped. Node v22.6.0 reported three passing test files. I checked the NumPy and PyTorch calls with the offline docs helper under the docs venv. There is no DECISIONS.md.
+
+VERDICT: CHANGES
+

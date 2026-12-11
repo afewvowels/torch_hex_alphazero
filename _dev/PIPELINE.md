@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 00:49
+**Updated:** 2026-12-11 00:53
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 00:53  M5: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-11 00:49  M5: codex first pass recommends CHANGES
 - 2026-12-11 00:47  M5: review round 1 by codex or gemini then claude
 - 2026-12-11 00:47  M5: claude exited 0; orchestrator ftest -> RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed)
@@ -121,4 +122,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:23  M5: SPEC says claude writes this test
 - 2026-12-10 22:23  M5: the test has no [M5] checks yet - the test-writer goes first
 - 2026-12-10 22:23  run started (M5 to M5)
-- 2026-12-10 22:22  M4b: _dev compacted for the next milestone: REVIEW + STATUS 51 KB -> 43 KB (history in _dev/archive/)
