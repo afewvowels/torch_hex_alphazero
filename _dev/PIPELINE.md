@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 09:32
+**Updated:** 2026-12-11 09:45
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -16,7 +16,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M4a Rules fixtures (games, encode) · impl: j | done | 3 | 4 | 0 | RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | done | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
 | M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
-| M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
+| M6 JS MCTS · impl: junior · tests: junior | implement | 1 | 0 | 0 | RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed) |
 | M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
 | M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,10 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 09:45  M6: junior exited 0; orchestrator ftest -> RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed)
+- 2026-12-11 09:44  M6: LANE: junior changed `/home/user/projects/WORKFLOW.md` - restored it (tests and WORKFLOW are read only)
+- 2026-12-11 09:44  M6: LANE: junior changed `_dev/REVIEW.md`, which isn't theirs to edit - restored it
+- 2026-12-11 09:33  M6: junior attempt 1/3
 - 2026-12-11 09:32  M6: test approved - the implementer starts
 - 2026-12-11 09:31  M6: claude reviews the new test
 - 2026-12-11 09:31  M6: its test was written but never approved - reviewing it before the build starts
@@ -121,7 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:43  M5: test validation passed
 - 2026-12-10 22:43  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
 - 2026-12-10 22:41  M5: test-writer (claude) attempt 1
-- 2026-12-10 22:41  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:41  M5: test review: CHANGES
-- 2026-12-10 22:41  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:40  M5: codex reviews the new test (final say)

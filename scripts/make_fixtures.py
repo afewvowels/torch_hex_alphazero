@@ -203,6 +203,11 @@ def make_encode() -> list[dict]:
 # wins), black_wins_in_one_3_s8 meets terminal leaves twice, and
 # last_cell_2_s64 is White's forced winning last cell (every simulation is a
 # terminal leaf, q = 1).
+# The last six entries are the M6 promise (from M5, REVIEW R51): deeper
+# searches (64 sims on 3x3 and 4x4) and the swap-available / post-swap
+# positions at 8 and 64 sims. swap_avail_3_s8 visits SWAP a nonzero number
+# of times, so the JS fixture parity (web/test/M6.test.js) exercises
+# descending the SWAP edge and backing up its value.
 SEARCH_CASES = [
     ("empty_2_s8", 2, False, [], 8, 1.5),
     ("last_cell_2_s64", 2, False, [0, 2, 1], 64, 1.5),
@@ -213,6 +218,12 @@ SEARCH_CASES = [
     ("after_swap_3_s1", 3, True, [2, 9], 1, 1.5),
     ("empty_4_s1", 4, False, [], 1, 1.5),
     ("swap_avail_4_s1", 4, True, [5], 1, 2.5),
+    ("empty_3_s64", 3, False, [], 64, 1.5),
+    ("empty_4_s64", 4, False, [], 64, 1.5),
+    ("swap_avail_3_s8", 3, True, [2], 8, 1.5),
+    ("swap_avail_4_s64", 4, True, [5], 64, 2.5),
+    ("after_swap_3_s64", 3, True, [2, 9], 64, 1.5),
+    ("after_swap_4_s8", 4, True, [5, 16], 8, 1.5),
 ]
 
 
