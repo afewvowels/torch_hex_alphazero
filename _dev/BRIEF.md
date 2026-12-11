@@ -189,8 +189,3 @@ All milestones:
   - `selectAction` with temperature 0 picks the lowest-index argmax; with temperature 1 and a fixed seed it never returns an action with 0 visits.
 - Depends on: M4b, M5
 
-## Promises due by M6 (from _dev/PROMISES.md)
-Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
-
-- [ ] M6: with Python runnable, extend `scripts/make_fixtures.py::SEARCH_CASES` with deeper searches (64 sims on 3x3/4x4, a swap-available and a post-swap position at 8/64 sims), regenerate `tests/fixtures/search.json` and keep the JS port matching it; M5's cases were limited to ones whose results could be derived by hand, because no code could be run in the M5 session (from M5)
-- [ ] M6: in the deeper search fixture expansion, require at least one swap-available case with a nonzero SWAP visit count so JS parity exercises SWAP descent and backup (from R51 / M5)
