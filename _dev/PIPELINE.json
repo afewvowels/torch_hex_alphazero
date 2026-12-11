@@ -215,7 +215,7 @@
     },
     "M8": {
       "title": "Self-play and shards (single box) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "review",
       "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
@@ -224,9 +224,9 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "implement",
+        "phase": "review",
         "counters": {
-          "attempts": 0,
+          "attempts": 1,
           "test_attempts": 3,
           "test_esc_tries": 1,
           "review_rounds": 0,
