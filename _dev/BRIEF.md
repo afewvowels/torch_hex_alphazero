@@ -1,5 +1,5 @@
-# BRIEF for M5
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M5's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M6
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M6's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -156,8 +156,8 @@ All milestones:
 - M3: Exact solver (done)
 - M4a: Rules fixtures (done)
 - M4b: JS rules port · impl: junior · tests: junior (done)
-- M5: Python MCTS and the search fixture · impl: claude · tests: claude (this one)
-- M6: JS MCTS · impl: junior · tests: junior (later)
+- M5: Python MCTS and the search fixture · impl: claude · tests: claude (done)
+- M6: JS MCTS · impl: junior · tests: junior (this one)
 - M7: Network · impl: junior · tests: junior (later)
 - M8: Self-play and shards (later)
 - M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex (later)
@@ -181,33 +181,11 @@ All milestones:
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 
-### M5: Python MCTS and the search fixture · impl: claude · tests: claude
-- Build: `hexaz/mcts.py`.
-  - Evaluator interface: `evaluate(states: list[HexState]) -> (priors np.float64 [B, n*n+1] in **real** order, masked and normalised; values np.float64 [B] from each state's side to move)`.
-  - `StubEvaluator` (deterministic, mirrored in JS): weights `w[a] = 1 + ((a*7 + len(moves)) % 5)` over legal actions, priors `w / sum(w)`; value `((sum((i+1)*m for i, m in enumerate(moves)) % 9) - 4) / 4`. `UniformEvaluator`: uniform priors, value 0. `NetEvaluator(net, device="cpu")`: stacks `encode()` into one batch, runs the net in `torch.no_grad()`, sets illegal canonical logits to `-inf`, softmaxes, and maps to real order with `decode_policy`.
-  - `MCTS(evaluator, c_puct=1.5, dirichlet_alpha=0.3, dirichlet_frac=0.25, leaf_batch=1)`; `search(state, sims, add_noise=False, rng=None) -> SearchResult(visits, q, priors)`. Rules, all exact (JS copies them):
-    - The root is expanded with one evaluator call that isn't counted as a simulation. A terminal root raises `ValueError`. With `add_noise`, root priors become `(1-frac)*P + frac*Dirichlet(alpha)` over legal actions (numpy `rng`).
-    - Each edge stores `N`, `W` (from the perspective of the player who made the move) and `P`. Selection score: `q + c_puct * p * sqrt(total + 1) / (1 + n)`, where `q = W/N` (0 if `N == 0`) and `total` = sum of the children's `N`. Scan actions in ascending order and keep the first maximum (strict `>`).
-    - A leaf is a node not yet expanded. A terminal leaf has value `terminal_value()` and needs no evaluator call; it still counts as a simulation.
-    - Backup: with `v` = leaf value from the leaf's side to move, the edge into the leaf gets `W += -v`, the edge above it `W += v`, and so on, alternating (swap is an ordinary ply).
-    - `leaf_batch > 1`: collect up to `leaf_batch` leaves per evaluator call, applying virtual loss (`N += 1`, `W -= 1`) on each path edge while pending and reverting it at backup. If a selected leaf is already pending, revert that path's virtual loss and stop collecting for this batch. `leaf_batch = 1` must give results identical to plain serial search.
-    - `SearchResult.visits`: root child `N` in real order (zeros for illegal actions, float64). `q`: `sum(W)/sum(N)` over root children (root side to move's perspective). `priors`: root priors after noise.
-  - `select_action(visits, temperature, rng)`: temperature 0 → argmax (lowest index on ties); otherwise sample proportional to `visits ** (1/temperature)`.
-  - Extend `scripts/make_fixtures.py` with `make_search()` writing `tests/fixtures/search.json`: list of `{"name", "n", "swap_rule", "moves", "sims", "c_puct", "visits", "q"}`, using `StubEvaluator`, no noise, `leaf_batch=1`. Cover n = 2, 3, 4 (including positions one move from a win, so terminal leaves occur), a swap-available position, a position just after a swap, and sims 1, 8, 64.
-- Acceptance checks:
-  - `search.json` regenerates byte-identical and replays exactly (visits equal, `q` within 1e-12).
-  - Value sign: with `UniformEvaluator` and 800 sims, the most-visited move is a solver winning move (M3) from the empty 2x2 board and from 10 fixed 3x3 positions with ≥ 3 stones where the side to move has a win (pick positions where it does at 800 sims and fix them in the test; a sign bug makes this fail badly, not marginally).
-  - A position where the side to move wins in one: that move gets most visits and `q > 0.9`. A position where every move loses: `q < 0`.
-  - Swap backup (non-terminal, exact): 3x3, `swap_rule=True`, moves `[2]` (White to move, swap available). A test evaluator gives root priors 1.0 on `SWAP` (0 elsewhere) and returns value `+0.5` for every non-root state. With `sims=1` the single simulation goes through `SWAP`: assert `visits[SWAP] == 1`, all other visits 0, and `q == -0.5` exactly (the leaf after swap has Black to move with value +0.5, so White's edge gets `W = -0.5`).
-  - Terminal backup (exact): a 3x3 position where the side to move has exactly one winning cell `a`, with an evaluator putting prior 1.0 on `a`: `sims=1` gives `visits[a] == 1` and `q == 1.0` (terminal leaf value -1 for the loser to move, negated once).
-  - `leaf_batch` 1 vs serial gives identical results. Batching, with a recording evaluator (wraps `StubEvaluator`, records each call's list of states) on the empty 4x4 board, `leaf_batch=8`, `sims=64`: at least one call after the root receives ≥ 2 states; no call contains the same state (same `moves`) twice; total root visits equal 64; after search every edge's `N` equals the number of simulations through it and every root edge's `W` equals the sum of its backed-up values (no virtual loss left; check by recomputing from a test-side record of backups, or by asserting `sum(N)` over each node's children equals that node's own visit count minus 1). `leaf_batch=8` still finds the win-in-one.
-  - `select_action` with temperature 0 picks the lowest-index argmax; with temperature 1 and a seeded rng, sampled frequencies match visit proportions within 5% over 10,000 draws.
-- Depends on: M2, M3, M4a
+### M6: JS MCTS · impl: junior · tests: junior
+- Build: `web/mcts.js` per §2.6, mirroring `mcts.py` with `leaf_batch = 1` (serial) and no Dirichlet noise. `evaluate(state)` is async and returns `{priors: Float64Array (real order), value}`. Same selection formula, evaluated in the same order (`q + cPuct * p * Math.sqrt(total + 1) / (1 + n)`), same tie rule, same backup. `search` calls `onProgress({visits, q, sims})` every `progressEvery` sims and stops early, returning `stopped: true`, if `shouldStop()` returns true (checked before each simulation). Every `yieldEvery` sims it awaits `new Promise(r => setTimeout(r, 0))` so the worker's message loop can deliver a cancel. `stubEvaluate` mirrors `StubEvaluator`. `selectAction(visits, temperature, rng)` mirrors Python, with `rng()` returning [0,1). `mulberry32(seed)` is the standard 32-bit PRNG.
+- Acceptance checks (`web/test/M6.test.js`):
+  - Every `search.json` case gives identical visits and `q` within 1e-12.
+  - `shouldStop` after 5 sims stops with `stopped: true` and 5 total visits; `onProgress` is called `floor(sims/progressEvery)` times.
+  - `selectAction` with temperature 0 picks the lowest-index argmax; with temperature 1 and a fixed seed it never returns an action with 0 visits.
+- Depends on: M4b, M5
 
-## Promises due by M5 (from _dev/PROMISES.md)
-Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
-
-- [ ] M5: strengthen `tests/milestones/test_M2.py`: rule-on declined-swap case `[2, 0]` expecting plane 2 = 1 and plane 3 = 0 in `test_rule_planes` (R31); `augment_rot180` with asymmetric inputs snapshotted and checked right after the first call, plus `np.shares_memory` false for every output/input pair (R32) (from R31, R32 / M2)
-- [ ] M5: strengthen `tests/milestones/test_M3.py`: compare `solve` with the independent minimax on 100 seeded **non-terminal** 3x3 positions cut at random plies, in both rule modes, including positions after a taken swap and after a declined swap, and assert that both oracle outcomes occur (R34). Compare each timed 4x4 result with the oracle outside the timed interval, and add the fixed forced loss `[0, 4, 1, 5, 2, 6]` (swap off), where the expected result is `False` and `[]` (R35). Make the oracle model the swap at an empty swap-on root, or skip ply 0 in swap mode (R36). (from R34, R35, R36 / M3)
-- [ ] M5: strengthen `tests/milestones/test_M4a.py`: run a copy of `make_fixtures.py` in a fresh temp tree with no outputs present (each run, incl. foreign cwd), require both files created and byte-equal to the committed ones, and never write into the checkout (R38); assert the named-game requirements independently of `NAMED_GAMES` (3x3 Black win, 3x3 White win, `swap_offdiag_3` starts `[2, 9]`, `swap_diag_5` takes SWAP after a diagonal 5x5 opening, `swap_wins_4` takes SWAP on 4x4 and White wins) (R39); require a live White-to-move encode entry whose cell mask differs from its transpose (R41) (from R38, R39, R41 / M4a)
-- [ ] M5: strengthen `tests/milestones/test_M4a.py::test_encode_coverage` to require a rule-on empty position before the swap turn and a rule-on position reached by declining SWAP with a cell move (from R43 / M4a)

@@ -86,3 +86,14 @@
 - M4b (open): `swapRule` is stored via `Boolean(swapRule)`, mirroring `game.py`'s `bool(swap_rule)` coercion — the constructor does not type-check it, because Python does not either.
 - M4b (open): all throws are `Error` per the BRIEF ("same errors (throw Error)"); Python's `ValueError` has no JS equivalent, so message text mirrors it where reasonable but the type is necessarily `Error`.
 
+
+<!-- archived after M6 -->
+## UNSURE (archived)
+- M5 attempt 2 (open): `tests/conftest.py` sets PYTHONPATH to the repo root for all test subprocesses, standing in for the editable install the docs venv lacks. If the test owner meant the M5 regeneration test to *require* a real `pip install -e .` for the interpreter, the alternative is to install hexaz into the docs venv (`<docs venv>/bin/pip install -e . --no-deps`). That changes an environment outside this repo, so I didn't do it (and couldn't run it).
+- M5 attempt 2 (open): the four M5 promises for `tests/milestones/test_M2/M3/M4a.py` are open again (see above). They need the test owner, or a ruling that the implementer may edit those files for promises.
+- M5 (superseded by the attempt 2 note): the attempt 1 description of the promises as "done and ticked" is no longer true; the orchestrator reverted those test edits.
+- M5 (open): **nothing was executed this session.** `hexaz/mcts.py`, the hand-derived `search.json` and the strengthened M2/M3/M4a tests are checked only by careful reading. The highest-risk item is `search.json` byte equality: if the orchestrator's run shows a mismatch, regenerating it with the script is the fix, not editing the test.
+- M5 (open): API lookups couldn't run. `docs.py` under system `python3` reports torch/numpy NOT FOUND (they're not installed for that interpreter), and the docs-venv interpreter needed approval. I used only long-standing APIs: `torch.no_grad`, `torch.from_numpy`, `Tensor.to/masked_fill/reshape/cpu/numpy`, `torch.softmax(dim=)`, `nn.Module.eval/to`, `np.random.Generator.dirichlet/choice`, `np.divide(where=, out=)`, `np.shares_memory`. A reviewer with lookup access should confirm them.
+- M5 (open): `search(add_noise=True, rng=None)` uses a fresh unseeded `np.random.default_rng()` instead of raising. Self-play (M8) should always pass its own rng.
+- M5 (open): `NetEvaluator.__init__` calls `net.eval()` and `net.to(device)` on the caller's net (inference wrapper). If the trainer ever shares a net object with an evaluator, it must switch it back with `train()`.
+
