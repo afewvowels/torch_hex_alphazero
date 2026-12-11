@@ -193,6 +193,5 @@ All milestones:
 ## Promises due by M10a (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
-- [ ] M10a: if scoring many held-out positions in one process, clear or cap `hexaz.solver._MEMO` between batches; it grows unboundedly (observed in M3: one empty-4x4 solve left ~1.27M entries, ~261 MiB peak RSS) (from M3)
 - [ ] M9: finish the original M4a generator test's temp-tree migration and verify checkout fixture bytes and mtimes stay unchanged across the original test (from R73 / M9)
 - [ ] M10a (user/Claude, grader edit): cut `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` down to fresh temp-tree runs only (no `_run_script(REPO)`), keeping the committed-bytes comparison, the empty foreign cwd, and checkout fixture bytes and mtimes unchanged; closes the open `M9:` R73 line, which implementers can't edit (from R73 / M9)
