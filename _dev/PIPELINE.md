@@ -18,7 +18,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed) |
 | M7 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed) |
-| M8 Self-play and shards (single box) · impl | fix_review | 2 | 1 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
+| M8 Self-play and shards (single box) · impl | review | 2 | 1 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
 | M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
 | M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
