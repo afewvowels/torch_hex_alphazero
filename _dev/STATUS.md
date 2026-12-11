@@ -339,7 +339,4 @@ New names not in SPEC §2: the referee failure reason `missing root` (a guard: `
 - M5 (open): how terminal leaves mix with `leaf_batch > 1` isn't fixed by the BRIEF. I back them up immediately and keep collecting (described above). M6's JS port must copy this exactly.
 - M5 (open): `search(add_noise=True, rng=None)` uses a fresh unseeded `np.random.default_rng()` instead of raising. Self-play (M8) should always pass its own rng.
 - M5 (open): `NetEvaluator.__init__` calls `net.eval()` and `net.to(device)` on the caller's net (inference wrapper). If the trainer ever shares a net object with an evaluator, it must switch it back with `train()`.
-- M4b (open): `decodePolicy`'s RETURN type is not fixed in §2.6 (only the input, `canonicalArray`). I return a NEW plain `Array` — the closest JS mirror of Python's "new array of the same dtype"; the grader only checks length and values. Flagging in case a later milestone wants a typed array (then it would be a §2.6 surface change for the test owner).
-- M4b (open): `swapRule` is stored via `Boolean(swapRule)`, mirroring `game.py`'s `bool(swap_rule)` coercion — the constructor does not type-check it, because Python does not either.
-- M4b (open): all throws are `Error` per the BRIEF ("same errors (throw Error)"); Python's `ValueError` has no JS equivalent, so message text mirrors it where reasonable but the type is necessarily `Error`.
 

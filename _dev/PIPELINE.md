@@ -15,7 +15,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M3 Exact solver (≤ 4x4) · impl: junior · te | done | 1 | 2 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
 | M4a Rules fixtures (games, encode) · impl: j | done | 3 | 4 | 0 | RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | done | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
-| M5 Python MCTS and the search fixture · imp | review | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
+| M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 00:53  M5: _dev compacted for the next milestone: REVIEW + STATUS 61 KB -> 57 KB (history in _dev/archive/)
+- 2026-12-11 00:53  M5: VERDICT APPROVED
 - 2026-12-11 00:53  M5: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-11 00:49  M5: codex first pass recommends CHANGES
 - 2026-12-11 00:47  M5: review round 1 by codex or gemini then claude
@@ -120,5 +122,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:29  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
 - 2026-12-10 22:23  M5: test-writer (claude) attempt 1
 - 2026-12-10 22:23  M5: SPEC says claude writes this test
-- 2026-12-10 22:23  M5: the test has no [M5] checks yet - the test-writer goes first
-- 2026-12-10 22:23  run started (M5 to M5)

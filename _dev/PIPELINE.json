@@ -125,7 +125,7 @@
     },
     "M5": {
       "title": "Python MCTS and the search fixture \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review",
+      "phase": "done",
       "attempts": 2,
       "review_rounds": 1,
       "escalations": 0,
@@ -412,6 +412,8 @@
     }
   },
   "events": [
+    "2026-12-11 00:53  M5: _dev compacted for the next milestone: REVIEW + STATUS 61 KB -> 57 KB (history in _dev/archive/)",
+    "2026-12-11 00:53  M5: VERDICT APPROVED",
     "2026-12-11 00:53  M5: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-11 00:49  M5: codex first pass recommends CHANGES",
     "2026-12-11 00:47  M5: review round 1 by codex or gemini then claude",
@@ -489,9 +491,7 @@
     "2026-12-10 22:29  M5: test validation passed",
     "2026-12-10 22:29  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
     "2026-12-10 22:23  M5: test-writer (claude) attempt 1",
-    "2026-12-10 22:23  M5: SPEC says claude writes this test",
-    "2026-12-10 22:23  M5: the test has no [M5] checks yet - the test-writer goes first",
-    "2026-12-10 22:23  run started (M5 to M5)"
+    "2026-12-10 22:23  M5: SPEC says claude writes this test"
   ],
   "first_pass_turn": 1
 }
