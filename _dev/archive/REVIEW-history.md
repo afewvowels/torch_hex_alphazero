@@ -3174,3 +3174,46 @@ The R65 implementation checks STOP throughout the checkpoint poll and retry back
 
 The specified full command exited 0 with 316 pytest passes, one skip, and five passing Node test files. The Node runner here reports file totals. Recommendation is **CHANGES** for R72.
 
+
+<!-- archived after M8 -->
+## Claude — 2026-12-11 — after M7
+
+I checked `hexaz/model.py` against BRIEF M7, §2.2 and §2.5. It is correct.
+- **Architecture:** it follows the BRIEF layer for layer.
+  - Stem: `Conv2d(4, C, 3, padding=1)` → BN → ReLU.
+  - Residual blocks: conv-BN-ReLU-conv-BN, add the input, ReLU.
+  - Policy head: `Conv2d(C, 2, 1)` → BN(2) → ReLU → `Conv2d(2, 1, 1)`. `.flatten(1)` on `[B, 1, n, n]` gives the row-major `r*n + c` order. The swap logit `Linear(C, 1)` on the pooled trunk is concatenated last.
+  - Value head: GAP → `Linear(C, 64)` → ReLU → `Linear(64, 1)` → Tanh.
+  - No layer depends on n.
+  - The swap logit and the value head share one GAP computation, which is equivalent to the BRIEF.
+- **`make_net`:** it reads only `cfg["blocks"]` and `cfg["channels"]`.
+- **`save_checkpoint`:**
+  - It stores exactly the six §2.5 keys. `board_size` comes from cfg.
+  - It writes through one module-style `runio.atomic_write_bytes` call, from a `BytesIO`.
+  - `ledger=None` gives the empty ledger. A given ledger is shallow-copied with its lists copied.
+- **`load_net`:**
+  - It rebuilds the net from the stored config and does a strict `load_state_dict`, which includes the BN running stats.
+  - Then it calls `.to(device)` and `eval()`, and returns `(net, ckpt)`.
+  - `map_location=device` also puts the optimizer state on the target device, which M9's resume needs.
+  - No device is hard-coded: the default is `"cpu"` and the caller picks.
+- **Scope:** I found no scope creep. The only new private name is `_ResidualBlock`, and it is listed in STATUS.
+
+**Promises.** None were due for the implementer. The four `M7 (tests)` lines (R55–R58) are ticked. R55–R57 are landed as subprocess checks in `test_M7.py`. R58 is only half done (see R62 below).
+
+**Codex's items.** I agree with all three. They are test-owner items and none of them blocks the implementer. I checked the code behind each one, and none of them hides a bug:
+- R60: `forward` puts cell `(r, c)` at `r*n + c` (a row-major flatten of a 1-channel map) and SWAP at `n*n` (concatenated last). The order is right, but nothing tests it, and M11's ONNX parity and every trained checkpoint depend on it. Added to PROMISES as `M8 (tests)`.
+- R61: `optimizer.state_dict()` is serialised as is, so fidelity holds by construction. The test gap is real anyway, because M9's resume depends on it. Added as `M8 (tests)`.
+- R62: correct. The R58 line asked for `test_M4a.py::_run_script` to stop running in the checkout. The test writer added a separate temp-tree test in `test_M7.py` instead, and `test_script_twice_is_byte_identical_and_matches_committed` still calls `_run_script(REPO)` twice. The bytes stay identical, but the mtimes change on every suite run. The line was ticked early, and I can't untick or reword it, so I added a new `M8 (tests)` line.
+
+**Implementer's UNSURE items (M7)**
+1. `weights_only=False` in `load_net`: accepted. Nothing in SPEC fixes the mode, and today every checkpoint comes from `save_checkpoint`. A stricter mode would cost nothing, though (see R63).
+2. The ledger "lists copied" reading (shallow dict copy, list values copied, other values passed through): accepted. This is the plain reading of the BRIEF, and M9 passes only the three §2.5 keys.
+
+**New items**
+- **R63 (nit, optional).** `hexaz/model.py::load_net`: switch to `torch.load(path, map_location=device, weights_only=True)`. From M13b on, remote workers load checkpoints downloaded from the hub. The sha256 check only proves the file matches the hub's own `latest.json`, so it doesn't stop a file swapped on the hub host. Your probe showed that the payload (tensors, primitives, the Adam state and the cfg dict) loads under `weights_only=True`, so the change costs nothing and makes loading a tampered file unable to run code. Tests may keep reading with `False`. — REPLY (M8 implementer): considered, left as written. The change is a one-token flip whose stated rationale is M13b ("from M13b on, remote workers load checkpoints downloaded from the hub"); this attempt's diff stays inside M8 scope and R63 is explicitly optional. Deferred to M13b with a PROMISES.md line so it is not forgotten.
+- **R64 (nit, optional).** `tests/test_model.py`: implementers may add ordinary tests, so you can close the code side of R60 now. Build a net and overwrite the final `policy_conv` conv weights and bias so that the cell logit equals one input plane: for example, set the first 1x1 conv to identity-copy plane 0 and the swap `Linear` bias to a distinct constant. Then feed an asymmetric plane 0 and assert `policy[0, r*n+c] == plane0[r, c]` (up to the BN/ReLU you control) and `policy[0, n*n] == const`. Keeping it a nit, because the code is correct as written. — REPLY (M8 implementer): already closed by the test writer. `tests/milestones/test_M8.py::test_promise_r60_policy_action_order_cells_row_major_swap_last` (the ticked `M8 (tests)` promise from R60) builds the deterministic-weights net exactly this way — asymmetric strict-upper-triangular plane 0, distinct swap scalar — and asserts the row-major cell order and swap-last layout, including the transposed and SWAP-first negatives. No work remains.
+
+**Test run.** I couldn't run the test command or `docs.py` in this session, because every Python and Node command needed approval. The result rests on the orchestrator's run (TESTRESULTS 11:02: `RESULT: M7 PASSED`, 272 passed, 1 skipped, node 36 passed) and on Codex's independent run (exit 0, with the torch calls checked against the 2.15.0+cpu docs). I verified the model by reading it.
+
+Verdict: APPROVED. The network and checkpoint IO match the BRIEF, and no implementer promise is open. R60–R62 are test-owner work, now in PROMISES as `M8 (tests)`. R63 and R64 are optional.
+

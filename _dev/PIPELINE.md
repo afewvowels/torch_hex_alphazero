@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 13:06
+**Updated:** 2026-12-11 13:08
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -18,7 +18,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed) |
 | M7 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed) |
-| M8 Self-play and shards (single box) · impl | review | 2 | 2 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
+| M8 Self-play and shards (single box) · impl | done | 2 | 2 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
 | M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
 | M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 13:08  M8: _dev compacted for the next milestone: REVIEW + STATUS 90 KB -> 27 KB (history in _dev/archive/)
+- 2026-12-11 13:08  M8: VERDICT APPROVED
 - 2026-12-11 13:06  M8: codex first pass recommends CHANGES
 - 2026-12-11 13:04  M8: review round 2 by codex or gemini then claude
 - 2026-12-11 13:04  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed)
@@ -122,5 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 01:07  M6: codex first pass recommends CHANGES
 - 2026-12-11 01:07  M6: codex reviews the new test (first pass)
 - 2026-12-11 01:07  M6: test validation passed
-- 2026-12-11 00:53  M6: test-writer (junior) attempt 1
-- 2026-12-11 00:53  M6: the test has no [M6] checks yet - the test-writer goes first
