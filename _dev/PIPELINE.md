@@ -19,7 +19,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M6 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed) |
 | M7 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed) |
 | M8 Self-play and shards (single box) · impl | done | 2 | 2 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
-| M9 Trainer with exactly-once ingest and res | implement | 1 | 0 | 0 | RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed) |
+| M9 Trainer with exactly-once ingest and res | review | 1 | 0 | 0 | RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed) |
 | M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
 | M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
