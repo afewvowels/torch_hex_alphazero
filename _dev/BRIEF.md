@@ -199,10 +199,3 @@ All milestones:
   - `worker_main` with a hand-made `latest.json` and `max_shards=1` produces exactly one shard in `games/` and an empty outbox; a shard left in the outbox beforehand is pushed on start; a conflicting outbox shard ends up in `outbox/rejected/`; creating `stop_path` makes it return.
 - Depends on: M5, M7
 
-## Test promises due by M8 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M8 (tests): none. (from the M7 test review)
-- [ ] M8 (tests): pin the `HexNet.forward` policy action order: with deterministic weights that make the cell logits an asymmetric function of position, plus a distinct swap scalar, assert each cell logit lands at `r*n+c` and the swap scalar at `n*n` (a transposed flatten or SWAP-first must fail) (from R60 / M7)
-- [ ] M8 (tests): checkpoint optimizer fidelity: after `save_checkpoint` → `load_net`, compare the stored optimizer `param_groups` (lr, weight_decay, betas), per-param `step` and the `exp_avg`/`exp_avg_sq` tensors with the optimizer state captured before saving (from R61 / M7)
-- [ ] M8 (tests): `tests/milestones/test_M4a.py::_run_script` / `test_script_twice_is_byte_identical_and_matches_committed` still run the generator in the checkout (R58 was ticked via a separate test in `test_M7.py`). Run every invocation in a fresh temp-tree copy, compare the bytes there, and assert the checkout's fixture bytes and mtimes and the foreign cwd stay untouched (from R62 / M7)
