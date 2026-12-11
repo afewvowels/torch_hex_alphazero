@@ -1,6 +1,11 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 15:26 M10a-a1-junior: RESULT: M10a FAILED ((orchestrator: the test command timed out))
+```
+(orchestrator: the test command timed out)
+```
+
 ## 2026-12-11 13:30 M9-r1-claude: RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed)
 ```
   ...

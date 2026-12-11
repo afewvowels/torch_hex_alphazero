@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 14:10
+**Updated:** 2026-12-11 15:26
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -20,7 +20,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M7 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed) |
 | M8 Self-play and shards (single box) · impl | done | 2 | 2 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
 | M9 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed) |
-| M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
+| M10a Held-out solver positions and solver acc | implement | 1 | 0 | 0 | RESULT: M10a FAILED ((orchestrator: the test command timed out)) |
 | M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
 | M11 ONNX export and parity · impl: claude ·  | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 15:26  M10a: junior exited -1; orchestrator ftest -> RESULT: M10a FAILED ((orchestrator: the test command timed out))
+- 2026-12-11 14:10  M10a: junior attempt 1/3
 - 2026-12-11 14:10  M10a: test approved - the implementer starts
 - 2026-12-11 14:10  M10a: 1 test idea(s) from the review became promises for M10b's test-writer
 - 2026-12-11 14:10  M10a: claude reviews the new test (final say)
@@ -119,5 +121,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 10:29  M7: test-writer used 2 tries - escalating to codex
 - 2026-12-11 10:29  M7: test review: CHANGES
 - 2026-12-11 10:29  M7: claude reviews the new test (final say)
-- 2026-12-11 10:29  M7: codex first pass recommends CHANGES
-- 2026-12-11 10:28  M7: codex reviews the new test (first pass)

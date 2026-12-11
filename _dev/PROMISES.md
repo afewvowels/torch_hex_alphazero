@@ -44,3 +44,4 @@ Rules:
 - [ ] M10b (tests): CLI STOP during the idle wait: create STOP after the poll wait has begun (long `--poll`), assert exit well before the poll ends; and STOP with trained-but-uncommitted steps publishes the pending checkpoint (from R75 / M9)
 - [ ] M10b (tests): commit a ledger with accepted and rejected ids, restart the trainer, and assert the rejected ids survive and are never passed to `read_shard` on the next `ingest()` (from R76 / M9)
 - [ ] M10b (tests): A generator that ignores `--seed` would pass. Add a check that two different seeds give different output. (from the M10a test review)
+- [ ] M10b: R79 — seed the `Trainer.__init__` sampling RNG with `default_rng([cfg["seed"], self.step])` (or equivalent) so frequent restarts do not replay the same index/rotation sequence from the beginning; out of M10a scope, deferred by the M10a implementer (from R79 / M9)
