@@ -31,6 +31,7 @@ there, so nothing is written to the checkout (``runs/``, ``docs/``). No
 """
 
 import importlib.util
+import itertools
 import json
 import os
 import platform
@@ -60,18 +61,65 @@ FIXTURES = REPO / "tests" / "fixtures"
 HELDOUT = {3: FIXTURES / "heldout_3.json", 4: FIXTURES / "heldout_4.json"}
 
 
-def _load_script(name, path=None):
+_LOADED = itertools.count()
+
+
+def _load_script(name, path=None, monkeypatch=None):
+    """Load a script as a module under a unique name, registered in
+    sys.modules while it executes and afterwards (module-level dataclasses
+    need that). With ``monkeypatch`` the entry is removed at test teardown;
+    otherwise the caller pops ``sys.modules[module.__name__]``."""
     path = Path(path) if path else REPO / "scripts" / f"{name}.py"
     assert path.is_file(), f"{path} does not exist"
-    spec = importlib.util.spec_from_file_location(f"_m10b_{name}", path)
+    unique = f"_m10b_{name}_{next(_LOADED)}"
+    spec = importlib.util.spec_from_file_location(unique, path)
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    if monkeypatch is not None:
+        monkeypatch.setitem(sys.modules, unique, module)
+    else:
+        sys.modules[unique] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(unique, None)
+        raise
     return module
 
 
 @pytest.fixture(scope="module")
 def run_local():
-    return _load_script("run_local")
+    module = _load_script("run_local")
+    yield module
+    sys.modules.pop(module.__name__, None)
+
+
+@pytest.fixture
+def lock_opens(monkeypatch):
+    """Pass-through recorder of every ``os.open`` call on a run_local.lock:
+    a list of (path, flags)."""
+    calls = []
+    real = os.open
+
+    def recording(path, flags, *args, **kwargs):
+        if os.path.basename(os.fspath(path)) == "run_local.lock":
+            calls.append((os.fspath(path), flags))
+        return real(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", recording)
+    return calls
+
+
+def _assert_exclusive_creates(calls):
+    """SPEC step 1: the lock is created with os.open(O_CREAT | O_EXCL | O_WRONLY).
+    Every os.open on the lock that creates or writes must be exclusive
+    (read-only opens, e.g. to read a holder's pid, are fine)."""
+    writing = [f for _, f in calls
+               if f & (os.O_CREAT | os.O_WRONLY | os.O_RDWR | os.O_TRUNC)]
+    assert writing, "the lock was never created with os.open"
+    for flags in writing:
+        assert flags & os.O_CREAT and flags & os.O_EXCL, (
+            f"a non-exclusive os.open on run_local.lock (flags {flags:#o})"
+        )
 
 
 # --- fake children --------------------------------------------------------------
@@ -126,8 +174,16 @@ def stale():
 note("start %r %d %d" % (time.time(), os.getpid(), stale()))
 if mode == "fail":
     sys.exit(1)
+if mode == "ignore":
+    # Ignores STOP and SIGTERM, so only a SIGKILL ends it; writes a heartbeat
+    # every 20 ms so the test can see how long it lived after STOP.
+    import signal
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    while True:
+        note("beat %r" % time.time())
+        time.sleep(0.02)
 while True:
-    if os.path.exists(stop) and mode != "ignore":
+    if os.path.exists(stop):
         note("stop %r" % time.time())
         sys.exit(0)
     time.sleep(0.02)
@@ -285,7 +341,7 @@ def test_spawn_failure_returns_1_creates_stop_and_stops_trainer(run_local, run, 
 # --- acceptance: lock ------------------------------------------------------------
 
 
-def test_simultaneous_supervise_exactly_one_runs(run_local, run, tmp_path):
+def test_simultaneous_supervise_exactly_one_runs(run_local, run, tmp_path, lock_opens):
     tlog, wlogs = _logs(tmp_path, 1)
     cmds = [_trainer_cmd(run, tlog), _worker_cmd(run, wlogs[0])]
     barrier = threading.Barrier(2)
@@ -310,6 +366,12 @@ def test_simultaneous_supervise_exactly_one_runs(run_local, run, tmp_path):
     assert len(_starts(tlog)) == 1, "the trainer must be started exactly once"
     assert len(_starts(wlogs[0])) == 1, "the worker must be started exactly once"
     assert not (run / "run_local.lock").exists()
+    # One race can pass by luck with a check-then-create lock; the SPEC fixes
+    # an exclusive create, so require it on every creating open.
+    _assert_exclusive_creates(lock_opens)
+    assert sum(1 for _, f in lock_opens if f & os.O_EXCL) >= 2, (
+        "both launchers must try the exclusive create"
+    )
 
 
 def test_second_supervise_while_first_runs_returns_2_and_starts_nothing(run_local, run, tmp_path):
@@ -360,7 +422,7 @@ def test_live_foreign_lock_returns_2_and_changes_nothing(run_local, run, tmp_pat
 
 
 @pytest.mark.parametrize("content", ["dead-pid", "garbage"])
-def test_stale_lock_is_replaced(run_local, run, tmp_path, content):
+def test_stale_lock_is_replaced(run_local, run, tmp_path, content, lock_opens):
     tlog, wlogs = _logs(tmp_path, 1)
     lock = run / "run_local.lock"
     if content == "dead-pid":
@@ -390,6 +452,46 @@ def test_stale_lock_is_replaced(run_local, run, tmp_path, content):
     assert len(_starts(tlog)) == 1 and len(_starts(wlogs[0])) == 1
     assert seen.get("lock") == {"pid": os.getpid()}, "lock must hold our pid while running"
     assert not lock.exists()
+    _assert_exclusive_creates(lock_opens)
+    # The first exclusive create meets the stale lock; the one retry wins.
+    assert sum(1 for _, f in lock_opens if f & os.O_EXCL) == 2, lock_opens
+
+
+def test_stale_lock_retry_that_loses_returns_2(run_local, run, tmp_path, monkeypatch):
+    """SPEC step 1: a dead-pid lock is removed and the O_EXCL create retried
+    once; if another launcher takes the lock in between, return 2."""
+    tlog, wlogs = _logs(tmp_path, 1)
+    lock = run / "run_local.lock"
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    lock.write_text(json.dumps({"pid": dead.pid}))
+    (run / "STOP").write_text("stale")
+    holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    real = os.open
+    excl_calls = []
+
+    def racing(path, flags, *args, **kwargs):
+        if os.path.basename(os.fspath(path)) == "run_local.lock" and flags & os.O_EXCL:
+            excl_calls.append(flags)
+            if len(excl_calls) == 2:
+                # Another launcher wins the race just before our retry.
+                lock.write_text(json.dumps({"pid": holder.pid}))
+        return real(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", racing)
+    try:
+        rc = run_local.supervise([_trainer_cmd(run, tlog), _worker_cmd(run, wlogs[0])],
+                                 str(run), 0.02, poll=0.1, grace=5, ready_timeout=30)
+        monkeypatch.undo()
+        assert len(excl_calls) == 2, f"expected one create and one retry, got {len(excl_calls)}"
+        assert rc == 2
+        assert not _starts(tlog) and not _starts(wlogs[0]), "a launcher without the lock started children"
+        assert json.loads(lock.read_text()) == {"pid": holder.pid}, "the winner's lock was changed"
+        assert (run / "STOP").read_text() == "stale", "step 2 must not run without the lock"
+    finally:
+        monkeypatch.undo()
+        holder.kill()
+        holder.wait()
 
 
 def test_lock_not_removed_if_no_longer_ours(run_local, run, tmp_path):
@@ -529,17 +631,45 @@ def test_keyboard_interrupt_stops_children_and_returns_0(run_local, run, tmp_pat
 
 def test_child_ignoring_stop_is_killed_after_grace(run_local, run, tmp_path):
     tlog, wlogs = _logs(tmp_path, 2)
+    # wlogs[1] ignores STOP and SIGTERM and writes a heartbeat every 20 ms.
     cmds = [_trainer_cmd(run, tlog), _worker_cmd(run, wlogs[0]),
             _worker_cmd(run, wlogs[1], mode="ignore")]
+    stop_seen = {}
+    done = threading.Event()
+
+    def watch_stop():
+        while not done.is_set():
+            if (run / "STOP").exists():
+                stop_seen["t"] = time.time()
+                return
+            time.sleep(0.005)
+
+    watcher = threading.Thread(target=watch_stop)
+    watcher.start()
     t0 = time.monotonic()
-    rc = run_local.supervise(cmds, str(run), 0.02, poll=0.1, grace=1, ready_timeout=30)
+    try:
+        rc = run_local.supervise(cmds, str(run), 0.02, poll=0.1, grace=1, ready_timeout=30)
+    finally:
+        done.set()
+        watcher.join(10)
     elapsed = time.monotonic() - t0
     (start,) = _starts(wlogs[1])
-    assert _wait_gone(start[2], 2.0), "the STOP-ignoring child was not killed"
+    assert _wait_gone(start[2], 2.0), (
+        "the STOP/SIGTERM-ignoring child is still alive 2 s after supervise returned "
+        "(it must be killed, not only terminated)"
+    )
     assert not _stops(wlogs[1])
     assert _stops(wlogs[0]) and _stops(tlog)
-    # Timer 1.2 s + grace 1 s; it must not wait much longer than that.
-    assert 2.0 <= elapsed < 15, f"took {elapsed:.2f} s"
+    # When STOP appeared: the earliest of the watcher's sighting and its mtime.
+    assert (run / "STOP").exists()
+    stop_t = min(stop_seen.get("t", float("inf")), (run / "STOP").stat().st_mtime)
+    beats = [e[1] for e in _events(wlogs[1]) if e[0] == "beat"]
+    assert beats, "the ignoring child never wrote a heartbeat"
+    assert beats[-1] >= stop_t + 0.8, (
+        f"the ignoring child was killed {beats[-1] - stop_t:.2f} s after STOP; "
+        "grace=1 means it gets about 1 s first"
+    )
+    assert elapsed < 15, f"took {elapsed:.2f} s"
     # A killed child did not exit 0, so by step 7 the result is 1.
     assert rc == 1
     assert not (run / "run_local.lock").exists()
@@ -614,7 +744,7 @@ def test_run_local_command_line_calls_supervise_with_built_commands(tmp_path, mo
     assert script_src.is_file(), f"{script_src} does not exist"
     script = tree / "scripts" / "run_local.py"
     shutil.copy(script_src, script)
-    mod = _load_script("run_local", script)  # a fresh module: the stub never leaks
+    mod = _load_script("run_local", script, monkeypatch)  # a fresh module: the stub never leaks
     # File stem "smoke", but the config names its run explicitly.
     src = tree / "configs" / "smoke.toml"
     src.write_text('run = "explicit_run"\n' + TINY.read_text())
@@ -694,7 +824,7 @@ def test_bench_returns_one_measured_result_per_leaf_batch(tmp_path, monkeypatch)
     before = _checkout_bench_state()
     tree, script = _bench_tree(tmp_path)
     monkeypatch.chdir(tree)
-    bench_mod = _load_script("bench_selfplay", script)
+    bench_mod = _load_script("bench_selfplay", script, monkeypatch)
     cfg = load_config(TINY)
     assert cfg["sims_selfplay"] == 64
 
@@ -706,51 +836,81 @@ def test_bench_returns_one_measured_result_per_leaf_batch(tmp_path, monkeypatch)
         _rate(row)
 
     sizes = []
+    empty_calls = [0]
+    sleep_s = [0.0]
     original = hexaz.model.HexNet.forward
 
     def forward(self, x):
         sizes.append(int(x.shape[0]))
-        time.sleep(0.002)
+        # A call holding an empty board (planes 0 and 1 all zero) is the root
+        # evaluation of a new game: once per game (plus any fixed warm-up).
+        if bool((x[:, :2].reshape(x.shape[0], -1).abs().sum(dim=1) == 0).any()):
+            empty_calls[0] += 1
+        time.sleep(sleep_s[0])
         return original(self, x)
 
     monkeypatch.setattr(hexaz.model.HexNet, "forward", forward)
 
-    # Separately, so each run's forward calls can be told apart.
-    runs = {}
-    walls = {}
-    for lb in (1, 4):
+    def measure(games, lb, s):
         sizes.clear()
-        t0 = time.perf_counter()
-        result = bench_mod.bench(cfg, 1, [lb])
-        walls[lb] = time.perf_counter() - t0
+        empty_calls[0] = 0
+        sleep_s[0] = s
+        result = bench_mod.bench(cfg, games, [lb])
         assert isinstance(result, list) and len(result) == 1
-        runs[lb] = (list(sizes), _rate(result[0]))
+        return {"calls": len(sizes), "sizes": list(sizes), "empty": empty_calls[0],
+                "rate": _rate(result[0]), "games": games, "s": s}
 
-    sizes1, rate1 = runs[1]
-    assert sizes1, "bench with leaf batch 1 never ran the net"
-    assert set(sizes1) == {1}, f"leaf batch 1 gave batch sizes {sorted(set(sizes1))}"
+    # Leaf batch 1 really evaluates one leaf per call.
+    one = measure(1, 1, 0.0)
+    assert one["calls"], "bench with leaf batch 1 never ran the net"
+    assert set(one["sizes"]) == {1}, f"leaf batch 1 gave batch sizes {sorted(set(one['sizes']))}"
     # One 4x4 game: at most 16 moves of 64 sims (+ a root evaluation each).
-    assert 64 <= len(sizes1) <= 16 * 65, (
-        f"{len(sizes1)} net calls for one game at sims_selfplay=64"
+    assert 64 <= one["calls"] <= 16 * 65 + 2, (
+        f"{one['calls']} net calls for one game at sims_selfplay=64"
     )
-    sizes4, rate4 = runs[4]
-    assert sizes4, "bench with leaf batch 4 never ran the net"
-    assert max(sizes4) <= 4, f"leaf batch 4 gave a batch of {max(sizes4)}"
-    assert max(sizes4) > 1, "leaf batch 4 never batched more than one leaf"
-    # Each forward call sleeps 2 ms, so one game takes at least calls * 2 ms;
-    # a measured rate per core can't beat that.
-    for lb, (calls, rate) in runs.items():
-        bound = 3600.0 / (len(calls) * 0.002)
-        assert rate <= bound, f"leaf batch {lb}: {rate} games/h/core is faster than possible"
-        # The one game took at most the call's wall time W, so games/hour is
-        # at least 3600 / W; per core at least that over os.cpu_count()
-        # (dividing by 1, the torch thread count or the cpu count all clear
-        # it). Half of it as slack. A constant rate fails one of the bounds.
-        low = 0.5 * 3600.0 / (walls[lb] * (os.cpu_count() or 1))
-        assert rate >= low, (
-            f"leaf batch {lb}: {rate} games/h/core is slower than the measured "
-            f"{walls[lb]:.2f} s for one game allows (>= {low:.2f})"
-        )
+
+    # Three leaf-batch-4 runs with a known sleep per net call. The time is
+    # then about calls * (s + o) for a fixed per-call overhead o, so
+    # rate * calls / games = K / (s + o), with K = 3600 / (per-core divisor);
+    # the unknown divisor cancels in every ratio below.
+    a = measure(1, 4, 0.002)
+    b = measure(2, 4, 0.002)
+    c = measure(1, 4, 0.012)
+    for run_ in (a, b, c):
+        assert run_["calls"], "bench with leaf batch 4 never ran the net"
+        assert max(run_["sizes"]) <= 4, f"leaf batch 4 gave a batch of {max(run_['sizes'])}"
+    assert max(a["sizes"] + b["sizes"] + c["sizes"]) > 1, (
+        "leaf batch 4 never batched more than one leaf"
+    )
+
+    # games is honoured: asking for 2 games plays one more game than asking for 1.
+    assert b["empty"] - a["empty"] == 1, (
+        f"games=2 started {b['empty']} games, games=1 started {a['empty']}"
+    )
+    assert c["empty"] == a["empty"], (c["empty"], a["empty"])
+
+    def per_call(r):
+        return r["rate"] * r["calls"] / r["games"]
+
+    # Same sleep: the call-normalised rate per game must agree (a bench that
+    # plays one game for games=2 halves it). The 12 ms run below catches a
+    # constant rate.
+    ratio_ab = per_call(b) / per_call(a)
+    assert 1 / 1.6 <= ratio_ab <= 1.6, (
+        f"games=2 vs games=1 at the same per-call cost: normalised rates differ by {ratio_ab:.2f}x"
+    )
+    # Sleep 12 ms vs 2 ms per call: (2 + o) / (12 + o) lies in [1/6, 1); a
+    # constant rate gives ~1. Allow noise below 1/6, require clearly < 0.5.
+    ratio_ca = per_call(c) / per_call(a)
+    assert 0.1 <= ratio_ca < 0.5, (
+        f"6x the per-call time changed the normalised rate by {ratio_ca:.2f}x "
+        "(expected between 1/6 and 1/2): the rate is not measured from the games played"
+    )
+    # r * c * s / games is the sleep-dominated part of the rate; it agrees
+    # within a loose factor across the three runs (o >= 0 only raises the
+    # 12 ms value relative to the 2 ms ones, by at most 6x).
+    vals = [per_call(r) * r["s"] for r in (a, b, c)]
+    assert max(vals) / min(vals) < 4.0, vals
     assert _checkout_bench_state() == before, "bench touched the checkout's docs/BENCH.md"
 
 
@@ -795,7 +955,7 @@ def test_bench_main_prints_and_appends_the_measured_rates(tmp_path, monkeypatch,
     before = _checkout_bench_state()
     tree, script = _bench_tree(tmp_path)
     monkeypatch.chdir(tree)
-    bench_mod = _load_script("bench_selfplay", script)
+    bench_mod = _load_script("bench_selfplay", script, monkeypatch)
     cfg_path = tmp_path / "hex4_tiny.toml"
     shutil.copy(TINY, cfg_path)
     # Wrap the real bench (so each row keeps whatever fields the script uses)

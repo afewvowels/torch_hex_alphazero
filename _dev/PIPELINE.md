@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 21:04
+**Updated:** 2026-12-11 21:06
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -21,7 +21,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M8 Self-play and shards (single box) · impl | done | 2 | 2 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
 | M9 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed) |
 | M10a Held-out solver positions and solver acc | done | 2 | 1 | 0 | RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed) |
-| M10b Local launcher and benchmark script · im | review_test | 0 | 0 | 0 |  |
+| M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
 | M11 ONNX export and parity · impl: claude ·  | implement | 0 | 0 | 0 |  |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,10 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 21:06  M10b: 2 test idea(s) from the review became promises for M10c's test-writer
+- 2026-12-11 21:05  M10b: claude reviews the new test (final say)
+- 2026-12-11 21:05  M10b: codex first pass recommends CHANGES
+- 2026-12-11 21:04  M10b: codex reviews the new test (first pass)
 - 2026-12-11 21:04  M10b: test validation passed
 - 2026-12-11 21:04  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
 - 2026-12-11 20:50  M10b: test-writer (claude) attempt 2
@@ -124,7 +128,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 13:31  run started (M10a to M10a)
 - 2026-12-11 13:30  M9: _dev compacted for the next milestone: REVIEW + STATUS 36 KB -> 12 KB (history in _dev/archive/)
 - 2026-12-11 13:30  M9: VERDICT APPROVED
-- 2026-12-11 13:30  M9: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-11 13:26  M9: codex first pass recommends CHANGES
-- 2026-12-11 13:23  M9: review round 1 by codex or gemini then claude
-- 2026-12-11 13:23  M9: codex exited 0; orchestrator ftest -> RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed)

@@ -254,7 +254,7 @@
     },
     "M10b": {
       "title": "Local launcher and benchmark script \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review_test",
+      "phase": "implement",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -269,7 +269,7 @@
       "test_author": "claude",
       "agent_errors": 0,
       "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M10b.py` before M10b is built: exit 1\nERROR tests/milestones/test_M10b.py::test_second_supervise_while_first_runs_returns_2_and_starts_nothing\nERROR tests/milestones/test_M10b.py::test_live_foreign_lock_returns_2_and_changes_nothing\nERROR tests/milestones/test_M10b.py::test_stale_lock_is_replaced[dead-pid] - ...\nERROR tests/milestones/test_M10b.py::test_stale_lock_is_replaced[garbage] - A...\nERROR tests/milestones/test_M10b.py::test_stale_lock_retry_that_loses_returns_2\nERROR tests/milestones/test_M10b.py::test_lock_not_removed_if_no_longer_ours\nERROR tests/milestones/test_M10b.py::test_timer_stop_all_children_see_stop_and_return_0\nERROR tests/milestones/test_M10b.py::test_child_failure_creates_stop_and_returns_1[worker]\nERROR tests/milestones/test_M10b.py::test_child_failure_creates_stop_and_returns_1[trainer-after-ready]\nERROR tests/milestones/test_M10b.py::test_keyboard_interrupt_stops_children_and_returns_0\nERROR tests/milestones/test_M10b.py::test_child_ignoring_stop_is_killed_after_grace\nERROR tests/milestones/test_M10b.py::test_stale_stop_is_removed_at_start - As...\nERROR tests/milestones/test_M10b.py::test_build_commands_gives_the_exact_lists\nERROR tests/milestones/test_M10b.py::test_real_clean_directory_launch_produces_a_shard\n5 failed, 8 passed, 19 errors in 12.46s",
-      "test_asked": "at on the second `O_EXCL` call for the lock path it first writes a lock holding a live pid, then calls the real `os.open`. The SPEC says that case must return 2. Assert `supervise` returns 2, the trainer and worker logs show no starts, and the lock still holds the live pid.\n\n3. **The grace test needs to measure the grace itself** (Codex point 2, kept).\n   - In `\"ignore\"` mode, the fake child should install `signal.signal(SIGTERM, SIG_IGN)`, so terminating it alone doesn't count as a kill.\n   - It should also write a heartbeat line with `time.time()` every 20 ms.\n   - Assert the last heartbeat is at least `STOP`'s mtime + 0.8 s. That catches a launcher that kills right after creating `STOP`.\n   - Assert the child is gone within 2 s after `supervise` returns. That catches a launcher that only sends SIGTERM and never kills.\n   - Drop the `elapsed >= 2.0` total-runtime bound, or keep it only as a loose upper bound.\n\n4. **Benchmark teeth** (Codex point 3, rate part kept).\n   - Today a constant rate in the low hundreds can pass, because the lower bound is divided by `os.cpu_count()`. And since every call uses `games=1`, an implementation that always plays one game passes too.\n   - Replace those bounds with ratio checks, so the unknown \"per core\" divisor cancels out. Use leaf batch 4 to keep the runs short.\n   - Keep the patched `HexNet.forward` that records batch sizes, and add a sleep of `s` to it.\n   - Run three cases: (`games=1`, `s=2 ms`), (`games=2`, `s=2 ms`) and (`games=1`, `s=12 ms`). For each, record the rate `r` and the forward-call count `c`.\n   - Assert `r\u00b7c\u00b7s/games` agrees across the three runs within a factor of about 2. Use the sleep-dominated value `c\u00b7s`, not wall time.\n   - Assert the 12 ms run's rate is below 0.5\u00d7 the 2 ms run's rate (adjusted by call count).\n   - Together these fail a constant rate and a hard-coded game count.\n\n5. **Register loaded scripts in `sys.modules`** (Codex point 3, loader part kept). In `_load_script`, set `sys.modules[spec.name] = module` before `exec_module`, under a unique name for each copy. Remove it afterwards with `monkeypatch.setitem` or in a `finally`. Without this, a valid script that defines a module-level `@dataclass` can fail to import under these tests.\n\n**Dropped:**\n- **\"Don't call the undocumented `main()`\" (Codex point 3).** `main()` is documented: SPEC \u00a72.2 says every script has `if __name__ == \"__main__\": main()`. Calling it with a stubbed `supervise` is fair, and the bench command line already runs as a real subprocess.\n- **Hard timeout around the real launch (Codex point 4, optional).** A broken supervisor that hangs is visible to the implementer anyway. The roughly 30-second real launch is required by the SPEC and is the main reason the file takes longer than a few seconds; that's acceptable.\n\n**Other checks:** the test touches nothing but temp paths, the checkout's `docs/BENCH.md` is checked to stay unchanged, and no test depends on files another test leaves behind.\n\nVERDICT: CHANGES\n\n",
+      "test_asked": "",
       "owner": "",
       "esc_fixes": 0,
       "step_started": {
@@ -283,7 +283,8 @@
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_ready": true
     },
     "M10c": {
       "title": "Learning proof and throughput numbers \u00b7 impl: keith \u00b7 tests: none",
@@ -474,6 +475,10 @@
     }
   },
   "events": [
+    "2026-12-11 21:06  M10b: 2 test idea(s) from the review became promises for M10c's test-writer",
+    "2026-12-11 21:05  M10b: claude reviews the new test (final say)",
+    "2026-12-11 21:05  M10b: codex first pass recommends CHANGES",
+    "2026-12-11 21:04  M10b: codex reviews the new test (first pass)",
     "2026-12-11 21:04  M10b: test validation passed",
     "2026-12-11 21:04  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it",
     "2026-12-11 20:50  M10b: test-writer (claude) attempt 2",
@@ -549,11 +554,7 @@
     "2026-12-11 13:31  M10a: the test has no [M10a] checks yet - the test-writer goes first",
     "2026-12-11 13:31  run started (M10a to M10a)",
     "2026-12-11 13:30  M9: _dev compacted for the next milestone: REVIEW + STATUS 36 KB -> 12 KB (history in _dev/archive/)",
-    "2026-12-11 13:30  M9: VERDICT APPROVED",
-    "2026-12-11 13:30  M9: kept 1 open first-pass item(s) in REVIEW.md",
-    "2026-12-11 13:26  M9: codex first pass recommends CHANGES",
-    "2026-12-11 13:23  M9: review round 1 by codex or gemini then claude",
-    "2026-12-11 13:23  M9: codex exited 0; orchestrator ftest -> RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed)"
+    "2026-12-11 13:30  M9: VERDICT APPROVED"
   ],
   "first_pass_turn": 1
 }
