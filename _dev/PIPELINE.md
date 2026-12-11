@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 13:30
+**Updated:** 2026-12-11 16:11
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -20,7 +20,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M7 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed) |
 | M8 Self-play and shards (single box) · impl | done | 2 | 2 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
 | M9 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed) |
-| M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
+| M10a Held-out solver positions and solver acc | done | 2 | 1 | 0 | RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed) |
 | M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
 | M11 ONNX export and parity · impl: claude ·  | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,31 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 16:11  M10a: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)
+- 2026-12-11 16:11  M10a: VERDICT APPROVED
+- 2026-12-11 16:11  M10a: kept 1 open first-pass item(s) in REVIEW.md
+- 2026-12-11 16:06  M10a: codex first pass recommends CHANGES
+- 2026-12-11 16:04  M10a: review round 1 by codex or gemini then claude
+- 2026-12-11 16:04  M10a: junior exited 0; orchestrator ftest -> RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed)
+- 2026-12-11 16:02  M10a: LANE: junior changed `_dev/REVIEW.md`, which isn't theirs to edit - restored it
+- 2026-12-11 15:26  M10a: junior attempt 2/3
+- 2026-12-11 15:26  M10a: junior exited -1; orchestrator ftest -> RESULT: M10a FAILED ((orchestrator: the test command timed out))
+- 2026-12-11 14:10  M10a: junior attempt 1/3
+- 2026-12-11 14:10  M10a: test approved - the implementer starts
+- 2026-12-11 14:10  M10a: 1 test idea(s) from the review became promises for M10b's test-writer
+- 2026-12-11 14:10  M10a: claude reviews the new test (final say)
+- 2026-12-11 14:10  M10a: codex first pass recommends APPROVED
+- 2026-12-11 14:09  M10a: codex reviews the new test (first pass)
+- 2026-12-11 14:09  M10a: test validation passed
+- 2026-12-11 13:51  M10a: test-writer (junior) attempt 2
+- 2026-12-11 13:51  M10a: test review: CHANGES
+- 2026-12-11 13:50  M10a: claude reviews the new test (final say)
+- 2026-12-11 13:50  M10a: codex first pass recommends CHANGES
+- 2026-12-11 13:49  M10a: codex reviews the new test (first pass)
+- 2026-12-11 13:49  M10a: test validation passed
+- 2026-12-11 13:31  M10a: test-writer (junior) attempt 1
+- 2026-12-11 13:31  M10a: the test has no [M10a] checks yet - the test-writer goes first
+- 2026-12-11 13:31  run started (M10a to M10a)
 - 2026-12-11 13:30  M9: _dev compacted for the next milestone: REVIEW + STATUS 36 KB -> 12 KB (history in _dev/archive/)
 - 2026-12-11 13:30  M9: VERDICT APPROVED
 - 2026-12-11 13:30  M9: kept 1 open first-pass item(s) in REVIEW.md
@@ -96,28 +121,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 11:02  M7: review round 1 by codex or gemini then claude
 - 2026-12-11 11:02  M7: junior exited 0; orchestrator ftest -> RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed)
 - 2026-12-11 10:32  M7: junior attempt 1/3
-- 2026-12-11 10:32  M7: test approved - the implementer starts
-- 2026-12-11 10:32  M7: 1 test idea(s) from the review became promises for M8's test-writer
-- 2026-12-11 10:31  M7: claude reviews the new test
-- 2026-12-11 10:31  M7: test validation passed
-- 2026-12-11 10:29  M7: test-writer (codex) attempt 3
-- 2026-12-11 10:29  M7: test-writer used 2 tries - escalating to codex
-- 2026-12-11 10:29  M7: test review: CHANGES
-- 2026-12-11 10:29  M7: claude reviews the new test (final say)
-- 2026-12-11 10:29  M7: codex first pass recommends CHANGES
-- 2026-12-11 10:28  M7: codex reviews the new test (first pass)
-- 2026-12-11 10:28  M7: test validation passed
-- 2026-12-11 10:20  M7: test-writer (junior) attempt 2
-- 2026-12-11 10:20  M7: test validation FAILED: PROBLEMS: no test file: write tests/milestones/test_M7.py (or web/test/M7.test.js for a JavaScript milestone)
-- 2026-12-11 09:50  M7: test-writer (junior) attempt 1
-- 2026-12-11 09:50  M7: the test has no [M7] checks yet - the test-writer goes first
-- 2026-12-11 09:50  run started (M7 to M7)
-- 2026-12-11 09:49  M6: _dev compacted for the next milestone: REVIEW + STATUS 67 KB -> 58 KB (history in _dev/archive/)
-- 2026-12-11 09:49  M6: VERDICT APPROVED
-- 2026-12-11 09:47  M6: codex first pass recommends CHANGES
-- 2026-12-11 09:45  M6: review round 1 by codex or gemini then claude
-- 2026-12-11 09:45  M6: junior exited 0; orchestrator ftest -> RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed)
-- 2026-12-11 09:44  M6: LANE: junior changed `/home/user/projects/WORKFLOW.md` - restored it (tests and WORKFLOW are read only)
-- 2026-12-11 09:44  M6: LANE: junior changed `_dev/REVIEW.md`, which isn't theirs to edit - restored it
-- 2026-12-11 09:33  M6: junior attempt 1/3
-- 2026-12-11 09:32  M6: test approved - the implementer starts
