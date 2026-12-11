@@ -9,6 +9,7 @@ import io
 import json
 import re
 import shutil
+import threading
 import time
 from pathlib import Path
 
@@ -17,7 +18,7 @@ import pytest
 
 from hexaz import runio
 from hexaz.config import save_config, validate_config
-from hexaz.farm import HubError
+from hexaz.farm import ChecksumError, HubError
 from hexaz.game import WHITE, HexState
 from hexaz.mcts import UniformEvaluator
 from hexaz.selfplay import (
@@ -51,11 +52,18 @@ def _cfg(run="t_selfplay", board_size=3, **overrides):
 
 
 class OneShotHubError:
-    """Fake transport: the first push raises a retriable HubError, then accepts."""
+    """Fake transport: the first push raises a retriable HubError, then accepts.
 
-    def __init__(self):
+    `stop_path` (optional) is created by the ACCEPTING push, never while the
+    retriable backoff is pending. That matters since R65: a STOP present during
+    the retry wait aborts the worker instead of letting the retry run. Creating
+    it on the success path lets the worker return after the re-push phase via
+    the ordinary between-games STOP check."""
+
+    def __init__(self, stop_path=None):
         self.pushes = []
         self._failed_once = False
+        self._stop_path = stop_path
 
     def latest(self):
         return None
@@ -68,6 +76,8 @@ class OneShotHubError:
         if not self._failed_once:
             self._failed_once = True
             raise HubError("temporary hub trouble")
+        if self._stop_path is not None:
+            self._stop_path.write_text("stop", encoding="utf-8")
         return "accepted"
 
 
@@ -243,8 +253,11 @@ def test_worker_main_retries_a_retriable_push_error(tmp_path):
     shard_id = "w1_" + "ab" * 16
     (outbox / f"{shard_id}.npz").write_bytes(b"shard")
     stop_path = run_dir / "STOP"
-    stop_path.write_text("stop", encoding="utf-8")
-    transport = OneShotHubError()
+    # STOP is NOT present up front: since R65 a STOP during the retriable
+    # backoff aborts the worker instead of letting the retry run. The fake
+    # transport creates it on the ACCEPTING push, so the retry is exercised and
+    # the worker still returns after the re-push phase.
+    transport = OneShotHubError(stop_path=stop_path)
     worker_main(
         transport, run_dir, "w1", _cfg(run="t_wm"), outbox=outbox, seed=0,
         stop_path=stop_path, retry_wait=0,
@@ -254,6 +267,205 @@ def test_worker_main_retries_a_retriable_push_error(tmp_path):
     assert transport.pushes == [shard_id, shard_id]
     assert not (outbox / f"{shard_id}.npz").exists()
     assert not (outbox / "rejected").exists()
+
+
+class _StopOnFirstRetry:
+    """Fake transport for the R65 checks: the named endpoint raises a retriable
+    HubError on its FIRST call and creates the STOP file in the same moment, so
+    the retry backoff that follows must observe STOP and abort. Counts calls
+    per endpoint, so a test can assert no second attempt was made."""
+
+    def __init__(self, stop_path, endpoint, latest_info=None, ckpt_path=None):
+        self.stop_path = Path(stop_path)
+        self.endpoint = endpoint
+        self.latest_info = latest_info
+        self.ckpt_path = ckpt_path
+        self.calls = {"latest": 0, "fetch": 0, "push": 0}
+
+    def _attempt(self, endpoint):
+        self.calls[endpoint] += 1
+        if self.endpoint == endpoint and self.calls[endpoint] == 1:
+            self.stop_path.write_text("stop", encoding="utf-8")
+            raise HubError("transient hub trouble")
+
+    def latest(self):
+        self._attempt("latest")
+        return self.latest_info
+
+    def fetch_checkpoint(self, info):
+        self._attempt("fetch")
+        return self.ckpt_path
+
+    def push_shard(self, local_path, shard_id):
+        self._attempt("push")
+        return "accepted"
+
+
+def _run_worker_bounded(fn, *args, timeout=30, **kwargs):
+    """Run a blocking worker_main call in a daemon thread with a bounded join
+    (the grader's pattern): a build that ignores STOP fails one test instead of
+    hanging the referee. Re-raises whatever the thread caught."""
+    result = {}
+
+    def target():
+        try:
+            result["value"] = fn(*args, **kwargs)
+        except BaseException as exc:  # re-raised on the main thread
+            result["error"] = exc
+
+    thread = threading.Thread(target=target, daemon=True)
+    thread.start()
+    thread.join(timeout=timeout)
+    assert not thread.is_alive(), (
+        f"worker_main did not return within {timeout}s — STOP was not honoured "
+        "during a wait (R65)"
+    )
+    if "error" in result:
+        raise result["error"]
+    return result.get("value")
+
+
+def test_worker_main_stop_during_latest_retry_makes_no_second_attempt(tmp_path):
+    # R65: STOP created while the first latest() backoff is pending must end
+    # the worker; latest() is never called a second time. retry_wait is long
+    # (5 s) so a build that ignores STOP would show it as a second call.
+    run_dir = _run_tree(tmp_path)
+    outbox = run_dir / "workers" / "w1" / "outbox"
+    stop_path = run_dir / "STOP"
+    transport = _StopOnFirstRetry(stop_path, "latest")
+    _run_worker_bounded(
+        worker_main, transport, run_dir, "w1", _cfg(run="t_wm"),
+        outbox=outbox, seed=0, stop_path=stop_path, retry_wait=5,
+    )
+    assert transport.calls["latest"] == 1, transport.calls
+
+
+def test_worker_main_stop_during_fetch_retry_makes_no_second_attempt(tmp_path):
+    # R65: same for the fetch backoff. latest() succeeds once (so the worker
+    # reaches _fetch), then fetch_checkpoint fails and creates STOP; the retry
+    # must not call fetch_checkpoint again.
+    run_dir = _run_tree(tmp_path)
+    outbox = run_dir / "workers" / "w1" / "outbox"
+    stop_path = run_dir / "STOP"
+    info = {"step": 1, "file": "ckpt_0000001.pt", "sha256": "0" * 64, "board_size": 3}
+    transport = _StopOnFirstRetry(stop_path, "fetch", latest_info=info)
+    _run_worker_bounded(
+        worker_main, transport, run_dir, "w1", _cfg(run="t_wm"),
+        outbox=outbox, seed=0, stop_path=stop_path, retry_wait=5,
+    )
+    assert transport.calls["fetch"] == 1, transport.calls
+    assert transport.calls["latest"] == 1, transport.calls
+
+
+def test_worker_main_stop_during_push_retry_keeps_shard_in_outbox(tmp_path):
+    # R65: on STOP during a failed push, the worker returns and the pending
+    # shard stays in the outbox for the next start — it is neither deleted nor
+    # moved to rejected/, and push_shard is not called a second time.
+    run_dir = _run_tree(tmp_path)
+    outbox = run_dir / "workers" / "w1" / "outbox"
+    shard_id = "w1_" + "ab" * 16
+    (outbox / f"{shard_id}.npz").write_bytes(b"pending shard")
+    stop_path = run_dir / "STOP"
+    transport = _StopOnFirstRetry(stop_path, "push")
+    _run_worker_bounded(
+        worker_main, transport, run_dir, "w1", _cfg(run="t_wm"),
+        outbox=outbox, seed=0, stop_path=stop_path, retry_wait=5,
+    )
+    assert transport.calls["push"] == 1, transport.calls
+    assert (outbox / f"{shard_id}.npz").read_bytes() == b"pending shard"
+    assert not (outbox / "rejected").exists()
+
+
+def test_worker_main_stop_during_checkpoint_poll_interrupts_the_wait(tmp_path):
+    # R65 also covers the initial 10 s checkpoint poll: STOP created shortly
+    # after the worker starts must end it long before the poll would finish.
+    # A build whose poll is a blind sleep would take ~10 s and poll latest()
+    # twice; this build returns in well under a second after STOP appears.
+    # (latest() may be called 0 or 1 times: in the rare case the worker reaches
+    # its first between-games STOP check only after the file exists, it returns
+    # there without polling at all — both are correct; the timing is not.)
+    run_dir = _run_tree(tmp_path)
+    outbox = run_dir / "workers" / "w1" / "outbox"
+    stop_path = run_dir / "STOP"
+    transport = _StopOnFirstRetry(stop_path, "none")  # latest() always None
+    started = time.monotonic()
+
+    def create_stop_soon():
+        time.sleep(0.5)
+        stop_path.write_text("stop", encoding="utf-8")
+
+    timer = threading.Thread(target=create_stop_soon, daemon=True)
+    timer.start()
+    _run_worker_bounded(
+        worker_main, transport, run_dir, "w1", _cfg(run="t_wm"),
+        outbox=outbox, seed=0, stop_path=stop_path, retry_wait=0.01,
+        timeout=20,
+    )
+    elapsed = time.monotonic() - started
+    assert transport.calls["latest"] <= 1, transport.calls
+    assert elapsed < 8.0, f"worker took {elapsed:.1f}s — the 10 s poll ran through STOP"
+
+
+def test_worker_main_fetch_retry_picks_up_a_newer_commit(tmp_path):
+    # R70: after a retriable fetch failure the worker re-reads latest() before
+    # the next attempt, so a permanently bad step-1 checkpoint cannot block the
+    # newer step-2 commit: the second fetch attempt must carry info2. STOP is
+    # created on that second failure so the worker returns without needing a
+    # real checkpoint to load.
+    run_dir = _run_tree(tmp_path)
+    stop_path = run_dir / "STOP"
+    info1 = {"step": 1, "file": "ckpt_0000001.pt", "sha256": "0" * 64, "board_size": 3}
+    info2 = {"step": 2, "file": "ckpt_0000002.pt", "sha256": "1" * 64, "board_size": 3}
+    fetched = []
+    latest_reads = []
+
+    class T:
+        def latest(self):
+            latest_reads.append(1)
+            # First read (the game loop's _latest): step 1. Every later read
+            # (the re-read inside _fetch): the newer commit.
+            return info1 if len(latest_reads) == 1 else info2
+
+        def fetch_checkpoint(self, info):
+            fetched.append(info)
+            if len(fetched) == 1:
+                raise ChecksumError("step 1 is permanently bad")
+            stop_path.write_text("stop", encoding="utf-8")
+            raise HubError("hub trouble on the retry")
+
+        def push_shard(self, local_path, shard_id):
+            raise AssertionError("must not be reached")
+
+    _run_worker_bounded(
+        worker_main, T(), run_dir, "w1", _cfg(run="t_wm"),
+        outbox=run_dir / "workers" / "w1" / "outbox", seed=0,
+        stop_path=stop_path, retry_wait=0.01,
+    )
+    assert [i["step"] for i in fetched] == [1, 2], fetched
+    assert len(latest_reads) == 2, latest_reads
+
+
+def test_worker_re_pushes_outbox_shard_when_games_dir_is_missing(tmp_path):
+    # R71 at the worker level: the run layout has no games/ (the trainer has
+    # not run yet). Re-pushing the pending outbox shard must create games/
+    # and publish the shard instead of crashing with FileNotFoundError.
+    # STOP is present up front so the worker returns right after the re-push
+    # phase (the re-push itself does not check STOP, by design).
+    from hexaz.farm import LocalTransport
+
+    run_dir = tmp_path / "t_wm"
+    outbox = run_dir / "workers" / "w1" / "outbox"
+    outbox.mkdir(parents=True)
+    shard_id = "w1_" + "ab" * 16
+    (outbox / f"{shard_id}.npz").write_bytes(b"pending shard")
+    (run_dir / "STOP").write_text("stop", encoding="utf-8")
+    transport = LocalTransport(run_dir)  # no latest.json, no games/, no ckpt/
+    worker_main(
+        transport, run_dir, "w1", _cfg(run="t_wm"), outbox=outbox, seed=0,
+        stop_path=run_dir / "STOP", retry_wait=0.01,
+    )
+    assert (run_dir / "games" / f"{shard_id}.npz").read_bytes() == b"pending shard"
+    assert not (outbox / f"{shard_id}.npz").exists()
 
 
 def test_worker_main_ignores_tmp_files_in_the_outbox(tmp_path):

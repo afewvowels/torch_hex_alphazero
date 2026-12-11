@@ -74,10 +74,14 @@ class LocalTransport:
         Returns "accepted" when this call created the file and "duplicate"
         when it already existed with identical bytes; raises
         ``ShardConflict`` when it existed with different bytes (the stored
-        file is left untouched either way).
+        file is left untouched either way). A missing ``games/`` is created
+        (R71): an outbox shard re-pushed before the trainer has laid out the
+        run directory must not crash the worker with ``FileNotFoundError``.
         """
         data = Path(local_path).read_bytes()
-        result = runio.publish_no_replace(self.run_dir / "games" / f"{shard_id}.npz", data)
+        games_dir = self.run_dir / "games"
+        games_dir.mkdir(parents=True, exist_ok=True)
+        result = runio.publish_no_replace(games_dir / f"{shard_id}.npz", data)
         if result == "created":
             return "accepted"
         if result == "same":

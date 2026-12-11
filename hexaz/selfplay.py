@@ -19,13 +19,17 @@ whole game), play games (`swap_rule = rng.random() < cfg["swap_mix"]`), and
 after `games_per_shard` games write a shard to the outbox, push it, and
 delete it from the outbox after "accepted"/"duplicate". It stops after
 `max_shards` shards or when `stop_path` exists, checked between games and
-during waits.
+during waits: every wait (retry backoff and the checkpoint poll) is
+STOP-aware and aborts on STOP (R65), and a STOP during a push retry leaves
+the shard in the outbox for the next start.
 
 Error routing (BRIEF M8, checked in this order):
 - `HubForbidden` anywhere → raise (the worker exits non-zero; the shard
   stays in the outbox, it is never moved to rejected/);
 - `HubError` or `ChecksumError` → keep the shard / do not switch the
-  checkpoint, sleep `retry_wait`, retry;
+  checkpoint, sleep `retry_wait`, retry; a retried `fetch_checkpoint`
+  re-reads `latest()` first, so a newer commit supersedes a permanently
+  bad one (R70);
 - any other `HubRejected` (incl. `ShardConflict`) on a push → move the
   shard to `outbox/rejected/`, log, continue;
 - any other `HubRejected` on `latest`/`fetch` → raise.
@@ -72,6 +76,13 @@ _SHARD_KEYS = ("planes", "pi", "mask", "z")
 
 _POLL_WAIT = 10.0  # worker_main: seconds between latest() polls (BRIEF M8)
 _CONFIG_POLL = 1.0  # CLI: seconds between config.toml existence checks (BRIEF M8)
+# Longest single sleep inside a STOP-aware wait, in seconds (R65). The waits
+# check STOP between slices, so a stop request is noticed within one slice.
+_STOP_CHECK_SLICE = 0.05
+
+
+class _Stopped(Exception):
+    """Internal: STOP appeared during a wait; unwinds worker_main to return."""
 
 
 # --- one game ----------------------------------------------------------------
@@ -258,6 +269,24 @@ def worker_main(
     def stopped():
         return stop_path is not None and stop_path.exists()
 
+    def _wait(seconds):
+        """Sleep up to `seconds`, checking STOP between slices (R65).
+
+        Raises `_Stopped` as soon as the stop file appears, so no retry loop
+        or checkpoint poll runs through a shutdown. With no stop_path this is
+        a plain sleep."""
+        if stop_path is None:
+            time.sleep(seconds)
+            return
+        deadline = time.monotonic() + seconds
+        while True:
+            if stop_path.exists():
+                raise _Stopped
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return
+            time.sleep(min(remaining, _STOP_CHECK_SLICE))
+
     def _latest():
         while True:
             try:
@@ -266,26 +295,43 @@ def worker_main(
                 raise
             except (HubError, ChecksumError) as exc:
                 _log.warning("latest() failed (%s); retrying in %ss", exc, retry_wait)
-                time.sleep(retry_wait)
+                _wait(retry_wait)
             except HubRejected:
                 raise
 
     def _fetch(info):
+        """Fetch the checkpoint named by `info`, retrying retriable failures.
+
+        Returns ``(path, info)`` with the info actually fetched: after a
+        retriable failure the worker re-reads ``latest()`` before the next
+        attempt, so a permanently bad checkpoint cannot block a newer commit
+        (R70). The caller keeps its loaded evaluator until this returns.
+        """
         while True:
             try:
-                return transport.fetch_checkpoint(info)
+                return transport.fetch_checkpoint(info), info
             except HubForbidden:
                 raise
             except (HubError, ChecksumError) as exc:
                 # Keep the current checkpoint; retry after the wait.
                 _log.warning("fetch_checkpoint failed (%s); retrying in %ss", exc, retry_wait)
-                time.sleep(retry_wait)
+                _wait(retry_wait)
+                try:
+                    newer = transport.latest()
+                except HubForbidden:
+                    raise
+                except (HubError, ChecksumError):
+                    newer = None  # the re-read failed too: retry the same info
+                if newer is not None and newer.get("step") != info.get("step"):
+                    info = newer
             except HubRejected:
                 raise
 
     def _push(local, shard_id):
         """Push one outbox shard; returns "accepted"/"duplicate", or None
-        when it was moved to outbox/rejected/. HubForbidden propagates."""
+        when it was moved to outbox/rejected/. HubForbidden propagates. A
+        `_Stopped` from the retry wait propagates too, leaving the shard in
+        the outbox for the next start (R65)."""
         while True:
             try:
                 result = transport.push_shard(local, shard_id)
@@ -294,7 +340,7 @@ def worker_main(
             except (HubError, ChecksumError) as exc:
                 # Keep the shard; retry after the wait.
                 _log.warning("push_shard failed (%s); retrying in %ss", exc, retry_wait)
-                time.sleep(retry_wait)
+                _wait(retry_wait)
                 continue
             except HubRejected:
                 rejected = outbox / "rejected"
@@ -308,58 +354,67 @@ def worker_main(
                 return result
             raise RuntimeError(f"push_shard returned an unexpected result: {result!r}")
 
-    # 1. Re-push anything left in the outbox. STOP is deliberately not
-    #    checked here: a stop request must not strand shards in the outbox.
-    for local in sorted(p for p in outbox.glob("*.npz") if not runio.is_tmp(p)):
-        _push(local, local.stem)
+    # STOP during any retry backoff or checkpoint poll raises `_Stopped`
+    # (_wait), which unwinds the whole loop body below: the worker returns,
+    # leaving an in-flight shard in the outbox for the next start (R65).
+    try:
+        # 1. Re-push anything left in the outbox. STOP is deliberately not
+        #    checked here: a stop request must not strand shards in the outbox.
+        for local in sorted(p for p in outbox.glob("*.npz") if not runio.is_tmp(p)):
+            _push(local, local.stem)
 
-    # 2. The game loop.
-    evaluator = None
-    loaded_step = None
-    shards_done = 0
-    games = []
-    ckpt_steps = []
-    while True:
-        if stopped():
-            return
-        info = _latest()
-        if info is None:
-            # No checkpoint yet: wait for one, polling and checking STOP.
-            while True:
-                if stopped():
-                    return
-                time.sleep(_POLL_WAIT)
-                info = _latest()
-                if info is not None:
-                    break
-        if loaded_step is None or loaded_step != info["step"]:
-            # Before each game: fetch and load the new checkpoint, pinned
-            # for the whole game (a failed fetch keeps the old one).
-            path = _fetch(info)
-            net, _ckpt = load_net(path, device=device)
-            evaluator = NetEvaluator(net, device=device)
-            loaded_step = info["step"]
-            _log.info("worker %s loaded checkpoint at step %s", worker, loaded_step)
-        if stopped():
-            return
-        swap_rule = bool(rng.random() < cfg["swap_mix"])
-        samples, _record = play_game(evaluator, n, swap_rule, cfg, rng)
-        games.append(samples)
-        ckpt_steps.append(loaded_step)
-        if len(games) >= games_per_shard:
-            shard_id, shard_path = write_shard(
-                outbox,
-                worker,
-                games,
-                {"run": cfg["run"], "swap_mix": cfg["swap_mix"], "ckpt_steps": ckpt_steps},
-            )
-            _push(shard_path, shard_id)
-            games = []
-            ckpt_steps = []
-            shards_done += 1
-            _log.info("worker %s pushed shard %s (%d so far)", worker, shard_id, shards_done)
-            if max_shards is not None and shards_done >= max_shards:
+        # 2. The game loop.
+        evaluator = None
+        loaded_step = None
+        shards_done = 0
+        games = []
+        ckpt_steps = []
+        while True:
+            if stopped():
                 return
+            info = _latest()
+            if info is None:
+                # No checkpoint yet: wait for one, polling and checking STOP.
+                while True:
+                    if stopped():
+                        return
+                    _wait(_POLL_WAIT)
+                    info = _latest()
+                    if info is not None:
+                        break
+            if loaded_step is None or loaded_step != info["step"]:
+                # Before each game: fetch and load the new checkpoint, pinned
+                # for the whole game (a failed fetch keeps the old one).
+                # _fetch returns the info it actually fetched (R70), so a
+                # retry that picked up a newer commit records that step.
+                path, info = _fetch(info)
+                net, _ckpt = load_net(path, device=device)
+                evaluator = NetEvaluator(net, device=device)
+                loaded_step = info["step"]
+                _log.info("worker %s loaded checkpoint at step %s", worker, loaded_step)
+            if stopped():
+                return
+            swap_rule = bool(rng.random() < cfg["swap_mix"])
+            samples, _record = play_game(evaluator, n, swap_rule, cfg, rng)
+            games.append(samples)
+            ckpt_steps.append(loaded_step)
+            if len(games) >= games_per_shard:
+                shard_id, shard_path = write_shard(
+                    outbox,
+                    worker,
+                    games,
+                    {"run": cfg["run"], "swap_mix": cfg["swap_mix"], "ckpt_steps": ckpt_steps},
+                )
+                _push(shard_path, shard_id)
+                games = []
+                ckpt_steps = []
+                shards_done += 1
+                _log.info("worker %s pushed shard %s (%d so far)", worker, shard_id, shards_done)
+                if max_shards is not None and shards_done >= max_shards:
+                    return
+    except _Stopped:
+        _log.info("worker %s: STOP during a wait; returning", worker)
+        return
 
 
 # --- CLI (local form) ----------------------------------------------------------

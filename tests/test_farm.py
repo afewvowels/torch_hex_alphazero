@@ -59,6 +59,22 @@ def test_push_shard_goes_through_runio_publish_no_replace(tmp_path, monkeypatch)
         transport.push_shard(local, "w1_" + "ee" * 16)
 
 
+def test_push_shard_creates_games_dir_when_missing(tmp_path):
+    # R71: an outbox shard re-pushed before the trainer has created the run
+    # layout must not crash the worker with FileNotFoundError; push_shard
+    # creates games/ itself and publishes into it.
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()  # deliberately no games/ directory
+    transport = LocalTransport(run_dir)
+    local = tmp_path / "shard.npz"
+    local.write_bytes(b"payload")
+    shard_id = "w1_" + "ff" * 16
+    assert transport.push_shard(local, shard_id) == "accepted"
+    assert (run_dir / "games" / f"{shard_id}.npz").read_bytes() == b"payload"
+    # The directory is now a normal one: same bytes again are a duplicate.
+    assert transport.push_shard(local, shard_id) == "duplicate"
+
+
 def test_fetch_checkpoint_missing_file_raises_file_not_found(tmp_path):
     run_dir = tmp_path / "run"
     (run_dir / "ckpt").mkdir(parents=True)
