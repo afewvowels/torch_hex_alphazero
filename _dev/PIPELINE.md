@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 10:32  M7: test approved - the implementer starts
 - 2026-12-11 10:32  M7: 1 test idea(s) from the review became promises for M8's test-writer
 - 2026-12-11 10:31  M7: claude reviews the new test
 - 2026-12-11 10:31  M7: test validation passed
@@ -124,4 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:54  M5: test validation passed
 - 2026-12-10 22:53  M5: test-writer (claude) attempt 1
 - 2026-12-10 22:53  M5: test review: CHANGES
-- 2026-12-10 22:52  M5: codex reviews the new test
