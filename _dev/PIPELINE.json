@@ -513,7 +513,7 @@
     },
     "M45": {
       "title": "Grader edit: run the M4a fixture test in temp copies (issue #45 \u00b7 tests: none)",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -541,6 +541,8 @@
     }
   },
   "events": [
+    "2026-12-11 18:19  M45: _dev compacted for the next milestone: REVIEW + STATUS 29 KB -> 11 KB (history in _dev/archive/)",
+    "2026-12-11 18:19  M45: VERDICT APPROVED",
     "2026-12-11 18:14  M45: codex first pass recommends CHANGES",
     "2026-12-11 18:14  M45: LANE: pre_reviewer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it",
     "2026-12-11 18:11  M45: review round 1 by codex or gemini then claude",
@@ -618,9 +620,7 @@
     "2026-12-11 11:48  M8: codex reviews the new test (first pass)",
     "2026-12-11 11:48  M8: test validation passed",
     "2026-12-11 11:38  M8: test-writer (junior) attempt 2",
-    "2026-12-11 11:38  M8: test review: CHANGES",
-    "2026-12-11 11:37  M8: claude reviews the new test (final say)",
-    "2026-12-11 11:37  M8: codex first pass recommends CHANGES"
+    "2026-12-11 11:38  M8: test review: CHANGES"
   ],
   "first_pass_turn": 1
 }
