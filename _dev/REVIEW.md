@@ -31,3 +31,6 @@ Since R40, the off-diagonal White fixtures exercise the transpose in both `plane
 I couldn't run the suite myself, because every Python and Node command needed approval in this session. The result rests on the orchestrator's newest run (TESTRESULTS 22:19: 213 passed, 2 skipped, node 18 passed).
 
 Verdict: APPROVED. Nothing blocks the implementer. R44 and R45 are test-owner items, now in PROMISES, and R46 and R47 are optional.
+
+## Test ideas for later — M5 (from the test review, not blocking; for the test owner)
+none.

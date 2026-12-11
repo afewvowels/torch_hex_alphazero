@@ -28,6 +28,7 @@ the test doubles define nothing else.
 8. select_action at temperature 0 and by sampling.
 """
 
+import importlib.util
 import json
 import math
 import random
@@ -374,8 +375,10 @@ class _DummyNet(torch.nn.Module):
         self.register_buffer("fixed_logits", torch.tensor(logits, dtype=torch.float32))
         self.register_buffer("fixed_values", torch.tensor(values, dtype=torch.float32))
         self.calls = []
+        self.devices = []
 
     def forward(self, x):
+        self.devices.append(x.device.type)
         self.calls.append((x.detach().cpu().clone(), torch.is_grad_enabled()))
         assert x.shape[0] == self.fixed_logits.shape[0]
         return self.fixed_logits.clone(), self.fixed_values.clone()
@@ -441,6 +444,15 @@ def test_net_evaluator_one_no_grad_pass_masked_softmax_real_order():
     # Values unchanged (side to move's perspective, not negated or squashed).
     assert val.tolist() == [0.25, -0.625]
 
+    # SPEC's default device is CPU: the same evaluation without device=.
+    net2 = _DummyNet(logits, values)
+    pri2, val2 = _call_eval(NetEvaluator(net2), [s_black, s_white])
+    assert len(net2.calls) == 1 and net2.devices == ["cpu"]
+    _check_raw(pri2, val2, 2, n * n + 1)
+    np.testing.assert_allclose(pri2[0], real_b, rtol=0, atol=1e-6)
+    np.testing.assert_allclose(pri2[1], real_w, rtol=0, atol=1e-6)
+    assert val2.tolist() == [0.25, -0.625]
+
 
 # --- 2. search.json regenerates and replays -----------------------------------
 
@@ -466,6 +478,12 @@ def test_search_fixture_regenerates_byte_identical(tmp_path):
     assert proc.returncode == 0, proc.stderr
     assert out.exists(), "make_fixtures.py did not write tests/fixtures/search.json"
     assert out.read_bytes() == committed, "regenerated search.json differs from the committed one"
+    # SPEC names make_search(); check it exists in the (temp-tree) script
+    # without calling it, so nothing is written.
+    spec = importlib.util.spec_from_file_location("_m5_make_fixtures", tree / "scripts" / "make_fixtures.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert callable(getattr(mod, "make_search", None)), "scripts/make_fixtures.py has no make_search()"
 
 
 def test_search_fixture_replays_matches_oracle_and_covers():
@@ -609,7 +627,11 @@ def test_swap_backup_exact():
     assert float(res2.q) == 0.0
 
 
-def test_terminal_backup_exact():
+@pytest.mark.parametrize("lb", [1, 8])
+def test_terminal_backup_exact(lb):
+    # With leaf_batch 8 the outcome is the same: under virtual loss the forced
+    # move still scores -1 + 1.5*sqrt(2)/2 > 0 for the zero-prior moves, so
+    # every visit lands on the winning cell with q = 1 either way.
     for n, swap_rule, moves, win in WIN_IN_ONE:
         state = HexState.from_moves(n, swap_rule, moves)
         assert _immediate_wins(state) == [win]
@@ -623,7 +645,7 @@ def test_terminal_backup_exact():
 
         for sims in (1, 4):
             ev = _FnEvaluator(fn)
-            res = _search(ev, state, sims)
+            res = MCTS(ev, leaf_batch=lb).search(state, sims)
             expected = np.zeros(n * n + 1)
             expected[win] = sims
             assert np.array_equal(np.asarray(res.visits, dtype=np.float64), expected), (moves, sims)
@@ -760,6 +782,7 @@ def test_leaf_batch_8_collision_accounting_and_win_in_one():
         v = np.asarray(res.visits)
         assert v.sum() == 800
         assert v[win] > max(x for a, x in enumerate(v) if a != win), moves
+        assert float(res.q) > 0.9, moves
 
 
 # --- 7. root noise, SearchResult, terminal root -------------------------------------
@@ -780,8 +803,14 @@ def test_root_noise_is_seeded_dirichlet_mix():
     assert np.all(pa[~legal] == 0)
     assert pa.sum() == pytest.approx(1.0, abs=1e-12)
     eta = (pa - (1 - frac) * P) / frac  # the recovered noise vector
+    # SPEC says only "Dirichlet(alpha) (numpy rng)": accept Generator.dirichlet
+    # or the gamma-normalised draw from the same seeded generator.
     draw = np.random.default_rng(seed).dirichlet(np.full(k, alpha))
-    np.testing.assert_allclose(np.sort(eta[legal]), np.sort(draw), rtol=0, atol=1e-9)
+    g = np.random.default_rng(seed).gamma(alpha, size=k)
+    got = np.sort(eta[legal])
+    assert any(
+        np.allclose(got, np.sort(d), rtol=0, atol=1e-9) for d in (draw, g / g.sum())
+    ), (eta[legal], draw, g / g.sum())
     # The search itself used the noised priors: replay with the oracle from
     # res.priors at the root and stub priors below.
     v_noisy, q_noisy = _ref_search(state, 16, _stub_ref, root_priors=pa)
