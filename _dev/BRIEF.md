@@ -212,3 +212,7 @@ All milestones:
   - Window eviction keeps `n_games <= window_games` except for the single newest shard.
 - Depends on: M8
 
+## Promises due by M9 (from _dev/PROMISES.md)
+Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
+
+- [ ] M9: finish the original M4a generator test's temp-tree migration and verify checkout fixture bytes and mtimes stay unchanged across the original test (from R73 / M9)
