@@ -196,14 +196,18 @@
         "phase": "write_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "junior",
+      "agent_errors": 0,
+      "test_feedback": "PROBLEMS: no test file: write tests/milestones/test_M7.py (or web/test/M7.test.js for a JavaScript milestone)"
     },
     "M8": {
       "title": "Self-play and shards (single box) \u00b7 impl: junior \u00b7 tests: junior",
@@ -438,6 +442,8 @@
     }
   },
   "events": [
+    "2026-12-11 10:20  M7: test validation FAILED: PROBLEMS: no test file: write tests/milestones/test_M7.py (or web/test/M7.test.js for a JavaScript milestone)",
+    "2026-12-11 09:50  M7: test-writer (junior) attempt 1",
     "2026-12-11 09:50  M7: the test has no [M7] checks yet - the test-writer goes first",
     "2026-12-11 09:50  run started (M7 to M7)",
     "2026-12-11 09:49  M6: _dev compacted for the next milestone: REVIEW + STATUS 67 KB -> 58 KB (history in _dev/archive/)",
@@ -515,9 +521,7 @@
     "2026-12-10 22:45  M5: test-writer (claude) attempt 1",
     "2026-12-10 22:45  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
     "2026-12-10 22:45  M5: test review: CHANGES",
-    "2026-12-10 22:45  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
-    "2026-12-10 22:44  M5: codex reviews the new test (final say)",
-    "2026-12-10 22:44  M5: gemini first pass recommends APPROVED"
+    "2026-12-10 22:45  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it"
   ],
   "first_pass_turn": 1
 }

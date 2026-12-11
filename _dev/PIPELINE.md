@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 09:50
+**Updated:** 2026-12-11 10:20
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 10:20  M7: test validation FAILED: PROBLEMS: no test file: write tests/milestones/test_M7.py (or web/test/M7.test.js for a JavaScript milestone)
+- 2026-12-11 09:50  M7: test-writer (junior) attempt 1
 - 2026-12-11 09:50  M7: the test has no [M7] checks yet - the test-writer goes first
 - 2026-12-11 09:50  run started (M7 to M7)
 - 2026-12-11 09:49  M6: _dev compacted for the next milestone: REVIEW + STATUS 67 KB -> 58 KB (history in _dev/archive/)
@@ -123,5 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:45  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
 - 2026-12-10 22:45  M5: test review: CHANGES
 - 2026-12-10 22:45  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:44  M5: codex reviews the new test (final say)
-- 2026-12-10 22:44  M5: gemini first pass recommends APPROVED
