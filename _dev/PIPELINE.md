@@ -2,13 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** paused: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-ns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
-
-The test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.
-
-**What. Needs you; resume with --retry.  
-**Updated:** 2026-12-11 16:24
+**Status:** running  
+**Updated:** 2026-12-11 17:36
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -26,7 +21,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M8 Self-play and shards (single box) · impl | done | 2 | 2 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
 | M9 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed) |
 | M10a Held-out solver positions and solver acc | done | 2 | 1 | 0 | RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed) |
-| M10b Local launcher and benchmark script · im | write_test | 0 | 0 | 0 |  |
+| M10b Local launcher and benchmark script · im | review_test | 0 | 0 | 0 |  |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
 | M11 ONNX export and parity · impl: claude ·  | implement | 0 | 0 | 0 |  |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
@@ -46,6 +41,9 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 17:36  M10b: its test was written but never approved - reviewing it before the build starts
+- 2026-12-11 17:36  run started (M10b to M10b)
+- 2026-12-11 17:36  M10b: --retry: counters reset, starting again with the junior
 - 2026-12-11 16:24  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
 ns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
 
@@ -128,6 +126,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 11:50  M8: test validation passed
 - 2026-12-11 11:49  M8: test-writer (codex) attempt 3
 - 2026-12-11 11:49  M8: test-writer used 2 tries - escalating to codex
-- 2026-12-11 11:49  M8: test review: CHANGES
-- 2026-12-11 11:49  M8: claude reviews the new test (final say)
-- 2026-12-11 11:49  M8: codex first pass recommends CHANGES
