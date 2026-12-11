@@ -184,7 +184,7 @@
     },
     "M7": {
       "title": "Network \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -193,10 +193,10 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 1,
+          "test_attempts": 2,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
@@ -204,10 +204,10 @@
           "verdict_misses": 0
         }
       },
-      "test_attempts": 1,
+      "test_attempts": 2,
       "test_author": "junior",
       "agent_errors": 0,
-      "test_feedback": "PROBLEMS: no test file: write tests/milestones/test_M7.py (or web/test/M7.test.js for a JavaScript milestone)"
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M7.py` before M7 is built: exit 1\nE       ModuleNotFoundError: No module named 'hexaz.model'\ntests/milestones/test_M7.py:143: ModuleNotFoundError\n______ test_untrained_net_evaluator_priors_sum_to_one_and_zero_on_illegal ______\n    def test_untrained_net_evaluator_priors_sum_to_one_and_zero_on_illegal():\n        from hexaz.mcts import NetEvaluator\n>       from hexaz.model import make_net\nE       ModuleNotFoundError: No module named 'hexaz.model'\ntests/milestones/test_M7.py:188: ModuleNotFoundError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M7.py::test_same_weights_give_fixed_shapes_for_n_4_7_11_and_values_in_range\nFAILED tests/milestones/test_M7.py::test_default_net_under_600k_params_and_hex4_tiny_under_60k\nFAILED tests/milestones/test_M7.py::test_save_then_load_gives_identical_outputs_and_leaves_no_tmp_files\nFAILED tests/milestones/test_M7.py::test_checkpoint_keys_are_exactly_the_six_and_ledger_round_trips\nFAILED tests/milestones/test_M7.py::test_untrained_net_evaluator_priors_sum_to_one_and_zero_on_illegal\n5 failed, 4 passed in 1.58s"
     },
     "M8": {
       "title": "Self-play and shards (single box) \u00b7 impl: junior \u00b7 tests: junior",
@@ -442,6 +442,8 @@
     }
   },
   "events": [
+    "2026-12-11 10:28  M7: test validation passed",
+    "2026-12-11 10:20  M7: test-writer (junior) attempt 2",
     "2026-12-11 10:20  M7: test validation FAILED: PROBLEMS: no test file: write tests/milestones/test_M7.py (or web/test/M7.test.js for a JavaScript milestone)",
     "2026-12-11 09:50  M7: test-writer (junior) attempt 1",
     "2026-12-11 09:50  M7: the test has no [M7] checks yet - the test-writer goes first",
@@ -519,9 +521,7 @@
     "2026-12-10 22:46  M5: test validation passed",
     "2026-12-10 22:46  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
     "2026-12-10 22:45  M5: test-writer (claude) attempt 1",
-    "2026-12-10 22:45  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
-    "2026-12-10 22:45  M5: test review: CHANGES",
-    "2026-12-10 22:45  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it"
+    "2026-12-10 22:45  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)"
   ],
   "first_pass_turn": 1
 }
