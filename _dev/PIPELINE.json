@@ -1,7 +1,7 @@
 {
   "mod": "torch_hex_alphazero",
   "started": "2026-12-10 16:11",
-  "status": "running",
+  "status": "idle",
   "note": "",
   "order": [
     "M0",
@@ -192,18 +192,6 @@
       "base_commit": "5bbe2fd82e91e85259b3971005312597e141a372",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 3,
-          "test_esc_tries": 1,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 3,
       "test_author": "codex",
       "agent_errors": 0,
@@ -446,6 +434,7 @@
     }
   },
   "events": [
+    "2026-12-11 11:07  finished the requested range (M7 to M7)",
     "2026-12-11 11:07  M7: _dev compacted for the next milestone: REVIEW + STATUS 70 KB -> 65 KB (history in _dev/archive/)",
     "2026-12-11 11:07  M7: VERDICT APPROVED",
     "2026-12-11 11:05  M7: codex first pass recommends CHANGES",
@@ -524,8 +513,7 @@
     "2026-12-11 00:28  M5: --retry: counters reset, starting again with the junior",
     "2026-12-10 22:58  PAUSED: M5: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n- **Blocking grading bug \u2014 per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle\u2019s values. They never obser. Needs you; resume with --retry.",
     "2026-12-10 22:58  M5: test review: CHANGES",
-    "2026-12-10 22:57  M5: codex reviews the new test",
-    "2026-12-10 22:57  M5: test validation passed"
+    "2026-12-10 22:57  M5: codex reviews the new test"
   ],
   "first_pass_turn": 1
 }

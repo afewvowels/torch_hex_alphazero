@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** idle  
 **Updated:** 2026-12-11 11:07
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 11:07  finished the requested range (M7 to M7)
 - 2026-12-11 11:07  M7: _dev compacted for the next milestone: REVIEW + STATUS 70 KB -> 65 KB (history in _dev/archive/)
 - 2026-12-11 11:07  M7: VERDICT APPROVED
 - 2026-12-11 11:05  M7: codex first pass recommends CHANGES
@@ -124,4 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - **Blocking grading bug — per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle’s values. They never obser. Needs you; resume with --retry.
 - 2026-12-10 22:58  M5: test review: CHANGES
 - 2026-12-10 22:57  M5: codex reviews the new test
-- 2026-12-10 22:57  M5: test validation passed
