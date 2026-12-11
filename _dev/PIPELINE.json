@@ -1,8 +1,8 @@
 {
   "mod": "torch_hex_alphazero",
   "started": "2026-12-10 16:11",
-  "status": "running",
-  "note": "",
+  "status": "paused",
+  "note": "M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\nns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.\n\n**What. Needs you; resume with --retry.",
   "order": [
     "M0",
     "M1",
@@ -168,18 +168,6 @@
       "test_by_tag": false,
       "owner": "",
       "esc_fixes": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_ready": true
     },
     "M7": {
@@ -192,18 +180,6 @@
       "base_commit": "5bbe2fd82e91e85259b3971005312597e141a372",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 3,
-          "test_esc_tries": 1,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 3,
       "test_author": "codex",
       "agent_errors": 0,
@@ -226,18 +202,6 @@
         "junior changed `_dev/REVIEW.md`, which isn't theirs to edit - restored it"
       ],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 2,
-          "test_attempts": 3,
-          "test_esc_tries": 1,
-          "review_rounds": 1,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 3,
       "test_author": "codex",
       "agent_errors": 0,
@@ -259,18 +223,6 @@
         "junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M4a.py` - restored it (tests and WORKFLOW are read only)"
       ],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 1,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_escalated": true,
       "test_by_tag": true,
       "test_attempts": 1,
@@ -293,18 +245,6 @@
         "junior changed `_dev/REVIEW.md`, which isn't theirs to edit - restored it"
       ],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 2,
-          "test_attempts": 2,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 2,
       "test_author": "junior",
       "agent_errors": 0,
@@ -322,22 +262,10 @@
       "base_commit": "194c63408fa4dcdf81de513b8f7dfe1b26274c63",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "write_test",
-        "counters": {
-          "attempts": 0,
-          "test_attempts": 2,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_escalated": true,
       "test_by_tag": true,
-      "test_attempts": 2,
-      "test_esc_tries": 2,
+      "test_attempts": 3,
+      "test_esc_tries": 3,
       "test_author": "claude",
       "agent_errors": 0,
       "test_feedback": "The test reviewer asked for changes (this list is final):\nns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.\n\n**What's done from last round's list**\n- R79 (restart must not replay the first batch) is done right: a fresh trainer at step 0 and one restarted at step 5 record their first `HexNet.forward` batches, and the test requires them to differ.\n- The benchmark command-line test is done: it runs a copy of the script in a temp tree twice, then checks stdout, that `platform.node()` is in `BENCH.md`, that the file grew, and that the checkout's `BENCH.md` bytes and mtime are unchanged.\n- The cleanup fixture is done (`test_M10b.py:169`). The failure-naming check exists but is wrong (item 2 below).\n\n**Must change**\n1. **The launcher command-line test still loads the checkout's script** (`test_M10b.py:568`, `_load_script(\"run_local\")`). Last round asked for a copy. `main()` may resolve `runs/<run>` from `__file__`, which points into the checkout. The current cleanup only removes an empty `REPO/runs/smoke`, so a launcher that also creates `logs/` there leaves files behind. Fix: copy `scripts/run_local.py` to `tmp_path/tree/scripts/` and load it with `_load_script(\"run_local\", copy)`. Keep the other assertions as they are.\n2. **The \"name the failed child\" check rejects correct output** (`test_M10b.py:442`). For the trainer case it accepts only `\\b0\\b` or the fake's log path. A message like `trainer exited with status 1` names the child but fails. Fix: in the trainer case also accept `trainer` (case-insensitive). Keep the index or command check for the worker case.\n3. **The slow real launch requires a non-empty `0.log`** (`test_M10b.py:562`). The trainer only writes through `_LOG.warning` (`hexaz/train.py:171`) and never sets up logging, so a successful run leaves `0.log` empty. Fix: delete that assertion and keep the `is_file()` checks.\n\n**Dropped from Codex's list**\n- **R73/R80 (the `test_M4a.py` edit).** This is real, but the test-writer can't fix it. The pipeline log shows the lane guard restored their `test_M4a.py` edit (`PIPELINE.md:48`). Asking again would loop. You or the orchestrator need to make that edit. Meanwhile, `PROMISES.md` has the R73 and R80 lines ticked even though `test_M4a.py:86` still calls `_run_script(REPO)`. Untick them until the edit is in.\n\n**Other checks**\n- **Coverage:** all nine SPEC acceptance checks have tests, and the slow real launch is correctly marked slow.\n- **Fairness:** the test uses no private helpers, and the timing limits are generous.\n- **Safety:** apart from item 1, it writes only to temp trees and checks the checkout is untouched.\n- **Speed:** the pre-build run took 12.5 s.\n\n**Later:**\n- The benchmark append check (`sizes[1] > sizes[0]`) also passes if the script rewrites the file with longer content. Require the second run's file to start with the first run's bytes.\n\nVERDICT: CHANGES\n\n",
@@ -532,6 +460,7 @@
     }
   },
   "events": [
+    "2026-12-11 16:24  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\nns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.\n\n**What. Needs you; resume with --retry.",
     "2026-12-11 16:24  M10b: test review: CHANGES",
     "2026-12-11 16:23  M10b: claude reviews the new test (final say)",
     "2026-12-11 16:23  M10b: codex first pass recommends CHANGES",
@@ -610,8 +539,7 @@
     "2026-12-11 11:49  M8: test-writer used 2 tries - escalating to codex",
     "2026-12-11 11:49  M8: test review: CHANGES",
     "2026-12-11 11:49  M8: claude reviews the new test (final say)",
-    "2026-12-11 11:49  M8: codex first pass recommends CHANGES",
-    "2026-12-11 11:48  M8: codex reviews the new test (first pass)"
+    "2026-12-11 11:49  M8: codex first pass recommends CHANGES"
   ],
   "first_pass_turn": 1
 }

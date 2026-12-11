@@ -2,7 +2,12 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** paused: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+ns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
+
+The test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.
+
+**What. Needs you; resume with --retry.  
 **Updated:** 2026-12-11 16:24
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -41,6 +46,12 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 16:24  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+ns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
+
+The test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.
+
+**What. Needs you; resume with --retry.
 - 2026-12-11 16:24  M10b: test review: CHANGES
 - 2026-12-11 16:23  M10b: claude reviews the new test (final say)
 - 2026-12-11 16:23  M10b: codex first pass recommends CHANGES
@@ -120,4 +131,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 11:49  M8: test review: CHANGES
 - 2026-12-11 11:49  M8: claude reviews the new test (final say)
 - 2026-12-11 11:49  M8: codex first pass recommends CHANGES
-- 2026-12-11 11:48  M8: codex reviews the new test (first pass)
