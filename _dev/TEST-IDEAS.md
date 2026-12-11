@@ -19,3 +19,6 @@ none.
 ## Test ideas for later — M8 (from the test review, not blocking; for the test owner)
 - (carried over) Codex's earlier "Later" point stays deferred, as last round decided.
 
+## Test ideas for later — M10a (from the test review, not blocking; for the test owner)
+- A generator that ignores `--seed` would pass. Add a check that two different seeds give different output.
+
