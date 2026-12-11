@@ -249,7 +249,7 @@
     },
     "M9": {
       "title": "Trainer with exactly-once ingest and resume \u00b7 impl: codex \u00b7 tests: codex",
-      "phase": "review_test",
+      "phase": "implement",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -258,7 +258,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "implement",
         "counters": {
           "attempts": 0,
           "test_attempts": 1,
@@ -275,7 +275,9 @@
       "test_esc_tries": 1,
       "test_author": "codex",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M9.py` before M9 is built: exit 1\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M9.py::test_step_zero_publication_and_recovery[fresh]\nFAILED tests/milestones/test_M9.py::test_step_zero_publication_and_recovery[orphan-restart]\nFAILED tests/milestones/test_M9.py::test_ingest_counts_games_orders_shards_and_skips_rejected\nFAILED tests/milestones/test_M9.py::test_crash_before_commit_rolls_back_weights_log_and_ingestion\nFAILED tests/milestones/test_M9.py::test_crash_after_commit_recovers_ledger_and_repairs_stale_mirror\nFAILED tests/milestones/test_M9.py::test_replay_restore_readds_only_the_window_in_ingest_order\nFAILED tests/milestones/test_M9.py::test_stop_at_committed_step_does_not_publish_again[fresh-publication]\nFAILED tests/milestones/test_M9.py::test_stop_at_committed_step_does_not_publish_again[later-save]\nFAILED tests/milestones/test_M9.py::test_cli_absolute_max_steps_and_config_identity\nFAILED tests/milestones/test_M9.py::test_training_waits_for_minimum_and_caps_steps_across_resume\nFAILED tests/milestones/test_M9.py::test_save_publishes_checkpoint_then_pointer_then_mirror_and_preserves_history\nFAILED tests/milestones/test_M9.py::test_masked_loss_matches_hand_calculation_and_training_overfits_hex4_tiny\nFAILED tests/milestones/test_M9.py::test_window_evicts_whole_oldest_shards_and_retains_oversize_newest\n13 failed, 4 passed in 1.79s"
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M9.py` before M9 is built: exit 1\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M9.py::test_step_zero_publication_and_recovery[fresh]\nFAILED tests/milestones/test_M9.py::test_step_zero_publication_and_recovery[orphan-restart]\nFAILED tests/milestones/test_M9.py::test_ingest_counts_games_orders_shards_and_skips_rejected\nFAILED tests/milestones/test_M9.py::test_crash_before_commit_rolls_back_weights_log_and_ingestion\nFAILED tests/milestones/test_M9.py::test_crash_after_commit_recovers_ledger_and_repairs_stale_mirror\nFAILED tests/milestones/test_M9.py::test_replay_restore_readds_only_the_window_in_ingest_order\nFAILED tests/milestones/test_M9.py::test_stop_at_committed_step_does_not_publish_again[fresh-publication]\nFAILED tests/milestones/test_M9.py::test_stop_at_committed_step_does_not_publish_again[later-save]\nFAILED tests/milestones/test_M9.py::test_cli_absolute_max_steps_and_config_identity\nFAILED tests/milestones/test_M9.py::test_training_waits_for_minimum_and_caps_steps_across_resume\nFAILED tests/milestones/test_M9.py::test_save_publishes_checkpoint_then_pointer_then_mirror_and_preserves_history\nFAILED tests/milestones/test_M9.py::test_masked_loss_matches_hand_calculation_and_training_overfits_hex4_tiny\nFAILED tests/milestones/test_M9.py::test_window_evicts_whole_oldest_shards_and_retains_oversize_newest\n13 failed, 4 passed in 1.79s",
+      "test_ready": true,
+      "test_asked": ""
     },
     "M10a": {
       "title": "Held-out solver positions and solver accuracy \u00b7 impl: junior \u00b7 tests: junior",
@@ -488,6 +490,7 @@
     }
   },
   "events": [
+    "2026-12-11 13:16  M9: test approved - the implementer starts",
     "2026-12-11 13:14  M9: claude reviews the new test",
     "2026-12-11 13:14  M9: test validation passed",
     "2026-12-11 13:09  M9: test-writer (codex) attempt 1",
@@ -566,8 +569,7 @@
     "2026-12-11 01:13  PAUSED: M6: the test-writer and codex couldn't produce a valid test. Last problems: PROBLEMS: every test already passes before M6 is built, so they don't test anything\n`tests/milestones/test_M6.py` before M6 is built: exit 0 (it must fail now).\n..........                                                               [100%]\n10 passed in 6.14s. Needs you; resume with --retry.",
     "2026-12-11 01:13  M6: test validation FAILED: PROBLEMS: every test already passes before M6 is built, so they don't test anything",
     "2026-12-11 01:11  M6: test-writer (codex) attempt 3",
-    "2026-12-11 01:10  M6: test validation FAILED: PROBLEMS: every test already passes before M6 is built, so they don't test anything",
-    "2026-12-11 01:08  M6: test-writer (codex) attempt 2"
+    "2026-12-11 01:10  M6: test validation FAILED: PROBLEMS: every test already passes before M6 is built, so they don't test anything"
   ],
   "first_pass_turn": 1
 }
