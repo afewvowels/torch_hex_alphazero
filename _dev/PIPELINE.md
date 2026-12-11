@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 09:49
+**Updated:** 2026-12-11 09:50
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -17,7 +17,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M4b JS rules port · impl: junior · tests: ju | done | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
 | M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed) |
-| M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
+| M7 Network · impl: junior · tests: junior | write_test | 0 | 0 | 0 |  |
 | M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
 | M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 09:50  M7: the test has no [M7] checks yet - the test-writer goes first
+- 2026-12-11 09:50  run started (M7 to M7)
 - 2026-12-11 09:49  M6: _dev compacted for the next milestone: REVIEW + STATUS 67 KB -> 58 KB (history in _dev/archive/)
 - 2026-12-11 09:49  M6: VERDICT APPROVED
 - 2026-12-11 09:47  M6: codex first pass recommends CHANGES
@@ -123,5 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:45  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
 - 2026-12-10 22:44  M5: codex reviews the new test (final say)
 - 2026-12-10 22:44  M5: gemini first pass recommends APPROVED
-- 2026-12-10 22:44  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:43  M5: gemini reviews the new test (first pass)
