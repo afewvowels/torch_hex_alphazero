@@ -206,10 +206,3 @@ All milestones:
   - `build_commands` gives the exact lists above. `bench` on `hex4_tiny` with `games=1`, `leaf_batches=[1, 4]` returns one dict per leaf batch with a positive `games_per_hour_per_core`.
 - Depends on: M9
 
-## Promises due by M10b (from _dev/PROMISES.md)
-Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
-
-- [ ] M9: finish the original M4a generator test's temp-tree migration and verify checkout fixture bytes and mtimes stay unchanged across the original test (from R73 / M9)
-- [ ] M10a (user/Claude, grader edit): cut `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` down to fresh temp-tree runs only (no `_run_script(REPO)`), keeping the committed-bytes comparison, the empty foreign cwd, and checkout fixture bytes and mtimes unchanged; closes the open `M9:` R73 line, which implementers can't edit (from R73 / M9)
-- [ ] M10b: R79 — seed the `Trainer.__init__` sampling RNG with `default_rng([cfg["seed"], self.step])` (or equivalent) so frequent restarts do not replay the same index/rotation sequence from the beginning; out of M10a scope, deferred by the M10a implementer (from R79 / M9)
-- [ ] M10b (user, grader edit): still open from R73/R80. Edit `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` to use fresh temp-tree runs only (no `_run_script(REPO)`, and a copied generator for the foreign-cwd run). Keep the committed-bytes comparison and the empty foreign cwd, and assert the checkout fixture bytes and `mtime_ns` are unchanged. Then tick the `M9:` R73 and `M10a (user/Claude, grader edit)` lines (from R80 / M10a)
