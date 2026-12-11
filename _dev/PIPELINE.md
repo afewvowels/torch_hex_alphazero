@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 13:14  M9: claude reviews the new test
 - 2026-12-11 13:14  M9: test validation passed
 - 2026-12-11 13:09  M9: test-writer (codex) attempt 1
 - 2026-12-11 13:09  M9: SPEC says codex writes this test
@@ -123,4 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 01:11  M6: test-writer (codex) attempt 3
 - 2026-12-11 01:10  M6: test validation FAILED: PROBLEMS: every test already passes before M6 is built, so they don't test anything
 - 2026-12-11 01:08  M6: test-writer (codex) attempt 2
-- 2026-12-11 01:08  M6: test-writer used 1 tries - escalating to codex
