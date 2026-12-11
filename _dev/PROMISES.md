@@ -25,3 +25,4 @@ Rules:
 - [x] M7 (tests): `web/test/M6.test.js`: search the forced last cell on 2x2 after `[0, 2, 1]` with a recording evaluator that throws on terminal states. Assert exactly one evaluator call (the root), visits[3] = sims, and q = +1 (from R56 / M6)
 - [x] M7 (tests): `tests/milestones/test_M4a.py::_run_script`: run the generator in fresh temp-tree copies, never in the checkout. Assert that the foreign cwd stays empty and that the checkout's fixture bytes and mtimes (games, encode and search) are unchanged. The R38 clause of the M6 carry-over was ticked before this was done (from R58 / M6)
 - [x] M6 (tests): `test_M5.py::test_leaf_batch_8_collision_accounting_and_win_in_one` should compare the implementation's live per-edge N/W (capture the root, e.g. by wrapping `hexaz.mcts._Node`) with `_edges_from_leaves`, and assert that every `VL` is 0 and no node is `pending` after the search (from R50 / M5)
+- [ ] M8 (tests): none. (from the M7 test review)

@@ -34,3 +34,6 @@ The M6 lines for R44/R45 and R38 were ticked before the work landed. I can't unt
 **Test run.** I couldn't run the test command in this session: every Python and Node command needed approval. The result rests on the orchestrator's run (TESTRESULTS 09:45: `RESULT: M6 PASSED`, 248 passed, 1 skipped, node 36 passed) and on Codex's independent run (exit 0). I checked R57's behaviour by reading `hex.js`, not by running it.
 
 Verdict: APPROVED. The JS MCTS is correct, both due implementer promises are done, and R55–R58 are test-owner work, now in PROMISES as `M7 (tests)`. R59 is optional.
+
+## Test ideas for later — M7 (from the test review, not blocking; for the test owner)
+none.
