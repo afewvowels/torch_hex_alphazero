@@ -1,6 +1,70 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 13:08 M8-r2-claude: RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed)
+```
+  ...
+# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+  ---
+  duration_ms: 0.770788
+  ...
+# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
+ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
+  ---
+  duration_ms: 1.289159
+  ...
+# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
+ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
+  ---
+  duration_ms: 1.581968
+  ...
+# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
+ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
+  ---
+  duration_ms: 1.706642
+  ...
+# Subtest: search: shouldStop before the first sim stops with zero visits
+ok 31 - search: shouldStop before the first sim stops with zero visits
+  ---
+  duration_ms: 1.151315
+  ...
+# Subtest: search: onProgress fires at the default interval of 16
+ok 32 - search: onProgress fires at the default interval of 16
+  ---
+  duration_ms: 8.619214
+  ...
+# Subtest: selectAction: ties go to the lowest index; bad inputs throw
+ok 33 - selectAction: ties go to the lowest index; bad inputs throw
+  ---
+  duration_ms: 0.439815
+  ...
+# Subtest: selectAction: sampling never lands on a zero-visit action
+ok 34 - selectAction: sampling never lands on a zero-visit action
+  ---
+  duration_ms: 5.655305
+  ...
+# Subtest: search: with the swap rule the SWAP edge is descended and backed up
+ok 35 - search: with the swap rule the SWAP edge is descended and backed up
+  ---
+  duration_ms: 0.849809
+  ...
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 36 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 6.325258
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 243.38613
+```
+
 ## 2026-12-11 13:04 M8-a2-junior-fix: RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed)
 ```
   ...

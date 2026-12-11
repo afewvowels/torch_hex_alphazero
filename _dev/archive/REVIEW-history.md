@@ -3164,3 +3164,13 @@ Independent required suite run exited 0 with 309 pytest passes, 1 skip and all 5
 
 VERDICT: CHANGES
 
+
+<!-- first-pass reviews of M8, superseded by the final review -->
+## Codex — 2026-12-11 — after M8 (first pass)
+
+The R65 implementation checks STOP throughout the checkpoint poll and retry backoffs, and leaves a pending shard in the outbox when a push retry is interrupted. I verified the R70 checkpoint refresh and R71 directory creation paths. No open promise is due by M8. The R70 promise still shows an open M13b checkbox in this checkout, although the implementation has landed.
+
+- **R72 (test, for Claude).** The retry tests in `tests/test_selfplay.py::test_worker_main_stop_during_latest_retry_makes_no_second_attempt`, `test_worker_main_stop_during_fetch_retry_makes_no_second_attempt`, and `test_worker_main_stop_during_push_retry_keeps_shard_in_outbox` all use `_StopOnFirstRetry._attempt` to create STOP before the transport raises. That exercises a STOP file already present when backoff starts. I ran those three tests and the checkpoint-poll test against an in-memory variant of `hexaz/selfplay.py::worker_main` that checked STOP once at retry entry and then used an uninterrupted sleep. All four passed. An operator who stops the worker after backoff starts would still wait out the retry and trigger another transport call in that variant. Synchronize STOP creation with the first sleep inside the backoff at each endpoint. Assert prompt return before the full retry interval, no second transport attempt, and unchanged pending shard bytes for push. This is the outstanding test requirement from R65.
+
+The specified full command exited 0 with 316 pytest passes, one skip, and five passing Node test files. The Node runner here reports file totals. Recommendation is **CHANGES** for R72.
+
