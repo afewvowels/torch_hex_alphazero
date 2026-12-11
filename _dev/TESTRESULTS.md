@@ -1,6 +1,70 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 00:47 M5-a2-claude: RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed)
+```
+  ...
+# Subtest: hand-worked White-to-move state: planes, mask and canonical maps
+ok 9 - hand-worked White-to-move state: planes, mask and canonical maps
+  ---
+  duration_ms: 0.630232
+  ...
+# Subtest: diagonal swap keeps the cell; off-diagonal swap moves the stone
+ok 10 - diagonal swap keeps the cell; off-diagonal swap moves the stone
+  ---
+  duration_ms: 0.590094
+  ...
+# Subtest: rule planes follow the rule and the swap availability
+ok 11 - rule planes follow the rule and the swap availability
+  ---
+  duration_ms: 0.460707
+  ...
+# Subtest: rot180Action is an involution over every action, SWAP fixed
+ok 12 - rot180Action is an involution over every action, SWAP fixed
+  ---
+  duration_ms: 0.600531
+  ...
+# Subtest: the constructor accepts 2 and 13 and rejects everything else
+ok 13 - the constructor accepts 2 and 13 and rejects everything else
+  ---
+  duration_ms: 0.793382
+  ...
+# Subtest: play and rot180Action reject non-integer and out-of-range actions
+ok 14 - play and rot180Action reject non-integer and out-of-range actions
+  ---
+  duration_ms: 0.62958
+  ...
+# Subtest: decodePolicy rejects vectors of the wrong length
+ok 15 - decodePolicy rejects vectors of the wrong length
+  ---
+  duration_ms: 0.683433
+  ...
+# Subtest: mutating a played state cannot reach the original
+ok 16 - mutating a played state cannot reach the original
+  ---
+  duration_ms: 1.928492
+  ...
+# Subtest: NEIGHBOR_OFFSETS is the fixed SPEC 2.3 order
+ok 17 - NEIGHBOR_OFFSETS is the fixed SPEC 2.3 order
+  ---
+  duration_ms: 0.35647
+  ...
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 18 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 7.894681
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.54113
+```
+
 ## 2026-12-11 00:44 M5-a1-claude: RESULT: M5 FAILED (1 failed, 236 passed, 2 skipped)
 ```
 ..................................................F..................... [ 30%]
