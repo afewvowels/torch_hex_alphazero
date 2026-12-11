@@ -1,7 +1,7 @@
 {
   "mod": "torch_hex_alphazero",
   "started": "2026-12-10 16:11",
-  "status": "running",
+  "status": "idle",
   "note": "",
   "order": [
     "M0",
@@ -525,22 +525,11 @@
       "test_attempts": 0,
       "test_esc_tries": 0,
       "esc_fixes": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "agent_errors": 0
     }
   },
   "events": [
+    "2026-12-11 18:19  finished the requested range (M45 to M45)",
     "2026-12-11 18:19  M45: _dev compacted for the next milestone: REVIEW + STATUS 29 KB -> 11 KB (history in _dev/archive/)",
     "2026-12-11 18:19  M45: VERDICT APPROVED",
     "2026-12-11 18:14  M45: codex first pass recommends CHANGES",
@@ -619,8 +608,7 @@
     "2026-12-11 11:49  M8: codex first pass recommends CHANGES",
     "2026-12-11 11:48  M8: codex reviews the new test (first pass)",
     "2026-12-11 11:48  M8: test validation passed",
-    "2026-12-11 11:38  M8: test-writer (junior) attempt 2",
-    "2026-12-11 11:38  M8: test review: CHANGES"
+    "2026-12-11 11:38  M8: test-writer (junior) attempt 2"
   ],
   "first_pass_turn": 1
 }

@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** idle  
 **Updated:** 2026-12-11 18:19
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -42,6 +42,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | done | 1 | 1 | 0 | RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed) |
 
 ## Events (newest first)
+- 2026-12-11 18:19  finished the requested range (M45 to M45)
 - 2026-12-11 18:19  M45: _dev compacted for the next milestone: REVIEW + STATUS 29 KB -> 11 KB (history in _dev/archive/)
 - 2026-12-11 18:19  M45: VERDICT APPROVED
 - 2026-12-11 18:14  M45: codex first pass recommends CHANGES
@@ -121,4 +122,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 11:48  M8: codex reviews the new test (first pass)
 - 2026-12-11 11:48  M8: test validation passed
 - 2026-12-11 11:38  M8: test-writer (junior) attempt 2
-- 2026-12-11 11:38  M8: test review: CHANGES
