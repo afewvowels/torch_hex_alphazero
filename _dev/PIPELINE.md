@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** idle  
 **Updated:** 2026-12-11 00:53
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 00:53  finished the requested range (M5 to M5)
 - 2026-12-11 00:53  M5: _dev compacted for the next milestone: REVIEW + STATUS 61 KB -> 57 KB (history in _dev/archive/)
 - 2026-12-11 00:53  M5: VERDICT APPROVED
 - 2026-12-11 00:53  M5: kept 1 open first-pass item(s) in REVIEW.md
@@ -121,4 +122,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:29  M5: test validation passed
 - 2026-12-10 22:29  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
 - 2026-12-10 22:23  M5: test-writer (claude) attempt 1
-- 2026-12-10 22:23  M5: SPEC says claude writes this test
