@@ -185,10 +185,10 @@
     "M7": {
       "title": "Network \u00b7 impl: junior \u00b7 tests: junior",
       "phase": "implement",
-      "attempts": 0,
+      "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
-      "last_ftest": "",
+      "last_ftest": "RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed)",
       "base_commit": "5bbe2fd82e91e85259b3971005312597e141a372",
       "lane_notes": [],
       "verdict_misses": 0,
@@ -446,6 +446,8 @@
     }
   },
   "events": [
+    "2026-12-11 11:02  M7: junior exited 0; orchestrator ftest -> RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed)",
+    "2026-12-11 10:32  M7: junior attempt 1/3",
     "2026-12-11 10:32  M7: test approved - the implementer starts",
     "2026-12-11 10:32  M7: 1 test idea(s) from the review became promises for M8's test-writer",
     "2026-12-11 10:31  M7: claude reviews the new test",
@@ -523,9 +525,7 @@
     "2026-12-10 22:55  M5: test-writer (claude) attempt 2",
     "2026-12-10 22:55  M5: test review: CHANGES",
     "2026-12-10 22:54  M5: codex reviews the new test",
-    "2026-12-10 22:54  M5: test validation passed",
-    "2026-12-10 22:53  M5: test-writer (claude) attempt 1",
-    "2026-12-10 22:53  M5: test review: CHANGES"
+    "2026-12-10 22:54  M5: test validation passed"
   ],
   "first_pass_turn": 1
 }

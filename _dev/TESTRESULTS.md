@@ -1,6 +1,70 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 11:02 M7-a1-junior: RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed)
+```
+  ...
+# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+  ---
+  duration_ms: 0.911712
+  ...
+# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
+ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
+  ---
+  duration_ms: 1.281565
+  ...
+# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
+ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
+  ---
+  duration_ms: 1.441853
+  ...
+# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
+ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
+  ---
+  duration_ms: 2.360295
+  ...
+# Subtest: search: shouldStop before the first sim stops with zero visits
+ok 31 - search: shouldStop before the first sim stops with zero visits
+  ---
+  duration_ms: 0.280348
+  ...
+# Subtest: search: onProgress fires at the default interval of 16
+ok 32 - search: onProgress fires at the default interval of 16
+  ---
+  duration_ms: 8.31162
+  ...
+# Subtest: selectAction: ties go to the lowest index; bad inputs throw
+ok 33 - selectAction: ties go to the lowest index; bad inputs throw
+  ---
+  duration_ms: 0.504325
+  ...
+# Subtest: selectAction: sampling never lands on a zero-visit action
+ok 34 - selectAction: sampling never lands on a zero-visit action
+  ---
+  duration_ms: 6.297594
+  ...
+# Subtest: search: with the swap rule the SWAP edge is descended and backed up
+ok 35 - search: with the swap rule the SWAP edge is descended and backed up
+  ---
+  duration_ms: 0.861897
+  ...
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 36 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 6.65095
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 236.699077
+```
+
 ## 2026-12-11 09:49 M6-r1-claude: RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed)
 ```
   ...
