@@ -2,9 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** paused: M5: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-- **Blocking grading bug — per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle’s values. They never obser. Needs you; resume with --retry.  
-**Updated:** 2026-12-10 22:58
+**Status:** running  
+**Updated:** 2026-12-11 00:28
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -16,7 +15,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M3 Exact solver (≤ 4x4) · impl: junior · te | done | 1 | 2 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
 | M4a Rules fixtures (games, encode) · impl: j | done | 3 | 4 | 0 | RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | done | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
-| M5 Python MCTS and the search fixture · imp | write_test | 0 | 0 | 0 |  |
+| M5 Python MCTS and the search fixture · imp | review_test | 0 | 0 | 0 |  |
 | M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
@@ -42,6 +41,9 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 00:28  M5: its test was written but never approved - reviewing it before the build starts
+- 2026-12-11 00:28  run started (M5 to M5)
+- 2026-12-11 00:28  M5: --retry: counters reset, starting again with the junior
 - 2026-12-10 22:58  PAUSED: M5: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
 - **Blocking grading bug — per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle’s values. They never obser. Needs you; resume with --retry.
 - 2026-12-10 22:58  M5: test review: CHANGES
@@ -120,6 +122,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:07  M4b: test review: CHANGES
 - 2026-12-10 22:07  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
 - 2026-12-10 22:07  M4b: claude reviews the new test (final say)
-- 2026-12-10 22:07  M4b: codex first pass recommends CHANGES
-- 2026-12-10 22:07  M4b: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:06  M4b: codex reviews the new test (first pass)
