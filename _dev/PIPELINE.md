@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 11:50  M8: test approved - the implementer starts
 - 2026-12-11 11:50  M8: 1 test idea(s) from the review became promises for M9's test-writer
 - 2026-12-11 11:50  M8: claude reviews the new test
 - 2026-12-11 11:50  M8: test validation passed
@@ -123,4 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M4a.py` - restored it (tests and WORKFLOW are read only)
 - 2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M3.py` - restored it (tests and WORKFLOW are read only)
 - 2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M2.py` - restored it (tests and WORKFLOW are read only)
-- 2026-12-11 00:33  M5: claude attempt 1/3

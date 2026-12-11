@@ -224,7 +224,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "implement",
         "counters": {
           "attempts": 0,
           "test_attempts": 3,
@@ -466,6 +466,7 @@
     }
   },
   "events": [
+    "2026-12-11 11:50  M8: test approved - the implementer starts",
     "2026-12-11 11:50  M8: 1 test idea(s) from the review became promises for M9's test-writer",
     "2026-12-11 11:50  M8: claude reviews the new test",
     "2026-12-11 11:50  M8: test validation passed",
@@ -544,8 +545,7 @@
     "2026-12-11 00:44  M5: claude exited 0; orchestrator ftest -> RESULT: M5 FAILED (1 failed, 236 passed, 2 skipped)",
     "2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M4a.py` - restored it (tests and WORKFLOW are read only)",
     "2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M3.py` - restored it (tests and WORKFLOW are read only)",
-    "2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M2.py` - restored it (tests and WORKFLOW are read only)",
-    "2026-12-11 00:33  M5: claude attempt 1/3"
+    "2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M2.py` - restored it (tests and WORKFLOW are read only)"
   ],
   "first_pass_turn": 1
 }
