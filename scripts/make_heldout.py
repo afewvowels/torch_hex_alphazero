@@ -48,6 +48,10 @@ from hexaz.solver import winning_moves
 # 3..4.
 _MIN_N = 3
 _MAX_N = 4
+# R83: a request larger than the finite set of qualifying boards (1,952 for
+# 3x3) would loop forever. Give up after this many games in a row that add
+# nothing new. The counter consumes no randomness, so output is unchanged.
+_MAX_STALLED_GAMES = 2000
 
 
 def generate_positions(n: int, count: int, seed: int) -> list[dict]:
@@ -57,7 +61,9 @@ def generate_positions(n: int, count: int, seed: int) -> list[dict]:
     checks every position along the way from 2 stones up to n*n-3 stones;
     a game stops early once it is terminal or past the stone cap. Qualifying
     positions are deduplicated by board bytes. Raises ValueError for an
-    out-of-range `n` or `count`, and loops until `count` positions are found.
+    out-of-range `n` or `count`; loops until `count` positions are found, or
+    raises RuntimeError after `_MAX_STALLED_GAMES` games in a row that found
+    nothing new (the request exceeds what exists).
     """
     if isinstance(n, bool) or not isinstance(n, int) or not (_MIN_N <= n <= _MAX_N):
         raise ValueError(f"n must be an int in [{_MIN_N}, {_MAX_N}], got {n!r}")
@@ -70,7 +76,15 @@ def generate_positions(n: int, count: int, seed: int) -> list[dict]:
     max_stones = n * n - 3
     positions: list[dict] = []
     seen: set[bytes] = set()
+    stalled = 0  # consecutive games that added no new position (R83)
     while len(positions) < count:
+        if stalled >= _MAX_STALLED_GAMES:
+            raise RuntimeError(
+                f"only {len(positions)} distinct qualifying {n}x{n} positions found after "
+                f"{_MAX_STALLED_GAMES} games in a row without a new one; "
+                f"count={count} is probably more than exist"
+            )
+        found_before = len(positions)
         state = HexState(n, swap_rule=False)
         while not state.is_terminal():
             legal = state.legal_actions()
@@ -98,6 +112,7 @@ def generate_positions(n: int, count: int, seed: int) -> list[dict]:
         # are chained, so the first solve caches every subtree the later
         # checks of the same game need.
         solver._MEMO.clear()
+        stalled = 0 if len(positions) > found_before else stalled + 1
     return positions
 
 

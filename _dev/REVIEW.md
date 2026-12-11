@@ -48,7 +48,7 @@ I checked `scripts/make_heldout.py`, `hexaz/arena.py` (first part), the rewritte
 Verdict: APPROVED. No implementation item blocks. R80 is a grader edit only the user can make now; it is tracked in PROMISES.
 
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
-- **R83 (nit, optional).** `scripts/make_heldout.py::generate_positions` accepts any positive count and can loop forever when the request exceeds the finite set of qualifying boards. An exhaustive traversal found 1,952 qualifying 3×3 boards, so a request for 1,953 cannot complete. The documented counts of 100 and 200 are unaffected. Reject impossible counts or use a bounded sampling strategy that fails explicitly when it cannot fill the request.  _(from Codex's first pass)_
+- **R83 (nit, optional).** `scripts/make_heldout.py::generate_positions` accepts any positive count and can loop forever when the request exceeds the finite set of qualifying boards. An exhaustive traversal found 1,952 qualifying 3×3 boards, so a request for 1,953 cannot complete. The documented counts of 100 and 200 are unaffected. Reject impossible counts or use a bounded sampling strategy that fails explicitly when it cannot fill the request.  _(from Codex's first pass)_ — DONE (M10b): `generate_positions` raises `RuntimeError` after 2,000 games in a row add no new position (the counter uses no randomness, so the committed fixtures are unchanged); covered by `tests/test_heldout.py::test_impossible_count_fails_instead_of_looping`.
 
 
 ## Test ideas for later — M10b (from the test review, not blocking; for the test owner)

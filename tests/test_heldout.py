@@ -185,3 +185,22 @@ def test_solver_accuracy_rejects_an_empty_position_list():
     with pytest.raises(ValueError):
         arena.solver_accuracy(TracingEvaluator(), positions[:0], 3, 1)
     solver._MEMO.clear()
+
+def test_impossible_count_fails_instead_of_looping():
+    """R83: 3x3 has 1,952 qualifying boards, so 1,953 must raise, not hang."""
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    import pytest
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "make_heldout.py"
+    spec = importlib.util.spec_from_file_location("_r83_make_heldout", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    try:
+        spec.loader.exec_module(mod)
+        with pytest.raises(RuntimeError, match="probably more than exist"):
+            mod.generate_positions(3, 1953, 0)
+    finally:
+        sys.modules.pop(spec.name, None)
