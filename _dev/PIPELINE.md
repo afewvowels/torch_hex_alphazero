@@ -2,8 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** idle  
-**Updated:** 2026-12-11 18:19
+**Status:** running  
+**Updated:** 2026-12-11 21:35
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -21,7 +21,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M8 Self-play and shards (single box) · impl | done | 2 | 2 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
 | M9 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed) |
 | M10a Held-out solver positions and solver acc | done | 2 | 1 | 0 | RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed) |
-| M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
+| M10b Local launcher and benchmark script · im | done | 1 | 1 | 0 | RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed) |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
 | M11 ONNX export and parity · impl: claude ·  | implement | 0 | 0 | 0 |  |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
@@ -39,23 +39,76 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M20b Pick and qualify the shipped levels · im | implement | 0 | 0 | 0 |  |
 | M21 Ship-ready 7x7 build · impl: junior · te | implement | 0 | 0 | 0 |  |
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
-| M45 Grader edit: run the M4a fixture test in | done | 1 | 1 | 0 | RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed) |
 
 ## Events (newest first)
-- 2026-12-11 18:19  finished the requested range (M45 to M45)
-- 2026-12-11 18:19  M45: _dev compacted for the next milestone: REVIEW + STATUS 29 KB -> 11 KB (history in _dev/archive/)
-- 2026-12-11 18:19  M45: VERDICT APPROVED
-- 2026-12-11 18:14  M45: codex first pass recommends CHANGES
-- 2026-12-11 18:14  M45: LANE: pre_reviewer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
-- 2026-12-11 18:11  M45: review round 1 by codex or gemini then claude
-- 2026-12-11 18:11  M45: junior exited 0; orchestrator ftest -> RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed)
-- 2026-12-11 17:58  M45: junior attempt 1/3
-- 2026-12-11 17:58  M45: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-11 17:58  run started (M45 to M45)
-- 2026-12-11 17:53  stopped with Ctrl+C (run again to resume)
-- 2026-12-11 17:52  M45: junior attempt 1/3
-- 2026-12-11 17:52  run started (M45 to M45)
-- 2026-12-11 17:52  new milestone(s) from SPEC.md: M45
+- 2026-12-11 21:35  M10b: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 14 KB (history in _dev/archive/)
+- 2026-12-11 21:35  M10b: VERDICT APPROVED
+- 2026-12-11 21:35  M10b: kept 1 open first-pass item(s) in REVIEW.md
+- 2026-12-11 21:27  M10b: codex first pass recommends CHANGES
+- 2026-12-11 21:23  M10b: review round 1 by codex or gemini then claude
+- 2026-12-11 21:23  M10b: claude exited 0; orchestrator ftest -> RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed)
+- 2026-12-11 21:07  M10b: claude attempt 1/3
+- 2026-12-11 21:06  M10b: test approved - the implementer starts
+- 2026-12-11 21:06  M10b: 2 test idea(s) from the review became promises for M10c's test-writer
+- 2026-12-11 21:05  M10b: claude reviews the new test (final say)
+- 2026-12-11 21:05  M10b: codex first pass recommends CHANGES
+- 2026-12-11 21:04  M10b: codex reviews the new test (first pass)
+- 2026-12-11 21:04  M10b: test validation passed
+- 2026-12-11 21:04  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
+- 2026-12-11 20:50  M10b: test-writer (claude) attempt 2
+- 2026-12-11 20:50  M10b: SPEC says claude writes this test
+- 2026-12-11 20:50  M10b: test review: CHANGES
+- 2026-12-11 20:49  M10b: claude reviews the new test (final say)
+- 2026-12-11 20:49  M10b: codex first pass recommends CHANGES
+- 2026-12-11 20:47  M10b: codex reviews the new test (first pass)
+- 2026-12-11 20:47  M10b: its test was written but never approved - reviewing it before the build starts
+- 2026-12-11 20:47  run started (M10b to M10b)
+- 2026-12-11 20:47  M10b: --retry: counters reset, starting again with the junior
+- 2026-12-11 17:46  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+, flag `== 0` and exactly one stop per child.
+- **Bench numbers compared as numbers: done.** The parser handles grouped digits and exponents. Both rates are checked within 2% in stdout and in `BENCH.md`, and the machine-name and CPU-name chec. Needs you; resume with --retry.
+- 2026-12-11 17:46  M10b: test review: CHANGES
+- 2026-12-11 17:45  M10b: claude reviews the new test (final say)
+- 2026-12-11 17:45  M10b: codex first pass recommends CHANGES
+- 2026-12-11 17:44  M10b: codex reviews the new test (first pass)
+- 2026-12-11 17:44  M10b: test validation passed
+- 2026-12-11 17:43  M10b: test-writer (claude) attempt 3
+- 2026-12-11 17:43  M10b: test review: CHANGES
+- 2026-12-11 17:42  M10b: claude reviews the new test (final say)
+- 2026-12-11 17:42  M10b: codex first pass recommends CHANGES
+- 2026-12-11 17:41  M10b: codex reviews the new test (first pass)
+- 2026-12-11 17:41  M10b: test validation passed
+- 2026-12-11 17:38  M10b: test-writer (claude) attempt 2
+- 2026-12-11 17:38  M10b: SPEC says claude writes this test
+- 2026-12-11 17:38  M10b: test review: CHANGES
+- 2026-12-11 17:37  M10b: claude reviews the new test (final say)
+- 2026-12-11 17:37  M10b: codex first pass recommends CHANGES
+- 2026-12-11 17:36  M10b: codex reviews the new test (first pass)
+- 2026-12-11 17:36  M10b: its test was written but never approved - reviewing it before the build starts
+- 2026-12-11 17:36  run started (M10b to M10b)
+- 2026-12-11 17:36  M10b: --retry: counters reset, starting again with the junior
+- 2026-12-11 16:24  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+ns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
+
+The test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.
+
+**What. Needs you; resume with --retry.
+- 2026-12-11 16:24  M10b: test review: CHANGES
+- 2026-12-11 16:23  M10b: claude reviews the new test (final say)
+- 2026-12-11 16:23  M10b: codex first pass recommends CHANGES
+- 2026-12-11 16:22  M10b: codex reviews the new test (first pass)
+- 2026-12-11 16:22  M10b: test validation passed
+- 2026-12-11 16:22  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
+- 2026-12-11 16:19  M10b: test-writer (claude) attempt 2
+- 2026-12-11 16:19  M10b: test review: CHANGES
+- 2026-12-11 16:17  M10b: claude reviews the new test (final say)
+- 2026-12-11 16:17  M10b: codex first pass recommends CHANGES
+- 2026-12-11 16:16  M10b: codex reviews the new test (first pass)
+- 2026-12-11 16:16  M10b: test validation passed
+- 2026-12-11 16:11  M10b: test-writer (claude) attempt 1
+- 2026-12-11 16:11  M10b: SPEC says claude writes this test
+- 2026-12-11 16:11  M10b: the test has no [M10b] checks yet - the test-writer goes first
+- 2026-12-11 16:11  run started (M10b to M10b)
 - 2026-12-11 16:11  M10a: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)
 - 2026-12-11 16:11  M10a: VERDICT APPROVED
 - 2026-12-11 16:11  M10a: kept 1 open first-pass item(s) in REVIEW.md
@@ -75,50 +128,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 13:51  M10a: test-writer (junior) attempt 2
 - 2026-12-11 13:51  M10a: test review: CHANGES
 - 2026-12-11 13:50  M10a: claude reviews the new test (final say)
-- 2026-12-11 13:50  M10a: codex first pass recommends CHANGES
-- 2026-12-11 13:49  M10a: codex reviews the new test (first pass)
-- 2026-12-11 13:49  M10a: test validation passed
-- 2026-12-11 13:31  M10a: test-writer (junior) attempt 1
-- 2026-12-11 13:31  M10a: the test has no [M10a] checks yet - the test-writer goes first
-- 2026-12-11 13:31  run started (M10a to M10a)
-- 2026-12-11 13:30  M9: _dev compacted for the next milestone: REVIEW + STATUS 36 KB -> 12 KB (history in _dev/archive/)
-- 2026-12-11 13:30  M9: VERDICT APPROVED
-- 2026-12-11 13:30  M9: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-11 13:26  M9: codex first pass recommends CHANGES
-- 2026-12-11 13:23  M9: review round 1 by codex or gemini then claude
-- 2026-12-11 13:23  M9: codex exited 0; orchestrator ftest -> RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed)
-- 2026-12-11 13:22  M9: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M4a.py` - restored it (tests and WORKFLOW are read only)
-- 2026-12-11 13:17  M9: codex attempt 1/3
-- 2026-12-11 13:16  M9: test approved - the implementer starts
-- 2026-12-11 13:14  M9: claude reviews the new test
-- 2026-12-11 13:14  M9: test validation passed
-- 2026-12-11 13:09  M9: test-writer (codex) attempt 1
-- 2026-12-11 13:09  M9: SPEC says codex writes this test
-- 2026-12-11 13:09  M9: the test has no [M9] checks yet - the test-writer goes first
-- 2026-12-11 13:09  run started (M9 to M9)
-- 2026-12-11 13:08  M8: _dev compacted for the next milestone: REVIEW + STATUS 90 KB -> 27 KB (history in _dev/archive/)
-- 2026-12-11 13:08  M8: VERDICT APPROVED
-- 2026-12-11 13:06  M8: codex first pass recommends CHANGES
-- 2026-12-11 13:04  M8: review round 2 by codex or gemini then claude
-- 2026-12-11 13:04  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed)
-- 2026-12-11 13:03  M8: LANE: junior changed `_dev/REVIEW.md`, which isn't theirs to edit - restored it
-- 2026-12-11 13:03  M8: LANE: junior changed `_dev/PROMISES.md`, which isn't theirs to edit - restored it
-- 2026-12-11 12:16  M8: junior attempt 2/3 (fixing review items)
-- 2026-12-11 12:16  M8: VERDICT CHANGES
-- 2026-12-11 12:16  M8: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-11 12:13  M8: codex first pass recommends CHANGES
-- 2026-12-11 12:11  M8: review round 1 by codex or gemini then claude
-- 2026-12-11 12:11  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (309 passed, 1 skipped; node 36 passed)
-- 2026-12-11 11:51  M8: junior attempt 1/3
-- 2026-12-11 11:50  M8: test approved - the implementer starts
-- 2026-12-11 11:50  M8: 1 test idea(s) from the review became promises for M9's test-writer
-- 2026-12-11 11:50  M8: claude reviews the new test
-- 2026-12-11 11:50  M8: test validation passed
-- 2026-12-11 11:49  M8: test-writer (codex) attempt 3
-- 2026-12-11 11:49  M8: test-writer used 2 tries - escalating to codex
-- 2026-12-11 11:49  M8: test review: CHANGES
-- 2026-12-11 11:49  M8: claude reviews the new test (final say)
-- 2026-12-11 11:49  M8: codex first pass recommends CHANGES
-- 2026-12-11 11:48  M8: codex reviews the new test (first pass)
-- 2026-12-11 11:48  M8: test validation passed
-- 2026-12-11 11:38  M8: test-writer (junior) attempt 2

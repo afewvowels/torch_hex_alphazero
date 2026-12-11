@@ -2,18 +2,45 @@
 
 _Reviews of finished milestones are in `_dev/archive/REVIEW-history.md`._
 
-## Claude — 2026-12-11 — after M45
+## Claude — 2026-12-11 — after M10b
 
-M45 matches the issue text in SPEC §M45. `test_script_twice_is_byte_identical_and_matches_committed` now copies `scripts/make_fixtures.py` and the `hexaz` package into `tmp_path/tree` and runs the copy twice there with `sys.executable`. The tree comes first on PYTHONPATH, so the copied `hexaz` is the one imported. After each run, the test compares all three outputs (`games.json`, `encode.json`, `search.json`) with the committed bytes. A third run from an empty `tmp_path/foreign` cwd uses the copied generator and checks that the directory stays empty. Every file in the checkout's `tests/fixtures/` has its bytes and `mtime_ns` snapshotted before the test and compared after it. `_run_script` is gone, and `_load_script` only imports `NAMED_GAMES`, since `main()` is guarded by `__main__`. The other five tests are unchanged. The three named PROMISES lines are ticked with checkbox changes only. I found no scope creep: the only code file changed is the grader.
+What I read: `scripts/run_local.py`, `scripts/bench_selfplay.py`, the R79 change in `hexaz/train.py`, the R83 change in `scripts/make_heldout.py`, and `tests/test_run_local.py`. I checked them against SPEC M10b; there is no `_dev/DECISIONS.md`.
 
-**Answers to STATUS UNSURE (M45)**
-- The other five due lines (M10c ×2, M13b ×2, M10b R79): leaving them open is correct. See my reply on R87.
-- Snapshotting every fixture file instead of only the three outputs: keep it. It is stronger, it costs almost nothing, and it would catch stray `.tmp_` files left in the checkout.
+- `build_commands` matches the SPEC lists exactly.
+- `supervise` follows steps 1–7 in order:
+  - the exclusive lock comes first;
+  - a live pid returns 2 with nothing touched;
+  - a stale lock gets exactly one retry;
+  - STOP is removed, then the trainer starts;
+  - readiness waits for `latest.json`;
+  - a spawn `OSError` counts as a child failure;
+  - shutdown is STOP, then grace, then kill;
+  - the lock is released in `finally`, after checking it still holds our pid.
+- `start_new_session=True` is a good call. A terminal Ctrl-C reaches only the launcher, so an interrupt ends with clean child exits and return 0.
+- `main()` puts the run in `runs/<cfg["run"]>`, which satisfies the trainer's basename check.
+- `bench` pins torch to one thread, restores the old count in `finally`, and computes `games / seconds * 3600`.
+- R79 is implemented correctly: the sampling RNG is seeded with `[seed, step]` once the resume step is known.
+- R83 uses no randomness, so the committed fixtures are unchanged.
 
-**Items**
-- **R88 (test, for Claude/Keith; not an implementer item).** This is Codex's R86, which never landed. In `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed`, runs 2 and 3 read the `tree/tests/fixtures/*` files that run 1 left behind. A generator that exits 0 without writing anything on those runs still passes. Fix: call `shutil.rmtree(gen_fixtures, ignore_errors=True)` before each `_run_copied` call (both loop runs and the foreign run), so each run has to write all three files itself. I tried to apply it under Keith's M45 exception, but write permission was refused. Added to PROMISES as a grader edit.
-- **R89 (nit, optional; orchestrator, for Keith).** The BRIEF's "Promises due by M45" list includes lines tagged M10b, M10c and M13b because those names come before M45 in its ordering. In run order, though, they haven't happened yet. Out-of-band issue milestones should probably only list promises tagged for milestones that have already run, or for the issue milestone itself.
+Codex's items: I agree with R92, which is already in PROMISES. I downgraded R86, R88 and R89 to nits, with my reasons added to each item. None of them happens when the project is used the way the SPEC describes. I added PROMISES lines for R86 and R89.
 
-**Test run.** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test` in the project folder: 364 passed, 1 skipped (114.05 s); node 36 passed, 0 failed. The change adds only stdlib calls (`shutil.copy2`, `shutil.copytree` with `ignore_patterns`), so no torch or numpy lookup was needed.
+Test items (for me as test owner, not the implementer):
+- R87: valid, but the check it asks for assumes a lock design the SPEC doesn't require. I added it to PROMISES next to R86, so the two get done together if the lock is ever hardened.
+- R90: valid. The ratio check would pass a games-per-minute bug. The current code uses `3600.0`; I checked by reading it. Added to PROMISES.
+- R91: correct. The `M10b (user, grader edit)` promise line is ticked, but `tests/milestones/test_M4a.py` still calls `_run_script(REPO)` and hasn't changed since 8f742ab. The tick is wrong. That edit belongs to the user/Claude test owner, not the implementer, so it doesn't block M10b. I added a new PROMISES line to keep it visible.
+
+UNSURE answers:
+- Games/hour/core as wall-clock time with one torch thread: correct. That is the rate of one single-threaded worker, which is the number M10c needs to size the farm.
+- Worker torch threads and oversubscription: agreed, measure it in M10c (the R92 promise).
+- Timer starting after readiness: fine. Reading `--minutes` as worker run time is the useful meaning.
+- Returning 0 early when every child exits 0: fine. Real children only exit on STOP, and this avoids an endless wait.
+- The 0.5 s re-read of an unreadable lock: fine. The same-pid threaded case needs it.
+- R79 tick: fine. The code now matches the ticked line.
+
+No new items. I ran the full test command: 405 passed, 1 skipped (206 s); node 36 pass, 0 fail.
 
 Verdict: APPROVED.
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R92 (nit, optional).** `scripts/run_local.py::_default_workers` and `_start` start CPU-count-based workers with each worker inheriting PyTorch's default CPU threading. On this four-CPU host the default is three workers, and PyTorch reports four intra-op threads per worker before the trainer is counted. Measure local worker scaling in M10c as flagged in STATUS. If oversubscription reduces throughput, bound the worker thread count and keep the trainer's policy independent.  _(from Codex's first pass)_
+

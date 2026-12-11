@@ -1,58 +1,58 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
-## 2026-12-11 18:19 M45-r1-claude: RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed)
+## 2026-12-11 21:35 M10b-r1-claude: RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed)
 ```
   ...
 # Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
 ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
   ---
-  duration_ms: 0.905606
+  duration_ms: 0.853331
   ...
 # Subtest: mulberry32: deterministic per seed, draws in [0, 1)
 ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
   ---
-  duration_ms: 1.578234
+  duration_ms: 1.453583
   ...
 # Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
 ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
   ---
-  duration_ms: 1.647342
+  duration_ms: 1.320065
   ...
 # Subtest: search: terminal root throws, zero sims is empty, state is not mutated
 ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
   ---
-  duration_ms: 1.738078
+  duration_ms: 1.477043
   ...
 # Subtest: search: shouldStop before the first sim stops with zero visits
 ok 31 - search: shouldStop before the first sim stops with zero visits
   ---
-  duration_ms: 1.724757
+  duration_ms: 1.111159
   ...
 # Subtest: search: onProgress fires at the default interval of 16
 ok 32 - search: onProgress fires at the default interval of 16
   ---
-  duration_ms: 9.515133
+  duration_ms: 8.335118
   ...
 # Subtest: selectAction: ties go to the lowest index; bad inputs throw
 ok 33 - selectAction: ties go to the lowest index; bad inputs throw
   ---
-  duration_ms: 0.594741
+  duration_ms: 0.510568
   ...
 # Subtest: selectAction: sampling never lands on a zero-visit action
 ok 34 - selectAction: sampling never lands on a zero-visit action
   ---
-  duration_ms: 5.920116
+  duration_ms: 8.355737
   ...
 # Subtest: search: with the swap rule the SWAP edge is descended and backed up
 ok 35 - search: with the swap rule the SWAP edge is descended and backed up
   ---
-  duration_ms: 0.895826
+  duration_ms: 1.020117
   ...
 # Subtest: web/package.json is a private ES module package with no dependencies
 ok 36 - web/package.json is a private ES module package with no dependencies
   ---
-  duration_ms: 5.826079
+  duration_ms: 7.077563
   ...
 1..36
 # tests 36
@@ -62,61 +62,61 @@ ok 36 - web/package.json is a private ES module package with no dependencies
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 249.391439
+# duration_ms 229.955103
 ```
 
-## 2026-12-11 18:11 M45-a1-junior: RESULT: M45 PASSED (364 passed, 1 skipped; node 36 passed)
+## 2026-12-11 21:23 M10b-a1-claude: RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed)
 ```
   ...
 # Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
 ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
   ---
-  duration_ms: 0.990656
+  duration_ms: 0.977659
   ...
 # Subtest: mulberry32: deterministic per seed, draws in [0, 1)
 ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
   ---
-  duration_ms: 1.490335
+  duration_ms: 2.050722
   ...
 # Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
 ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
   ---
-  duration_ms: 1.338927
+  duration_ms: 1.741099
   ...
 # Subtest: search: terminal root throws, zero sims is empty, state is not mutated
 ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
   ---
-  duration_ms: 1.571412
+  duration_ms: 1.978859
   ...
 # Subtest: search: shouldStop before the first sim stops with zero visits
 ok 31 - search: shouldStop before the first sim stops with zero visits
   ---
-  duration_ms: 1.149577
+  duration_ms: 1.281736
   ...
 # Subtest: search: onProgress fires at the default interval of 16
 ok 32 - search: onProgress fires at the default interval of 16
   ---
-  duration_ms: 8.108637
+  duration_ms: 8.484861
   ...
 # Subtest: selectAction: ties go to the lowest index; bad inputs throw
 ok 33 - selectAction: ties go to the lowest index; bad inputs throw
   ---
-  duration_ms: 0.441996
+  duration_ms: 0.482394
   ...
 # Subtest: selectAction: sampling never lands on a zero-visit action
 ok 34 - selectAction: sampling never lands on a zero-visit action
   ---
-  duration_ms: 5.580802
+  duration_ms: 5.561344
   ...
 # Subtest: search: with the swap rule the SWAP edge is descended and backed up
 ok 35 - search: with the swap rule the SWAP edge is descended and backed up
   ---
-  duration_ms: 0.857719
+  duration_ms: 0.877612
   ...
 # Subtest: web/package.json is a private ES module package with no dependencies
 ok 36 - web/package.json is a private ES module package with no dependencies
   ---
-  duration_ms: 6.319259
+  duration_ms: 6.585666
   ...
 1..36
 # tests 36
@@ -126,7 +126,7 @@ ok 36 - web/package.json is a private ES module package with no dependencies
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 242.293566
+# duration_ms 238.349654
 ```
 
 ## 2026-12-11 16:11 M10a-r1-claude: RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed)

@@ -79,7 +79,6 @@ class Trainer:
         self.paths.ensure()
         self.device = device
         self.buffer = ReplayBuffer(self.cfg["window_games"])
-        self.rng = np.random.default_rng(self.cfg["seed"])
         latest = runio.read_json(self.paths.latest)
         self.committed_step = -1
         if latest is None:
@@ -104,6 +103,9 @@ class Trainer:
                 raise RuntimeError("checkpoint step does not match latest.json")
             self.ledger = payload["ledger"]
 
+        # R79: the sampling RNG depends on the resume step, so a restart does
+        # not replay the index/rotation sequence from the beginning.
+        self.rng = np.random.default_rng([self.cfg["seed"], self.step])
         self.net.train()
         self.optimizer = torch.optim.Adam(
             self.net.parameters(), lr=self.cfg["lr"], weight_decay=self.cfg["weight_decay"]
