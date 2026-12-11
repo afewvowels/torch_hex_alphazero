@@ -254,7 +254,7 @@
     },
     "M10b": {
       "title": "Local launcher and benchmark script \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -262,22 +262,22 @@
       "base_commit": "194c63408fa4dcdf81de513b8f7dfe1b26274c63",
       "lane_notes": [],
       "verdict_misses": 0,
-      "test_escalated": false,
-      "test_by_tag": false,
-      "test_attempts": 1,
-      "test_esc_tries": 0,
+      "test_escalated": true,
+      "test_by_tag": true,
+      "test_attempts": 2,
+      "test_esc_tries": 1,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\n start. It should record a flag plus the swap time. After `supervise` returns, assert the flag is set and the swap happened before `supervise` returned. Otherwise a late write can recreate the lock and hide an implementation that deletes it unconditionally.\n   - **`test_stale_stop_is_removed_at_start` (line 504).**\n     - Replace the \u2265 1.0 s start-to-stop timing with a record taken at start: `FAKE_TRAINER` and `FAKE_WORKER` should log whether `STOP` existed when they started, e.g. `start <t> <pid> <0|1>`. Update `_events` to match.\n     - Assert that every child logged `0`, that every child logged exactly one stop, and that `rc == 0`.\n     - This removes the false failure when a worker starts late within the 1.8 s window.\n\n4. **Launcher CLI test isn't isolated and doesn't fully check the run dir. Keep (must fix).**\n   - **Isolation.** In `test_run_local_command_line_calls_supervise_with_built_commands`, copy `scripts/run_local.py` to `tmp/tree/scripts/`, load it from there, and `chdir(tree)`. Whether the script resolves `runs/` from the working directory or from its own location, it then lands in `tree/runs`, so the checkout's `runs/` is never touched. Drop the `REPO/runs/smoke` cleanup.\n   - **Explicit run name.** The config file should be named `smoke.toml` but declare `run = \"explicit_run\"`. Assert `Path(run_dir).resolve() == (tree / \"runs\" / \"explicit_run\").resolve()`. That catches a launcher that always uses the filename stem.\n   - **No `PYTHONPATH` injection.** In `test_bench_command_line_prints_and_appends_to_bench_md`, stop injecting `PYTHONPATH`; pass the environment through unchanged. SPEC \u00a72.1 says the editable install provides `hexaz` and forbids `sys.path` hacks. With the script copied into a tree that has no `hexaz`, an implementation that relies on a `sys.path` hack now fails, which is correct.\n\n5. **Forcing contention in the simultaneous-acquisition test. Drop.** Making a check-then-create race happen reliably means hooking whatever existence check the implementation uses (`os.path.exists`, `Path.exists`, `open`). Those are private details SPEC doesn't fix, so it would be unfair. The barrier test, plus the second-`supervise` and live-foreign-lock tests, is what SPEC asks for.\n\n6. **Validation run. Noted.** The orchestrator's run output was blank. Codex's local non-`slow` run failed, as expected, on the missing scripts and on the restart-sampling promise. Nothing to change.\n\n**Later:** `test_child_failure_creates_stop_and_returns_1` checks that the failed child is named with `\\b<index>\\b` anywhere in the output. A stray \"2\" (e.g. \"2 workers\") would satisfy it. It's weak but fair given SPEC's loose \"name the failed child\", so this is a nit and not blocking.\n\n**Coverage:** every SPEC M10b acceptance check has a test once point 1 is fixed. Everything else checks out: no test depends on private helpers, all tests write only to their own temp dirs (once point 4 is fixed), and the non-real-launch tests run in seconds.\n\nVERDICT: CHANGES\n\n",
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M10b.py` before M10b is built: exit 1\nERROR tests/milestones/test_M10b.py::test_simultaneous_supervise_exactly_one_runs\nERROR tests/milestones/test_M10b.py::test_second_supervise_while_first_runs_returns_2_and_starts_nothing\nERROR tests/milestones/test_M10b.py::test_live_foreign_lock_returns_2_and_changes_nothing\nERROR tests/milestones/test_M10b.py::test_stale_lock_is_replaced[dead-pid] - ...\nERROR tests/milestones/test_M10b.py::test_stale_lock_is_replaced[garbage] - A...\nERROR tests/milestones/test_M10b.py::test_lock_not_removed_if_no_longer_ours\nERROR tests/milestones/test_M10b.py::test_timer_stop_all_children_see_stop_and_return_0\nERROR tests/milestones/test_M10b.py::test_child_failure_creates_stop_and_returns_1[worker]\nERROR tests/milestones/test_M10b.py::test_child_failure_creates_stop_and_returns_1[trainer-after-ready]\nERROR tests/milestones/test_M10b.py::test_keyboard_interrupt_stops_children_and_returns_0\nERROR tests/milestones/test_M10b.py::test_child_ignoring_stop_is_killed_after_grace\nERROR tests/milestones/test_M10b.py::test_stale_stop_is_removed_at_start - As...\nERROR tests/milestones/test_M10b.py::test_build_commands_gives_the_exact_lists\nERROR tests/milestones/test_M10b.py::test_real_clean_directory_launch_produces_a_shard\n5 failed, 8 passed, 18 errors in 12.79s",
       "test_asked": "start. It should record a flag plus the swap time. After `supervise` returns, assert the flag is set and the swap happened before `supervise` returned. Otherwise a late write can recreate the lock and hide an implementation that deletes it unconditionally.\n   - **`test_stale_stop_is_removed_at_start` (line 504).**\n     - Replace the \u2265 1.0 s start-to-stop timing with a record taken at start: `FAKE_TRAINER` and `FAKE_WORKER` should log whether `STOP` existed when they started, e.g. `start <t> <pid> <0|1>`. Update `_events` to match.\n     - Assert that every child logged `0`, that every child logged exactly one stop, and that `rc == 0`.\n     - This removes the false failure when a worker starts late within the 1.8 s window.\n\n4. **Launcher CLI test isn't isolated and doesn't fully check the run dir. Keep (must fix).**\n   - **Isolation.** In `test_run_local_command_line_calls_supervise_with_built_commands`, copy `scripts/run_local.py` to `tmp/tree/scripts/`, load it from there, and `chdir(tree)`. Whether the script resolves `runs/` from the working directory or from its own location, it then lands in `tree/runs`, so the checkout's `runs/` is never touched. Drop the `REPO/runs/smoke` cleanup.\n   - **Explicit run name.** The config file should be named `smoke.toml` but declare `run = \"explicit_run\"`. Assert `Path(run_dir).resolve() == (tree / \"runs\" / \"explicit_run\").resolve()`. That catches a launcher that always uses the filename stem.\n   - **No `PYTHONPATH` injection.** In `test_bench_command_line_prints_and_appends_to_bench_md`, stop injecting `PYTHONPATH`; pass the environment through unchanged. SPEC \u00a72.1 says the editable install provides `hexaz` and forbids `sys.path` hacks. With the script copied into a tree that has no `hexaz`, an implementation that relies on a `sys.path` hack now fails, which is correct.\n\n5. **Forcing contention in the simultaneous-acquisition test. Drop.** Making a check-then-create race happen reliably means hooking whatever existence check the implementation uses (`os.path.exists`, `Path.exists`, `open`). Those are private details SPEC doesn't fix, so it would be unfair. The barrier test, plus the second-`supervise` and live-foreign-lock tests, is what SPEC asks for.\n\n6. **Validation run. Noted.** The orchestrator's run output was blank. Codex's local non-`slow` run failed, as expected, on the missing scripts and on the restart-sampling promise. Nothing to change.\n\n**Later:\n\nVERDICT: CHANGES",
       "owner": "",
       "esc_fixes": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
+          "test_attempts": 2,
+          "test_esc_tries": 1,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
@@ -474,6 +474,9 @@
     }
   },
   "events": [
+    "2026-12-11 17:41  M10b: test validation passed",
+    "2026-12-11 17:38  M10b: test-writer (claude) attempt 2",
+    "2026-12-11 17:38  M10b: SPEC says claude writes this test",
     "2026-12-11 17:38  M10b: test review: CHANGES",
     "2026-12-11 17:37  M10b: claude reviews the new test (final say)",
     "2026-12-11 17:37  M10b: codex first pass recommends CHANGES",
@@ -550,10 +553,7 @@
     "2026-12-11 12:16  M8: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-11 12:13  M8: codex first pass recommends CHANGES",
     "2026-12-11 12:11  M8: review round 1 by codex or gemini then claude",
-    "2026-12-11 12:11  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (309 passed, 1 skipped; node 36 passed)",
-    "2026-12-11 11:51  M8: junior attempt 1/3",
-    "2026-12-11 11:50  M8: test approved - the implementer starts",
-    "2026-12-11 11:50  M8: 1 test idea(s) from the review became promises for M9's test-writer"
+    "2026-12-11 12:11  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (309 passed, 1 skipped; node 36 passed)"
   ],
   "first_pass_turn": 1
 }
