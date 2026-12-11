@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 09:49
+**Updated:** 2026-12-11 11:07
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -17,7 +17,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M4b JS rules port · impl: junior · tests: ju | done | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
 | M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed) |
-| M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
+| M7 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed) |
 | M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
 | M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,28 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 11:07  M7: _dev compacted for the next milestone: REVIEW + STATUS 70 KB -> 65 KB (history in _dev/archive/)
+- 2026-12-11 11:07  M7: VERDICT APPROVED
+- 2026-12-11 11:05  M7: codex first pass recommends CHANGES
+- 2026-12-11 11:02  M7: review round 1 by codex or gemini then claude
+- 2026-12-11 11:02  M7: junior exited 0; orchestrator ftest -> RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed)
+- 2026-12-11 10:32  M7: junior attempt 1/3
+- 2026-12-11 10:32  M7: test approved - the implementer starts
+- 2026-12-11 10:32  M7: 1 test idea(s) from the review became promises for M8's test-writer
+- 2026-12-11 10:31  M7: claude reviews the new test
+- 2026-12-11 10:31  M7: test validation passed
+- 2026-12-11 10:29  M7: test-writer (codex) attempt 3
+- 2026-12-11 10:29  M7: test-writer used 2 tries - escalating to codex
+- 2026-12-11 10:29  M7: test review: CHANGES
+- 2026-12-11 10:29  M7: claude reviews the new test (final say)
+- 2026-12-11 10:29  M7: codex first pass recommends CHANGES
+- 2026-12-11 10:28  M7: codex reviews the new test (first pass)
+- 2026-12-11 10:28  M7: test validation passed
+- 2026-12-11 10:20  M7: test-writer (junior) attempt 2
+- 2026-12-11 10:20  M7: test validation FAILED: PROBLEMS: no test file: write tests/milestones/test_M7.py (or web/test/M7.test.js for a JavaScript milestone)
+- 2026-12-11 09:50  M7: test-writer (junior) attempt 1
+- 2026-12-11 09:50  M7: the test has no [M7] checks yet - the test-writer goes first
+- 2026-12-11 09:50  run started (M7 to M7)
 - 2026-12-11 09:49  M6: _dev compacted for the next milestone: REVIEW + STATUS 67 KB -> 58 KB (history in _dev/archive/)
 - 2026-12-11 09:49  M6: VERDICT APPROVED
 - 2026-12-11 09:47  M6: codex first pass recommends CHANGES
@@ -103,25 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-10 22:58  M5: test review: CHANGES
 - 2026-12-10 22:57  M5: codex reviews the new test
 - 2026-12-10 22:57  M5: test validation passed
-- 2026-12-10 22:55  M5: test-writer (claude) attempt 2
-- 2026-12-10 22:55  M5: test review: CHANGES
-- 2026-12-10 22:54  M5: codex reviews the new test
-- 2026-12-10 22:54  M5: test validation passed
-- 2026-12-10 22:53  M5: test-writer (claude) attempt 1
-- 2026-12-10 22:53  M5: test review: CHANGES
-- 2026-12-10 22:52  M5: codex reviews the new test
-- 2026-12-10 22:52  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:52  run started (M5 to M5)
-- 2026-12-10 22:46  stopped with Ctrl+C (run again to resume)
-- 2026-12-10 22:46  M5: gemini reviews the new test (first pass)
-- 2026-12-10 22:46  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:46  M5: test validation passed
-- 2026-12-10 22:46  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:45  M5: test-writer (claude) attempt 1
-- 2026-12-10 22:45  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
-- 2026-12-10 22:45  M5: test review: CHANGES
-- 2026-12-10 22:45  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:44  M5: codex reviews the new test (final say)
-- 2026-12-10 22:44  M5: gemini first pass recommends APPROVED
-- 2026-12-10 22:44  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it
-- 2026-12-10 22:43  M5: gemini reviews the new test (first pass)

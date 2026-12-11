@@ -1,5 +1,5 @@
-# BRIEF for M6
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M6's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M7
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M7's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -157,8 +157,8 @@ All milestones:
 - M4a: Rules fixtures (done)
 - M4b: JS rules port · impl: junior · tests: junior (done)
 - M5: Python MCTS and the search fixture · impl: claude · tests: claude (done)
-- M6: JS MCTS · impl: junior · tests: junior (this one)
-- M7: Network · impl: junior · tests: junior (later)
+- M6: JS MCTS · impl: junior · tests: junior (done)
+- M7: Network · impl: junior · tests: junior (this one)
 - M8: Self-play and shards (later)
 - M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex (later)
 - M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (later)
@@ -181,11 +181,16 @@ All milestones:
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 
-### M6: JS MCTS · impl: junior · tests: junior
-- Build: `web/mcts.js` per §2.6, mirroring `mcts.py` with `leaf_batch = 1` (serial) and no Dirichlet noise. `evaluate(state)` is async and returns `{priors: Float64Array (real order), value}`. Same selection formula, evaluated in the same order (`q + cPuct * p * Math.sqrt(total + 1) / (1 + n)`), same tie rule, same backup. `search` calls `onProgress({visits, q, sims})` every `progressEvery` sims and stops early, returning `stopped: true`, if `shouldStop()` returns true (checked before each simulation). Every `yieldEvery` sims it awaits `new Promise(r => setTimeout(r, 0))` so the worker's message loop can deliver a cancel. `stubEvaluate` mirrors `StubEvaluator`. `selectAction(visits, temperature, rng)` mirrors Python, with `rng()` returning [0,1). `mulberry32(seed)` is the standard 32-bit PRNG.
-- Acceptance checks (`web/test/M6.test.js`):
-  - Every `search.json` case gives identical visits and `q` within 1e-12.
-  - `shouldStop` after 5 sims stops with `stopped: true` and 5 total visits; `onProgress` is called `floor(sims/progressEvery)` times.
-  - `selectAction` with temperature 0 picks the lowest-index argmax; with temperature 1 and a fixed seed it never returns an action with 0 visits.
-- Depends on: M4b, M5
+### M7: Network · impl: junior · tests: junior
+- Build: `hexaz/model.py`.
+  - `HexNet(blocks=6, channels=64)`: stem `Conv2d(4, C, 3, padding=1)` → `BatchNorm2d` → ReLU; `blocks` residual blocks (conv3x3-BN-ReLU-conv3x3-BN, add the input, ReLU); policy head: `Conv2d(C, 2, 1)` → BN → ReLU → `Conv2d(2, 1, 1)` giving `[B, n*n]` cell logits (flattened row-major), plus a swap logit `Linear(C, 1)` on the global-average-pooled trunk, concatenated last → `[B, n*n+1]`; value head: global average pool → `Linear(C, 64)` → ReLU → `Linear(64, 1)` → `tanh` → `[B, 1]`. `forward(x)` returns `(policy_logits, value)`. No layer may depend on n.
+  - `make_net(cfg)` uses `cfg["blocks"]`, `cfg["channels"]`.
+  - `save_checkpoint(path, net, optimizer, step, cfg, *, ledger=None)` writes the §2.5 dict through `runio.atomic_write_bytes` (serialise with `torch.save` into a `BytesIO`). `ledger=None` stores the empty ledger `{"shards": [], "rejected": [], "games_ingested": 0}` (for standalone fixture checkpoints); otherwise the given dict is stored as is (lists copied). This is the only checkpoint writer; M9's trainer passes its ledger through it. `load_net(path, device)` builds the net from the stored config, loads weights, sets `eval()` and returns `(net, ckpt_dict)`.
+- Acceptance checks:
+  - Output shapes for n = 4, 7, 11 with the same weights; values in [-1, 1].
+  - The default net has fewer than 600,000 parameters (fp32 under ~2.4 MB); the `hex4_tiny` net fewer than 60,000.
+  - `save_checkpoint` → `load_net` gives identical outputs; no `.tmp_` files are left.
+  - Without `ledger`, the returned dict's keys are exactly `{"model", "optimizer", "step", "config", "board_size", "ledger"}` and `ledger` equals the empty ledger. With `ledger={"shards": ["w_a", "w_b"], "rejected": ["w_c"], "games_ingested": 16}`, `load_net` returns that ledger unchanged.
+  - `NetEvaluator(net)` (M5) on an untrained net gives priors that sum to 1 and are 0 on illegal actions, for both colours to move and with swap available.
+- Depends on: M0, M5
 
