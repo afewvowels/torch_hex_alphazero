@@ -1,5 +1,5 @@
-# BRIEF for M10a
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M10a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M45
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M45's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -161,7 +161,7 @@ All milestones:
 - M7: Network · impl: junior · tests: junior (done)
 - M8: Self-play and shards (done)
 - M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex (done)
-- M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (this one)
+- M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (done)
 - M10b: Local launcher and benchmark script · impl: claude · tests: claude (later)
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
 - M11: ONNX export and parity · impl: claude · tests: junior (later)
@@ -180,18 +180,48 @@ All milestones:
 - M20b: Pick and qualify the shipped levels · impl: keith · tests: none (later)
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
+- M45: Grader edit: run the M4a fixture test in temp copies (this one)
 
-### M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior
-- Build:
-  - `scripts/make_heldout.py --n 4 --count 200 --seed 7 --out tests/fixtures/heldout_4.json` (and the same for n = 3, count 100): random positions reached by random legal play without swap, 2 to n*n-3 stones, not terminal, where the side to move has at least one winning move **and** at least one losing move (`solver.winning_moves` is non-empty and not all legal moves). Deduplicated by board. Writes `{"n", "positions": [{"moves", "winning_moves"}]}`. Commit both files.
-  - `hexaz/arena.py` (first part): `load_heldout(path) -> (n, positions)`; `solver_accuracy(evaluator, positions, n, sims) -> float`: fraction of positions where `MCTS(evaluator, leaf_batch=1).search(state, sims)` then `select_action(visits, 0)` is in `winning_moves`.
-- Acceptance checks:
-  - Files are deterministic for the given seed; every position satisfies the win/lose condition when re-checked with the solver; no duplicates.
-  - `solver_accuracy` with a perfect stub (an evaluator whose priors put all mass on a solver winning move) is 1.0; with `UniformEvaluator` and `sims=1` it's well below 1.0 (in practice the share of winning moves), and it's deterministic.
-- Depends on: M3, M5
+### M45: Grader edit: run the M4a fixture test in temp copies (issue #45 · tests: none)
+From issue #45. Everything below is the issue's own text.
 
-## Promises due by M10a (from _dev/PROMISES.md)
+impl: claude
+tests: none
+may edit: tests/milestones/test_M4a.py
+
+Keith's grader edit, closing the bounced promise from R38/R58/R62/R69/R73/R80.
+
+In tests/milestones/test_M4a.py, change test_script_twice_is_byte_identical_and_matches_committed
+so it never runs the generator inside the checkout:
+
+- Copy scripts/make_fixtures.py (and anything it needs to run) into a fresh temp tree,
+  and run it there twice. Both runs must produce files byte-identical to the committed
+  tests/fixtures files (games, encode, and search if the generator writes it).
+- Run it once more from a separate empty "foreign" working directory, using the copied
+  generator. That directory must still be empty afterwards.
+- Record the checkout's fixture files' bytes and mtime_ns before the test, and assert
+  they're unchanged after it.
+- Don't call _run_script(REPO) anywhere. Keep every other check in this file as it is.
+
+Then tick these lines in _dev/PROMISES.md (don't reword them): the "M9:" R73 line,
+"M10a (user/Claude, grader edit)", and "M10b (user, grader edit)".
+The full test suite must still pass.
+
+## Test promises due by M45 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M10b (tests): trainer resume optimizer fidelity: right after restart, before any step, compare every Adam state tensor (`exp_avg`, `exp_avg_sq`, `step`) and the `param_groups` with the committed checkpoint's optimizer state (from R74 / M9)
+- [ ] M10b (tests): CLI STOP during the idle wait: create STOP after the poll wait has begun (long `--poll`), assert exit well before the poll ends; and STOP with trained-but-uncommitted steps publishes the pending checkpoint (from R75 / M9)
+- [ ] M10b (tests): commit a ledger with accepted and rejected ids, restart the trainer, and assert the rejected ids survive and are never passed to `read_shard` on the next `ingest()` (from R76 / M9)
+- [ ] M10b (tests): A generator that ignores `--seed` would pass. Add a check that two different seeds give different output. (from the M10a test review)
+- [ ] M10b (tests): `solver_accuracy` rule mode. A recording evaluator asserts `state.swap_rule is False` on every root and leaf state it receives, on both held-out files (from R81 / M10a)
+- [ ] M10b (tests): a 4x4 multi-simulation accuracy oracle. On `heldout_4.json`, compare `solver_accuracy(StubEvaluator(), ...)` at sims 1 and 32 with a direct `MCTS(..., leaf_batch=1)` + `select_action(..., 0)` computation, so that a size-specific simulation clamp fails (from R82 / M10a)
+
+## Promises due by M45 (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
-- [ ] M9: finish the original M4a generator test's temp-tree migration and verify checkout fixture bytes and mtimes stay unchanged across the original test (from R73 / M9)
-- [ ] M10a (user/Claude, grader edit): cut `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` down to fresh temp-tree runs only (no `_run_script(REPO)`), keeping the committed-bytes comparison, the empty foreign cwd, and checkout fixture bytes and mtimes unchanged; closes the open `M9:` R73 line, which implementers can't edit (from R73 / M9)
+- [ ] M10c: revisit the cost of HexState.legal_actions and HexState.copy when measuring throughput (from R30 / M2)
+- [ ] M13b: apply R63 — `load_net` reads checkpoints with `torch.load(..., weights_only=True)` instead of `False` (payload is tensors + primitives only, verified in the M7 session), before remote workers load hub-downloaded checkpoints. Optional nit, deferred by the M8 implementer (from R63 / M8)
+- [ ] M13b: `tests/test_selfplay.py` R65 retry tests: create STOP from a second thread only after the first retry backoff has started (e.g. the fake endpoint raises, then a timer writes STOP ~0.3 s later, with `retry_wait` ≥ 5), and assert the worker returns well before `retry_wait`, makes no second call at that endpoint, and for push leaves the shard bytes unchanged. Today STOP exists before the backoff begins, so a check-once-then-blind-sleep variant also passes (from R72 / M8)
+- [ ] M10c: score the trainer's committed step-zero checkpoint as the untrained baseline so the comparison uses the same initialization as the trained run (from R77 / M9)
+- [ ] M10b: R79 — seed the `Trainer.__init__` sampling RNG with `default_rng([cfg["seed"], self.step])` (or equivalent) so frequent restarts do not replay the same index/rotation sequence from the beginning; out of M10a scope, deferred by the M10a implementer (from R79 / M9)

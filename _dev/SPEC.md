@@ -577,3 +577,28 @@ runs/<run>/
   - Model update (cache turnover), on the **staging** project's stable URL, never on production (an unqualified release must never reach visitors): (1) deploy release A (the qualified M20b commit) to staging and load the page on the phone, so A's model files are cached; (2) on a throwaway branch, re-run `pick_levels.py --allow-fail` with one level moved to a different checkpoint step from M20b's candidates (its file gets a new hash) and deploy that commit, release B, to the same staging URL; (3) reload on the same phone at the same URL and confirm in the remote-debugging network log that B's new model file is fetched, A's replaced file isn't requested, and the response headers match production's. The throwaway branch is never merged.
   - Done when both checks above are recorded. No qualifying replacement snapshot is needed: the staging test uses an unqualified B on purpose. If a later real release happens, `docs/DEPLOY.md` notes whether the phone picked it up, but that isn't required for M22.
 - Depends on: M21
+
+### M45: Grader edit: run the M4a fixture test in temp copies (issue #45 · tests: none)
+From issue #45. Everything below is the issue's own text.
+
+impl: claude
+tests: none
+may edit: tests/milestones/test_M4a.py
+
+Keith's grader edit, closing the bounced promise from R38/R58/R62/R69/R73/R80.
+
+In tests/milestones/test_M4a.py, change test_script_twice_is_byte_identical_and_matches_committed
+so it never runs the generator inside the checkout:
+
+- Copy scripts/make_fixtures.py (and anything it needs to run) into a fresh temp tree,
+  and run it there twice. Both runs must produce files byte-identical to the committed
+  tests/fixtures files (games, encode, and search if the generator writes it).
+- Run it once more from a separate empty "foreign" working directory, using the copied
+  generator. That directory must still be empty afterwards.
+- Record the checkout's fixture files' bytes and mtime_ns before the test, and assert
+  they're unchanged after it.
+- Don't call _run_script(REPO) anywhere. Keep every other check in this file as it is.
+
+Then tick these lines in _dev/PROMISES.md (don't reword them): the "M9:" R73 line,
+"M10a (user/Claude, grader edit)", and "M10b (user, grader edit)".
+The full test suite must still pass.

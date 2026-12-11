@@ -1,8 +1,11 @@
 """M4a acceptance checks: the shared rules fixtures (BRIEF M4a, SPEC §2.3).
 
-1. Running scripts/make_fixtures.py twice gives byte-identical files, which
-   equal the committed ones (also checked from a foreign cwd: the script
-   resolves its paths from its own location).
+1. A copy of scripts/make_fixtures.py (with the hexaz package it imports)
+   runs twice in a fresh temp tree, producing files byte-identical to the
+   committed ones (games, encode and search); once more from a separate
+   empty foreign cwd, which stays empty afterwards. The generator never
+   runs inside the checkout (issue #45 grader edit), and the checkout's
+   fixture bytes and mtimes are asserted unchanged across the test.
 2. Every games.json entry replays through HexState with the stored winners
    (winners[i] = state.winner after move i) and final board.
 3. Every encode.json entry matches encode(), legal_mask() and both canonical
@@ -16,13 +19,15 @@
 
 The script subprocess runs with sys.executable (interpreter rule). The test
 interpreter need not carry the editable install (the orchestrator's venv does
-not), so the subprocess gets the repo root on PYTHONPATH — the same thing the
-editable install provides; make_fixtures.py itself has no sys.path logic.
+not), so the subprocess gets the copied tree on PYTHONPATH — the tree carries
+its own hexaz copy, so the run is self-contained; make_fixtures.py itself has
+no sys.path logic.
 """
 
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -63,12 +68,35 @@ def _load_script():
     return module
 
 
-def _run_script(cwd):
+def _copy_tree(root):
+    """Copy the generator and the hexaz package it imports into a fresh tree
+    rooted at `root`, and return that root.
+
+    The copy is self-contained: make_fixtures.py resolves its output dir from
+    its own location, so every run writes into this tree, never into the
+    checkout (issue #45 grader edit)."""
+    root.mkdir(parents=True)
+    (root / "scripts").mkdir()
+    shutil.copy2(SCRIPT, root / "scripts" / "make_fixtures.py")
+    shutil.copytree(
+        REPO / "hexaz",
+        root / "hexaz",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
+    return root
+
+
+def _run_copied(tree, cwd):
+    """Run the tree's copied generator with `cwd` as the working directory.
+
+    PYTHONPATH puts the tree first, so `hexaz` resolves from the copy (the
+    interpreter rule: sys.executable; conftest has already put the repo root
+    on PYTHONPATH for child processes, and the tree entry wins the order)."""
     env = dict(os.environ)
     existing = env.get("PYTHONPATH")
-    env["PYTHONPATH"] = str(REPO) + (os.pathsep + existing if existing else "")
+    env["PYTHONPATH"] = str(tree) + (os.pathsep + existing if existing else "")
     return subprocess.run(
-        [sys.executable, str(SCRIPT)],
+        [sys.executable, str(tree / "scripts" / "make_fixtures.py")],
         cwd=str(cwd),
         env=env,
         capture_output=True,
@@ -77,21 +105,49 @@ def _run_script(cwd):
     )
 
 
+def _fixture_snapshot():
+    """The checkout's fixture files: bytes and mtime_ns, keyed by name."""
+    return {
+        p.name: (p.read_bytes(), p.stat().st_mtime_ns)
+        for p in sorted(FIXTURES.iterdir())
+    }
+
+
 # --- acceptance check 1: determinism, byte-identical, equals committed -----
+# (issue #45: the generator never runs inside the checkout — every run uses
+# a fresh temp-tree copy, and the checkout's fixtures are proven untouched.)
 
 
 def test_script_twice_is_byte_identical_and_matches_committed(tmp_path):
-    committed = {p: p.read_bytes() for p in (GAMES_JSON, ENCODE_JSON)}
+    before = _fixture_snapshot()
+    # The committed outputs: the three files the generator writes.
+    committed = {
+        name: before[name][0]
+        for name in ("games.json", "encode.json", "search.json")
+    }
+
+    tree = _copy_tree(tmp_path / "tree")
+    gen_fixtures = tree / "tests" / "fixtures"
     for run in (1, 2):
-        proc = _run_script(REPO)
+        proc = _run_copied(tree, tree)
         assert proc.returncode == 0, proc.stderr
-        for path, data in committed.items():
-            assert path.read_bytes() == data, f"run {run} changed {path.name}"
-    # Once more from a foreign cwd: paths resolve from the script's location.
-    proc = _run_script(tmp_path)
+        for name, data in committed.items():
+            out = gen_fixtures / name
+            assert out.exists(), f"run {run}: {name} was not written"
+            assert out.read_bytes() == data, f"run {run} differs from the committed {name}"
+    # Once more from a separate empty foreign cwd, using the copied
+    # generator: paths still resolve from the script's own location, and the
+    # foreign directory stays empty.
+    foreign = tmp_path / "foreign"
+    foreign.mkdir()
+    proc = _run_copied(tree, foreign)
     assert proc.returncode == 0, proc.stderr
-    for path, data in committed.items():
-        assert path.read_bytes() == data, f"foreign-cwd run changed {path.name}"
+    assert list(foreign.iterdir()) == [], "the foreign cwd must stay empty"
+    for name, data in committed.items():
+        out = gen_fixtures / name
+        assert out.exists() and out.read_bytes() == data, f"foreign-cwd run: {name}"
+    # The checkout is untouched: same files, same bytes, same mtimes.
+    assert _fixture_snapshot() == before, "the test changed the checkout's fixture files"
 
 
 # --- acceptance check 2: every games.json entry replays ---------------------
