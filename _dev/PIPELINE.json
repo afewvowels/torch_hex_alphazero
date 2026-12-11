@@ -159,14 +159,26 @@
     },
     "M6": {
       "title": "JS MCTS \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "c9e0a71b769cb3b73524a8d9539bf181f592cc71",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M7": {
       "title": "Network \u00b7 impl: junior \u00b7 tests: junior",
@@ -412,6 +424,8 @@
     }
   },
   "events": [
+    "2026-12-11 00:53  M6: the test has no [M6] checks yet - the test-writer goes first",
+    "2026-12-11 00:53  run started (M6 to M6)",
     "2026-12-11 00:53  M5: _dev compacted for the next milestone: REVIEW + STATUS 61 KB -> 57 KB (history in _dev/archive/)",
     "2026-12-11 00:53  M5: VERDICT APPROVED",
     "2026-12-11 00:53  M5: kept 1 open first-pass item(s) in REVIEW.md",
@@ -489,9 +503,7 @@
     "2026-12-10 22:29  M5: gemini reviews the new test (first pass)",
     "2026-12-10 22:29  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
     "2026-12-10 22:29  M5: test validation passed",
-    "2026-12-10 22:29  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
-    "2026-12-10 22:23  M5: test-writer (claude) attempt 1",
-    "2026-12-10 22:23  M5: SPEC says claude writes this test"
+    "2026-12-10 22:29  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it"
   ],
   "first_pass_turn": 1
 }
