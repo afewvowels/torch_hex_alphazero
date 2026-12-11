@@ -215,7 +215,7 @@
     },
     "M8": {
       "title": "Self-play and shards (single box) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review_test",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -224,7 +224,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "write_test",
         "counters": {
           "attempts": 0,
           "test_attempts": 2,
@@ -238,8 +238,8 @@
       "test_attempts": 2,
       "test_author": "junior",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M8.py` before M8 is built: exit 1\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M8.py::test_play_game_shapes_dtypes_pi_mask_z_and_swap_alternation\nFAILED tests/milestones/test_M8.py::test_visits_to_canonical_pi_white_swap_turn_is_exact\nFAILED tests/milestones/test_M8.py::test_recorded_game_replays_legally_and_winner_matches_first_z\nFAILED tests/milestones/test_M8.py::test_write_shard_read_shard_roundtrip_meta_and_filename\nFAILED tests/milestones/test_M8.py::test_new_shard_id_format_and_uniqueness\nFAILED tests/milestones/test_M8.py::test_push_shard_accepted_then_duplicate_then_conflict\nFAILED tests/milestones/test_M8.py::test_fetch_checkpoint_returns_path_and_raises_checksum_error\nFAILED tests/milestones/test_M8.py::test_worker_main_hubforbidden_raises_and_shard_stays_in_outbox\nFAILED tests/milestones/test_M8.py::test_worker_main_hubrejected_moves_shard_to_rejected\nFAILED tests/milestones/test_M8.py::test_worker_main_max_shards_one_produces_one_shard_and_empty_outbox\nFAILED tests/milestones/test_M8.py::test_worker_main_returns_when_stop_appears_during_the_run\nFAILED tests/milestones/test_M8.py::test_worker_main_pushes_a_shard_left_in_the_outbox_on_start\nFAILED tests/milestones/test_M8.py::test_worker_main_conflicting_outbox_shard_ends_up_in_rejected\n13 failed, 4 passed in 2.44s",
-      "test_asked": "approx(1.0)` and that the rest of that row is 0. A uniform-over-legal `pi` then fails.\n   - In `test_recorded_game_replays...`, assert `z0 == (1.0 if winner == BLACK else -1.0)`. The current check lets `z[0] = 0` pass for a White win.\n\n3. **Keep: shard format on disk and returned dtypes** (`test_write_shard_read_shard_roundtrip...`).\n   - Open the raw file with `np.load(path, allow_pickle=False)`. Assert:\n     - `planes` is `uint8`, `pi` is `float32`, `mask` is `uint8`, `z` is `float32`.\n     - `meta` has shape `()` and a str dtype (`dtype.kind == \"U\"`), and `json.loads(str(raw[\"meta\"]))` gives a dict.\n   - Assert the returned dtypes too: `arrays[\"planes\"]`, `arrays[\"pi\"]` and `arrays[\"z\"]` are `float32` (`assert_array_equal` ignores dtype).\n   - This format is the contract the M9 trainer and the M13 hub read, so a writer and reader that agree on the wrong format must not pass.\n\n4. **Keep: the `max_shards=1` worker test must inspect its output.** `read_shard` the one shard in `games/` and assert:\n   - `meta[\"run\"] == \"m8_wm\"`, `meta[\"worker\"] == \"w1\"`, `meta[\"board_size\"] == 3`\n   - `meta[\"n_games\"] == 1`, `meta[\"ckpt_steps\"] == [1]`\n   - `meta[\"n_positions\"] == len(arrays[\"z\"]) > 0`\n   \n   As written, an empty file with a matching name passes.\n\n5. **Keep, adjusted: STOP while running, and bounded worker tests.**\n   - (a) Every STOP test creates the file before `worker_main` starts, so a build that checks STOP only once at start passes. Add one test that serves `latest.json` and a real tiny checkpoint (as in the `max_shards` test) through a fake transport. Its `push_shard` creates `stop_path` and returns `\"accepted\"`; pass `max_shards=None` and `games_per_shard=1`. Assert that `worker_main` returns and that exactly one push happened. This exercises the between-games check without the 10 s wait poll.\n   - (b) Run every `worker_main` call in a daemon `threading.Thread`, `join(timeout=60)`, and assert the thread is not alive. Re-raise any exception it caught, so the `HubForbidden` test still checks `pytest.raises`. Without this, broken STOP, `max_shards` or `HubForbidden` handling hangs the referee forever. For example, the `HubForbidden` test has `latest=None` and no `stop_path`.\n\n**Dropped or moved to Later**\n- **Later:\n\nVERDICT: CHANGES"
+      "test_feedback": "The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\n- **Must fix: item 5(a) is not done.** `test_worker_main_returns_when_stop_appears_during_the_run` builds `stop_path` and the fake transport creates that file on the first push, but the `worker_main` call never receives it (`test_M8.py:631-635`). `stop_path` stays at its default of `None`, so a correct worker that follows SPEC never checks the file and keeps playing until the 60 s join fails. This test fails on a correct build, which makes it plainly wrong.\n  - Fix: add `stop_path=stop_path` to that `_run_worker_in_thread(...)` call. Keep `max_shards=None` and `games_per_shard=1`, and keep the `len(transport.pushes) == 1` assertion.\n- **Fix as well (small, but it was asked for word for word last round):** at `test_M8.py:315`, replace `assert z0 == pytest.approx(expected_z0)` with `assert z0 == expected_z0`. A float32 \u00b11 converts exactly, so exact equality is safe. On its own this would not block: `approx` already rejects `z[0] = 0`, and test 1 checks that the values are exactly \u00b11. It is a one-line change in the same revision.\n- **The other requested items are done:**\n  - **Item 2:** the canonical `pi` checks each entry and requires exact zeros elsewhere, and the replay test checks the winner against `z[0]`.\n  - **Item 3:** the test opens the raw file, checks each array's dtype, checks that `meta` is a 0-d Unicode array holding JSON, and checks the dtypes `read_shard` returns.\n  - **Item 4:** the `max_shards=1` test checks the shard's metadata and that `n_positions` is greater than 0.\n  - **Item 5(b):** every `worker_main` call runs in a daemon thread with a bounded join, and the thread's exception is re-raised.\n- **Coverage, fairness, safety and speed:** every M8 acceptance bullet has a test. The tests use only names SPEC fixes, write only under `tmp_path` or temporary trees, and should run in seconds once the STOP fix is in.\n- **Codex's \"Later\" point:** I'm keeping it under Later.\n\nLater:\n- In the shard round-trip test, compare the on-disk JSON metadata (`on_disk_meta`) field by field with the expected metadata, and not only `isinstance(..., dict)`. Otherwise a reader that fills in missing fields could hide a writer that leaves fields out.\n\nVERDICT: CHANGES\n\n",
+      "test_asked": "$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\n- **Must fix: item 5(a) is not done.** `test_worker_main_returns_when_stop_appears_during_the_run` builds `stop_path` and the fake transport creates that file on the first push, but the `worker_main` call never receives it (`test_M8.py:631-635`). `stop_path` stays at its default of `None`, so a correct worker that follows SPEC never checks the file and keeps playing until the 60 s join fails. This test fails on a correct build, which makes it plainly wrong.\n  - Fix: add `stop_path=stop_path` to that `_run_worker_in_thread(...)` call. Keep `max_shards=None` and `games_per_shard=1`, and keep the `len(transport.pushes) == 1` assertion.\n- **Fix as well (small, but it was asked for word for word last round):** at `test_M8.py:315`, replace `assert z0 == pytest.approx(expected_z0)` with `assert z0 == expected_z0`. A float32 \u00b11 converts exactly, so exact equality is safe. On its own this would not block: `approx` already rejects `z[0] = 0`, and test 1 checks that the values are exactly \u00b11. It is a one-line change in the same revision.\n- **The other requested items are done:**\n  - **Item 2:** the canonical `pi` checks each entry and requires exact zeros elsewhere, and the replay test checks the winner against `z[0]`.\n  - **Item 3:** the test opens the raw file, checks each array's dtype, checks that `meta` is a 0-d Unicode array holding JSON, and checks the dtypes `read_shard` returns.\n  - **Item 4:** the `max_shards=1` test checks the shard's metadata and that `n_positions` is greater than 0.\n  - **Item 5(b):** every `worker_main` call runs in a daemon thread with a bounded join, and the thread's exception is re-raised.\n- **Coverage, fairness, safety and speed:** every M8 acceptance bullet has a test. The tests use only names SPEC fixes, write only under `tmp_path` or temporary trees, and should run in seconds once the STOP fix is in.\n- **Codex's \"Later\" point:** I'm keeping it under Later.\n\nLater:\n\n\nVERDICT: CHANGES"
     },
     "M9": {
       "title": "Trainer with exactly-once ingest and resume \u00b7 impl: codex \u00b7 tests: codex",
@@ -463,6 +463,10 @@
     }
   },
   "events": [
+    "2026-12-11 11:49  M8: test review: CHANGES",
+    "2026-12-11 11:49  M8: claude reviews the new test (final say)",
+    "2026-12-11 11:49  M8: codex first pass recommends CHANGES",
+    "2026-12-11 11:48  M8: codex reviews the new test (first pass)",
     "2026-12-11 11:48  M8: test validation passed",
     "2026-12-11 11:38  M8: test-writer (junior) attempt 2",
     "2026-12-11 11:38  M8: test review: CHANGES",
@@ -538,11 +542,7 @@
     "2026-12-11 00:33  M5: 1 test idea(s) from the review became promises for M6's test-writer",
     "2026-12-11 00:32  M5: claude reviews the new test (final say)",
     "2026-12-11 00:32  M5: codex first pass recommends APPROVED",
-    "2026-12-11 00:31  M5: codex reviews the new test (first pass)",
-    "2026-12-11 00:31  M5: test validation passed",
-    "2026-12-11 00:30  M5: test-writer (claude) attempt 2",
-    "2026-12-11 00:30  M5: SPEC says claude writes this test",
-    "2026-12-11 00:30  M5: test review: CHANGES"
+    "2026-12-11 00:31  M5: codex reviews the new test (first pass)"
   ],
   "first_pass_turn": 1
 }
