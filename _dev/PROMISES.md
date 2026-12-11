@@ -18,3 +18,4 @@ Rules:
 - [ ] M6: strengthen `web/test/M4b.test.js` "play throws": SWAP with the rule off after an opening (`new HexState(3, false).play(2).play(swapAction(3))` throws) (R44); `play(3)` throws after the White win `[0, 2, 1, 4, 8, 6]` on 3x3, swap off (R45) (from R44, R45 / M4b)
 - [ ] M6 (tests): none. (from the M5 test review)
 - [ ] M6: with Python runnable, extend `scripts/make_fixtures.py::SEARCH_CASES` with deeper searches (64 sims on 3x3/4x4, a swap-available and a post-swap position at 8/64 sims), regenerate `tests/fixtures/search.json` and keep the JS port matching it; M5's cases were limited to ones whose results could be derived by hand, because no code could be run in the M5 session (from M5)
+- [ ] M6: in the deeper search fixture expansion, require at least one swap-available case with a nonzero SWAP visit count so JS parity exercises SWAP descent and backup (from R51 / M5)
