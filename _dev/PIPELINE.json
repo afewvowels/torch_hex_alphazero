@@ -184,7 +184,7 @@
     },
     "M7": {
       "title": "Network \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review_test",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -193,7 +193,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "write_test",
         "counters": {
           "attempts": 0,
           "test_attempts": 2,
@@ -207,7 +207,8 @@
       "test_attempts": 2,
       "test_author": "junior",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M7.py` before M7 is built: exit 1\nE       ModuleNotFoundError: No module named 'hexaz.model'\ntests/milestones/test_M7.py:143: ModuleNotFoundError\n______ test_untrained_net_evaluator_priors_sum_to_one_and_zero_on_illegal ______\n    def test_untrained_net_evaluator_priors_sum_to_one_and_zero_on_illegal():\n        from hexaz.mcts import NetEvaluator\n>       from hexaz.model import make_net\nE       ModuleNotFoundError: No module named 'hexaz.model'\ntests/milestones/test_M7.py:188: ModuleNotFoundError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M7.py::test_same_weights_give_fixed_shapes_for_n_4_7_11_and_values_in_range\nFAILED tests/milestones/test_M7.py::test_default_net_under_600k_params_and_hex4_tiny_under_60k\nFAILED tests/milestones/test_M7.py::test_save_then_load_gives_identical_outputs_and_leaves_no_tmp_files\nFAILED tests/milestones/test_M7.py::test_checkpoint_keys_are_exactly_the_six_and_ledger_round_trips\nFAILED tests/milestones/test_M7.py::test_untrained_net_evaluator_priors_sum_to_one_and_zero_on_illegal\n5 failed, 4 passed in 1.58s"
+      "test_feedback": "The test reviewer asked for changes (this list is final):\ng, so the optimizer state isn't empty. Assert that `file[\"optimizer\"][\"state\"]` is non-empty and has the same keys as `optimizer.state_dict()[\"state\"]`.\n   - Use `monkeypatch.setattr(runio, \"atomic_write_bytes\", spy)`, where the spy records the path and calls the real helper. Assert it was called once with the checkpoint path. SPEC \u00a72.5 says callers go through the module precisely so tests can patch it, so this is fair.\n   - In the ledger test, also check the input isn't aliased: change the caller's `ledger[\"shards\"]` list after saving and confirm the file and the reload still hold `[\"w_a\", \"w_b\"]`. SPEC says \"lists copied\".\n2. **Test `blocks` and `channels` separately.** The current comparison changes both at once, so a `make_net` that ignores one of them still passes. Fix channels at 8 and assert the parameter count grows strictly from 1 to 2 to 3 blocks. Then fix blocks at 1 and assert it grows strictly from 4 to 8 to 16 channels. Keep the existing budget assertions.\n3. **Give each R58 run its own fresh temp tree.** The promise says \"fresh temp-tree copies\", but run 2 reuses run 1's tree. A second run that writes nothing still passes against run 1's files. Copy the script into `tmp_path/\"tree1\"` and `tmp_path/\"tree2\"`, with cwd set to `tree1` and to `foreign` respectively. Keep the foreign-cwd check and the checkout bytes/mtime checks.\n4. **Check eval mode directly after load:** `assert not loaded.training`. SPEC fixes this behaviour, and right now it's only caught indirectly through batch-norm statistics.\n\n**Dropped from Codex's list:**\n- **Replacing the `allclose` input-dependence check:** I'm keeping it. A randomly initialised net giving identical outputs for all-0.0 and all-0.7 inputs is practically impossible, so it won't fail a correct build. It isn't fragile.\n- **Checking the architecture through module types:** dropped. SPEC doesn't say whether the convolutions have a bias, so exact counts would be unfair, and the parameter checks already show the layers are wired in.\n- **A non-uniform policy for the evaluator:** dropped. `NetEvaluator` is M5 code that already exists and was tested in M5. M7 only asks that priors sum to 1 and are 0 on illegal moves, which the current cases cover for both colours, with swap available, after a taken swap, and with an off-diagonal opening.\n\n**Fairness:** it uses only names SPEC fixes, plus `runio` patching, which SPEC explicitly allows.\n\n**Safety:** it writes only inside `tmp_path`, and it treats the committed fixtures as read-only and checks they're unchanged.\n\n**Speed:** the whole file ran in 1.58 s, including the R58 generator run. With the M7 tests still failing on import, it's untested how long they take once the module exists. They use tiny nets, so it should stay a few seconds.\n\n**API check:** the offline docs tool returned NOT FOUND for torch, so I couldn't look up `torch.load`. Passing `weights_only=False` explicitly avoids depending on which default the installed version has.\n\nVERDICT: CHANGES\n\n",
+      "test_asked": "g, so the optimizer state isn't empty. Assert that `file[\"optimizer\"][\"state\"]` is non-empty and has the same keys as `optimizer.state_dict()[\"state\"]`.\n   - Use `monkeypatch.setattr(runio, \"atomic_write_bytes\", spy)`, where the spy records the path and calls the real helper. Assert it was called once with the checkpoint path. SPEC \u00a72.5 says callers go through the module precisely so tests can patch it, so this is fair.\n   - In the ledger test, also check the input isn't aliased: change the caller's `ledger[\"shards\"]` list after saving and confirm the file and the reload still hold `[\"w_a\", \"w_b\"]`. SPEC says \"lists copied\".\n2. **Test `blocks` and `channels` separately.** The current comparison changes both at once, so a `make_net` that ignores one of them still passes. Fix channels at 8 and assert the parameter count grows strictly from 1 to 2 to 3 blocks. Then fix blocks at 1 and assert it grows strictly from 4 to 8 to 16 channels. Keep the existing budget assertions.\n3. **Give each R58 run its own fresh temp tree.** The promise says \"fresh temp-tree copies\", but run 2 reuses run 1's tree. A second run that writes nothing still passes against run 1's files. Copy the script into `tmp_path/\"tree1\"` and `tmp_path/\"tree2\"`, with cwd set to `tree1` and to `foreign` respectively. Keep the foreign-cwd check and the checkout bytes/mtime checks.\n4. **Check eval mode directly after load:** `assert not loaded.training`. SPEC fixes this behaviour, and right now it's only caught indirectly through batch-norm statistics.\n\n**Dropped from Codex's list:**\n- **Replacing the `allclose` input-dependence check:** I'm keeping it. A randomly initialised net giving identical outputs for all-0.0 and all-0.7 inputs is practically impossible, so it won't fail a correct build. It isn't fragile.\n- **Checking the architecture through module types:** dropped. SPEC doesn't say whether the convolutions have a bias, so exact counts would be unfair, and the parameter checks already show the layers are wired in.\n- **A non-uniform policy for the evaluator:** dropped. `NetEvaluator` is M5 code that already exists and was tested in M5. M7 only asks that priors sum to 1 and are 0 on illegal moves, which the current cases cover for both colours, with swap available, after a taken swap, and with an off-diagonal opening.\n\n**Fairness:** it uses only names SPEC fixes, plus `runio` patching, which SPEC explicitly allows.\n\n**Safety:** it writes only inside `tmp_path`, and it treats the committed fixtures as read-only and checks they're unchanged.\n\n**Speed:** the whole file ran in 1.58 s, including the R58 generator run. With the M7 tests still failing on import, it's untested how long they take once the module exists. They use tiny nets, so it should stay a few seconds.\n\n**API check:** the offline docs tool returned NOT FOUND for torch, so I couldn't look up `torch.load`. Passing `weights_only=False` explicitly avoids depending on which default the installed version has.\n\nVERDICT: CHANGES\n\n"
     },
     "M8": {
       "title": "Self-play and shards (single box) \u00b7 impl: junior \u00b7 tests: junior",
@@ -442,6 +443,10 @@
     }
   },
   "events": [
+    "2026-12-11 10:29  M7: test review: CHANGES",
+    "2026-12-11 10:29  M7: claude reviews the new test (final say)",
+    "2026-12-11 10:29  M7: codex first pass recommends CHANGES",
+    "2026-12-11 10:28  M7: codex reviews the new test (first pass)",
     "2026-12-11 10:28  M7: test validation passed",
     "2026-12-11 10:20  M7: test-writer (junior) attempt 2",
     "2026-12-11 10:20  M7: test validation FAILED: PROBLEMS: no test file: write tests/milestones/test_M7.py (or web/test/M7.test.js for a JavaScript milestone)",
@@ -517,11 +522,7 @@
     "2026-12-10 22:52  run started (M5 to M5)",
     "2026-12-10 22:46  stopped with Ctrl+C (run again to resume)",
     "2026-12-10 22:46  M5: gemini reviews the new test (first pass)",
-    "2026-12-10 22:46  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
-    "2026-12-10 22:46  M5: test validation passed",
-    "2026-12-10 22:46  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
-    "2026-12-10 22:45  M5: test-writer (claude) attempt 1",
-    "2026-12-10 22:45  M5: the last review_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)"
+    "2026-12-10 22:46  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)"
   ],
   "first_pass_turn": 1
 }

@@ -194,10 +194,3 @@ All milestones:
   - `NetEvaluator(net)` (M5) on an untrained net gives priors that sum to 1 and are 0 on illegal actions, for both colours to move and with swap available.
 - Depends on: M0, M5
 
-## Test promises due by M7 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M7 (tests): the M6 line for R44/R45 above is ticked, but `web/test/M4b.test.js` still lacks both assertions. Land them in "play throws on an illegal action or a finished game": `new HexState(3, false).play(2).play(swapAction(3))` throws, and `play(3)` throws after the White win `[0, 2, 1, 4, 8, 6]` (3x3, swap off). Keep the legal SWAP control (from R57 / M6)
-- [ ] M7 (tests): `web/test/M6.test.js` "search yields to a timer that requests cancellation": assert exactly 6 completed simulations (not 5 or 6), and add a case with no `onProgress` where a timer started before the search stops it at the default `yieldEvery` of 16 (from R55 / M6)
-- [ ] M7 (tests): `web/test/M6.test.js`: search the forced last cell on 2x2 after `[0, 2, 1]` with a recording evaluator that throws on terminal states. Assert exactly one evaluator call (the root), visits[3] = sims, and q = +1 (from R56 / M6)
-- [ ] M7 (tests): `tests/milestones/test_M4a.py::_run_script`: run the generator in fresh temp-tree copies, never in the checkout. Assert that the foreign cwd stays empty and that the checkout's fixture bytes and mtimes (games, encode and search) are unchanged. The R38 clause of the M6 carry-over was ticked before this was done (from R58 / M6)
