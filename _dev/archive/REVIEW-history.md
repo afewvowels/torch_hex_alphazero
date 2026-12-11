@@ -3042,3 +3042,18 @@ I couldn't run the suite myself, because every Python and Node command needed ap
 
 Verdict: APPROVED. Nothing blocks the implementer. R44 and R45 are test-owner items, now in PROMISES, and R46 and R47 are optional.
 
+
+<!-- first-pass reviews of M6, superseded by the final review -->
+## Codex — 2026-12-11 — after M6 (first pass)
+
+- **R55 (test, for Claude).** In `web/test/M6.test.js`, “search yields to a timer that requests cancellation” accepts either five or six completed simulations. Changing `web/mcts.js::MCTS.search` to yield on `progressEvery` instead of `yieldEvery` passed the entire Node suite in a temporary copy. With progress every five simulations and yields every two, the timer queued by progress at five should run at the yield after six. Assert exactly six and add a case with no progress callback to verify that the default yield at 16 also delivers cancellation.
+- **R56 (test, for Claude).** The fixture parity test in `web/test/M6.test.js` checks terminal backup through visits and Q, while its recording evaluator in “async evaluator drives real-order SWAP descent and alternating backup” only visits live positions. Inserting an evaluator call in the terminal branch of `web/mcts.js::MCTS.search` and ignoring its return value passed the entire Node suite in a temporary copy. That would run inference on a position with an all-zero legal mask. Search the forced last-cell win on 2×2 after `[0, 2, 1]` with a recording evaluator that rejects terminal positions. Assert one evaluator call (the root), one visit to cell 3, and Q of +1.
+- **R57 (test, for Claude).** The due M6 promise for archived R44/R45 is ticked in `_dev/PROMISES.md`, but `web/test/M4b.test.js` still checks rule-off SWAP only before the opening and rejects moves only after a Black win. The ordinary tests leave the same holes. In separate temporary copies of `web/hex.js::HexState.play`, allowing SWAP after a rule-off opening or allowing play after a White win each passed the full Node suite. Land the promised assertions in “play throws on an illegal action or a finished game” for rule-off `[2]` followed by SWAP and for `play(3)` after the White win `[0, 2, 1, 4, 8, 6]`. Keep the legal SWAP control.
+- **R58 (test, for Claude).** The R38 clause of the due M6 test-owner carry-over is also ticked before completion. `tests/milestones/test_M6.py::test_rules_fixtures_are_created_from_scratch_and_match_committed` adds fresh-tree coverage, but `tests/milestones/test_M4a.py::_run_script` still runs the checkout's generator three times. Those runs rewrite the checkout's fixture files, including `search.json`, and the test checks only the bytes of games and encode. Have the test owner run the older checks in fresh temporary trees too. Assert the foreign working directory stays empty and the checkout's fixture bytes and mtimes stay unchanged, as promised.
+
+The current JS implementation uses the configured yield interval, skips evaluation at terminal leaves, and matches the independent serial oracle and regenerated fixtures. The six added cases cover the promised deep searches. The swap-available 3×3 and 4×4 cases visit SWAP three and five times, respectively. The search tree is local to each invocation. The worker and session lifecycle are covered by the M17 scope.
+
+Independent run of `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test` exited 0 with 248 Python passes and one skip. Node reported five passing test files in this session. The newest orchestrator entry reports 36 individual JS tests passing. No `_dev/DECISIONS.md` was present.
+
+Recommendation: CHANGES for the test-owner findings and outstanding promised coverage.
+
