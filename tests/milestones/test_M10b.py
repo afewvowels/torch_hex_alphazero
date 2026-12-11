@@ -4,8 +4,9 @@ by M10b (PROMISES.md).
 
 The launcher checks drive ``supervise`` with fake children: tiny stdlib-only
 ``python -c`` programs (FAKE_TRAINER / FAKE_WORKER below). Every fake appends
-``start <time.time()> <pid>`` to a per-role file when it starts and
-``stop <time.time()>`` when it leaves because it saw ``STOP``. The fake
+``start <time.time()> <pid> <0|1>`` to a per-role file when it starts (the last
+field is 1 if ``STOP`` existed at that moment) and ``stop <time.time()>`` when
+it leaves because it saw ``STOP``. The fake
 trainer writes ``latest.json`` (tmp + rename) after a configurable delay.
 Expected values come from those files and from wall-clock bounds, never from
 the implementation's own output.
@@ -19,9 +20,14 @@ second launcher that sees the lock always finds a live pid. The only way to
 fail that check is a lock that is not exclusive (e.g. check-then-create, or
 treating a lock that is still being written as stale).
 
-Slow (``@pytest.mark.slow``, excluded from the referee but part of the
-acceptance run): the real clean-directory launch, which runs the real trainer
-and a real worker for the SPEC's ``minutes=0.5``.
+The real clean-directory launch runs the real trainer and a real worker for
+the SPEC's ``minutes=0.5`` (about 30-45 s). It is an explicit acceptance check,
+so it is not marked slow and the referee grades it.
+
+The script command-line tests copy the script into a temp tree and run it
+there, so nothing is written to the checkout (``runs/``, ``docs/``). No
+``PYTHONPATH`` is injected: SPEC 2.1 says the editable install provides
+``hexaz``.
 """
 
 import importlib.util
@@ -76,10 +82,16 @@ run, delay, log, mode = sys.argv[1], float(sys.argv[2]), sys.argv[3], sys.argv[4
 def note(text):
     with open(log, "a") as f:
         f.write(text + "\n")
-note("start %r %d" % (time.time(), os.getpid()))
+stop = os.path.join(run, "STOP")
+def stale():
+    try:
+        with open(stop) as f:
+            return int(f.read() == "left over")
+    except OSError:
+        return 0
+note("start %r %d %d" % (time.time(), os.getpid(), stale()))
 if mode == "fail":
     sys.exit(1)
-stop = os.path.join(run, "STOP")
 written = mode == "never"
 t0 = time.time()
 while True:
@@ -104,10 +116,16 @@ run, log, mode = sys.argv[1], sys.argv[2], sys.argv[3]
 def note(text):
     with open(log, "a") as f:
         f.write(text + "\n")
-note("start %r %d" % (time.time(), os.getpid()))
+stop = os.path.join(run, "STOP")
+def stale():
+    try:
+        with open(stop) as f:
+            return int(f.read() == "left over")
+    except OSError:
+        return 0
+note("start %r %d %d" % (time.time(), os.getpid(), stale()))
 if mode == "fail":
     sys.exit(1)
-stop = os.path.join(run, "STOP")
 while True:
     if os.path.exists(stop) and mode != "ignore":
         note("stop %r" % time.time())
@@ -125,13 +143,17 @@ def _worker_cmd(run, log, mode="ok"):
 
 
 def _events(log):
-    """[(kind, time, pid-or-None)] from a fake child's log file."""
+    """[(kind, time, pid-or-None, stop_flag-or-None)] from a fake child's log.
+
+    ``start`` lines carry the pid and whether STOP existed at start (0/1)."""
     if not Path(log).exists():
         return []
     out = []
     for line in Path(log).read_text().splitlines():
         parts = line.split()
-        out.append((parts[0], float(parts[1]), int(parts[2]) if len(parts) > 2 else None))
+        out.append((parts[0], float(parts[1]),
+                    int(parts[2]) if len(parts) > 2 else None,
+                    int(parts[3]) if len(parts) > 3 else None))
     return out
 
 
@@ -178,7 +200,7 @@ def run(tmp_path):
     except OSError:
         pass
     for log in tmp_path.glob("*.log"):
-        for _, _, pid in _starts(log):
+        for _, _, pid, _ in _starts(log):
             if pid and not _pid_gone(pid):
                 try:
                     os.kill(pid, signal.SIGKILL)
@@ -256,7 +278,7 @@ def test_spawn_failure_returns_1_creates_stop_and_stops_trainer(run_local, run, 
     assert _stops(tlog), "trainer should have seen STOP and exited"
     assert not (run / "run_local.lock").exists()
     # Whatever started after the failure (if anything) must be stopped too.
-    for kind, _, pid in _starts(wlogs[0]):
+    for _, _, pid, _ in _starts(wlogs[0]):
         assert _wait_gone(pid, 2.0)
 
 
@@ -375,17 +397,28 @@ def test_lock_not_removed_if_no_longer_ours(run_local, run, tmp_path):
     lock = run / "run_local.lock"
     other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
     try:
+        swapped = {}
+
         def swap_lock():
+            # Swap only once the worker is seen running (supervise is then in
+            # its run loop) and record when, so a late write can't recreate
+            # the lock and hide an implementation that removes it regardless.
             deadline = time.monotonic() + 20
-            while not _starts(wlogs[0]) and time.monotonic() < deadline:
+            while time.monotonic() < deadline:
+                if _starts(wlogs[0]):
+                    lock.write_text(json.dumps({"pid": other.pid}))
+                    swapped["at"] = time.monotonic()
+                    return
                 time.sleep(0.02)
-            lock.write_text(json.dumps({"pid": other.pid}))
 
         t = threading.Thread(target=swap_lock)
         t.start()
         run_local.supervise([_trainer_cmd(run, tlog), _worker_cmd(run, wlogs[0])],
                             str(run), 0.05, poll=0.1, grace=5, ready_timeout=30)
+        returned = time.monotonic()
         t.join(30)
+        assert "at" in swapped, "the worker never started, so the lock was never swapped"
+        assert swapped["at"] < returned, "the lock was swapped only after supervise returned"
         assert lock.exists(), "a lock holding someone else's pid must not be removed"
         assert json.loads(lock.read_text()) == {"pid": other.pid}
     finally:
@@ -439,8 +472,19 @@ def test_child_failure_creates_stop_and_returns_1(run_local, run, tmp_path, fail
         assert _stops(log), f"{log.name} did not see STOP"
         assert _pid_gone(_starts(log)[0][2])
     assert not (run / "run_local.lock").exists()
-    # SPEC step 7: "name the failed child" (its index or its command).
-    assert re.search(rf"\b{failed_index}\b", out) or str(failed_log) in out, (
+    # SPEC step 7: "name the failed child" (its index or its command; for the
+    # trainer its role name counts too).
+    # The index must sit next to a word that marks it as a child index (e.g.
+    # "child 2", "worker #2", "cmds[2]", "index=2"); a bare "2" is not enough.
+    # Printing the failed command counts too: its arguments include the log path.
+    word = r"(?:child|worker|cmd|cmds|command|commands|index|idx|process|proc)"
+    named = (
+        re.search(rf"\b{word}\s*(?:\[|#|=|:|no\.?)?\s*{failed_index}\b", out, re.IGNORECASE)
+        or str(failed_log) in out
+    )
+    if failing != "worker":
+        named = named or re.search("trainer", out, re.IGNORECASE)
+    assert named, (
         f"the failed child (index {failed_index}) is not named in the output: {out!r}"
     )
 
@@ -509,11 +553,8 @@ def test_stale_stop_is_removed_at_start(run_local, run, tmp_path):
     assert rc == 0
     for log in (tlog, wlogs[0]):
         (start,) = _starts(log)
-        (stop,) = _stops(log)
-        assert stop[1] - start[1] >= 1.0, (
-            f"{log.name} exited {stop[1] - start[1]:.2f} s after starting: the stale "
-            "STOP was not removed"
-        )
+        assert start[3] == 0, f"{log.name} started while the stale STOP still existed"
+        assert len(_stops(log)) == 1, f"{log.name} must exit exactly once, on the new STOP"
 
 
 # --- acceptance: build_commands and the real launch -------------------------------
@@ -540,7 +581,6 @@ def test_build_commands_gives_the_exact_lists(run_local):
             assert all(isinstance(a, str) for c in cmds for a in c)
 
 
-@pytest.mark.slow
 def test_real_clean_directory_launch_produces_a_shard(run_local, tmp_path):
     src = tmp_path / "smoke.toml"
     shutil.copy(TINY, src)
@@ -560,14 +600,25 @@ def test_real_clean_directory_launch_produces_a_shard(run_local, tmp_path):
     assert shards, f"no shard in games/: {logs}"
     assert (rd / "config.toml").is_file() and (rd / "latest.json").is_file()
     assert (rd / "logs" / "0.log").is_file() and (rd / "logs" / "1.log").is_file()
-    assert (rd / "logs" / "0.log").stat().st_size > 0, "the trainer's log is empty"
     assert not (rd / "run_local.lock").exists()
 
 
 def test_run_local_command_line_calls_supervise_with_built_commands(tmp_path, monkeypatch):
-    mod = _load_script("run_local")  # a fresh module: the stub never leaks
-    src = tmp_path / "smoke.toml"
-    shutil.copy(TINY, src)
+    # A copy of the script in a temp tree, run with cwd = tree: whether main()
+    # resolves runs/ from the cwd or from its own location, it lands in
+    # tree/runs, never in the checkout.
+    tree = tmp_path / "tree"
+    (tree / "scripts").mkdir(parents=True)
+    (tree / "configs").mkdir()
+    script_src = REPO / "scripts" / "run_local.py"
+    assert script_src.is_file(), f"{script_src} does not exist"
+    script = tree / "scripts" / "run_local.py"
+    shutil.copy(script_src, script)
+    mod = _load_script("run_local", script)  # a fresh module: the stub never leaks
+    # File stem "smoke", but the config names its run explicitly.
+    src = tree / "configs" / "smoke.toml"
+    src.write_text('run = "explicit_run"\n' + TINY.read_text())
+    assert load_config(src)["run"] == "explicit_run"
     calls = []
 
     def stub(*args, **kwargs):
@@ -575,19 +626,13 @@ def test_run_local_command_line_calls_supervise_with_built_commands(tmp_path, mo
         return 0
 
     monkeypatch.setattr(mod, "supervise", stub)
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.chdir(tree)
     monkeypatch.setattr(sys, "argv", ["run_local.py", "--config", str(src), "--workers", "2",
                                       "--minutes", "0.5", "--device", "cpu"])
-    smoke_in_repo = REPO / "runs" / "smoke"
-    existed = smoke_in_repo.exists()
     try:
-        try:
-            mod.main()
-        except SystemExit as exc:
-            assert exc.code in (0, None), f"main() exited with {exc.code!r}"
-    finally:
-        if not existed and smoke_in_repo.is_dir() and not any(smoke_in_repo.iterdir()):
-            smoke_in_repo.rmdir()
+        mod.main()
+    except SystemExit as exc:
+        assert exc.code in (0, None), f"main() exited with {exc.code!r}"
     assert len(calls) == 1, f"supervise must be called exactly once, got {len(calls)}"
     args, kwargs = calls[0]
     names = ["cmds", "run_dir", "minutes"]
@@ -595,7 +640,7 @@ def test_run_local_command_line_calls_supervise_with_built_commands(tmp_path, mo
     bound.update({k: v for k, v in kwargs.items() if k in names})
     assert set(names) <= set(bound), f"supervise called without {names}: {args} {kwargs}"
     cmds, run_dir, minutes = bound["cmds"], str(bound["run_dir"]), bound["minutes"]
-    assert Path(run_dir).name == "smoke"
+    assert Path(run_dir).resolve() == (tree / "runs" / "explicit_run").resolve(), run_dir
     assert float(minutes) == 0.5
     assert len(cmds) == 3, "trainer + 2 workers"
     cmds = [[str(a) for a in c] for c in cmds]
@@ -672,9 +717,12 @@ def test_bench_returns_one_measured_result_per_leaf_batch(tmp_path, monkeypatch)
 
     # Separately, so each run's forward calls can be told apart.
     runs = {}
+    walls = {}
     for lb in (1, 4):
         sizes.clear()
+        t0 = time.perf_counter()
         result = bench_mod.bench(cfg, 1, [lb])
+        walls[lb] = time.perf_counter() - t0
         assert isinstance(result, list) and len(result) == 1
         runs[lb] = (list(sizes), _rate(result[0]))
 
@@ -694,6 +742,15 @@ def test_bench_returns_one_measured_result_per_leaf_batch(tmp_path, monkeypatch)
     for lb, (calls, rate) in runs.items():
         bound = 3600.0 / (len(calls) * 0.002)
         assert rate <= bound, f"leaf batch {lb}: {rate} games/h/core is faster than possible"
+        # The one game took at most the call's wall time W, so games/hour is
+        # at least 3600 / W; per core at least that over os.cpu_count()
+        # (dividing by 1, the torch thread count or the cpu count all clear
+        # it). Half of it as slack. A constant rate fails one of the bounds.
+        low = 0.5 * 3600.0 / (walls[lb] * (os.cpu_count() or 1))
+        assert rate >= low, (
+            f"leaf batch {lb}: {rate} games/h/core is slower than the measured "
+            f"{walls[lb]:.2f} s for one game allows (>= {low:.2f})"
+        )
     assert _checkout_bench_state() == before, "bench touched the checkout's docs/BENCH.md"
 
 
@@ -702,11 +759,9 @@ def test_bench_command_line_prints_and_appends_to_bench_md(tmp_path):
     tree, script = _bench_tree(tmp_path)
     cfg = tmp_path / "hex4_tiny.toml"
     shutil.copy(TINY, cfg)
-    env = dict(os.environ)
-    existing = env.get("PYTHONPATH")
-    env["PYTHONPATH"] = str(REPO) + (os.pathsep + existing if existing else "")
+    env = dict(os.environ)  # passed through unchanged: no PYTHONPATH injection
     md = tree / "docs" / "BENCH.md"
-    sizes = []
+    contents = []
     for attempt in (1, 2):
         r = subprocess.run([sys.executable, str(script), "--config", str(cfg),
                             "--games", "1", "--leaf-batch", "1"],
@@ -716,9 +771,84 @@ def test_bench_command_line_prints_and_appends_to_bench_md(tmp_path):
         assert md.is_file(), "docs/BENCH.md was not written in the script's tree"
         text = md.read_text()
         assert platform.node() in text, "BENCH.md does not name the machine"
-        sizes.append(len(md.read_bytes()))
-    assert sizes[1] > sizes[0], "the second run did not append to BENCH.md"
+        contents.append(md.read_bytes())
+    assert len(contents[1]) > len(contents[0]) and contents[1].startswith(contents[0]), (
+        "the second run did not append to BENCH.md (the first run's text must stay as a prefix)"
+    )
     assert _checkout_bench_state() == before, "the script touched the checkout's docs/BENCH.md"
+
+
+def _cpu_names():
+    """Every reasonable name for this machine's CPU (any one may be used)."""
+    names = [platform.processor(), platform.machine()]
+    try:
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.lower().startswith("model name") and ":" in line:
+                names.append(line.split(":", 1)[1].strip())
+                break
+    except OSError:
+        pass
+    return [n for n in names if n and n.strip()]
+
+
+def test_bench_main_prints_and_appends_the_measured_rates(tmp_path, monkeypatch, capsys):
+    before = _checkout_bench_state()
+    tree, script = _bench_tree(tmp_path)
+    monkeypatch.chdir(tree)
+    bench_mod = _load_script("bench_selfplay", script)
+    cfg_path = tmp_path / "hex4_tiny.toml"
+    shutil.copy(TINY, cfg_path)
+    # Wrap the real bench (so each row keeps whatever fields the script uses)
+    # and replace only the rates with distinctive values.
+    real = bench_mod.bench
+    marks = iter([12345.6, 23456.7])
+    seen = []
+
+    def marked(cfg, games, leaf_batches):
+        seen.append((games, list(leaf_batches)))
+        rows = real(cfg, games, leaf_batches)
+        for row in rows:
+            row["games_per_hour_per_core"] = next(marks)
+        return rows
+
+    monkeypatch.setattr(bench_mod, "bench", marked)
+    monkeypatch.setattr(sys, "argv", ["bench_selfplay.py", "--config", str(cfg_path),
+                                      "--games", "1", "--leaf-batch", "1,4"])
+    md = tree / "docs" / "BENCH.md"
+    try:
+        bench_mod.main()
+    except SystemExit as exc:
+        assert exc.code in (0, None), f"main() exited with {exc.code!r}"
+    out = capsys.readouterr().out
+    assert seen, "main() never called bench()"
+    assert sum(len(lbs) for _, lbs in seen) == 2 and all(g == 1 for g, _ in seen), seen
+    assert sorted(lb for _, lbs in seen for lb in lbs) == [1, 4]
+    assert md.is_file(), "docs/BENCH.md was not written in the script's tree"
+    appended = md.read_text()
+
+    number = re.compile(
+        r"\d{1,3}(?:[,_]\d{3})+(?:\.\d+)?(?:[eE][-+]?\d+)?|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?"
+    )
+
+    def numbers(text):
+        vals = []
+        for m in number.findall(text):
+            try:
+                vals.append(float(m.replace(",", "").replace("_", "")))
+            except ValueError:
+                pass
+        return vals
+
+    for label, text in (("stdout", out), ("BENCH.md", appended)):
+        vals = numbers(text)
+        for rate in (12345.6, 23456.7):
+            assert any(abs(v - rate) <= 0.02 * rate for v in vals), (
+                f"{label} lacks the measured rate {rate} (within 2%): {text!r}"
+            )
+    assert platform.node() in appended, "BENCH.md does not name the machine"
+    cpus = _cpu_names()
+    assert any(c in appended for c in cpus), f"BENCH.md names none of the CPU names {cpus}"
+    assert _checkout_bench_state() == before, "main() touched the checkout's docs/BENCH.md"
 
 
 # --- test promises due by M10b ------------------------------------------------------

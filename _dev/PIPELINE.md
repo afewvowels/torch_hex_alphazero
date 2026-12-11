@@ -2,7 +2,9 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** paused: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+, flag `== 0` and exactly one stop per child.
+- **Bench numbers compared as numbers: done.** The parser handles grouped digits and exponents. Both rates are checked within 2% in stdout and in `BENCH.md`, and the machine-name and CPU-name chec. Needs you; resume with --retry.  
 **Updated:** 2026-12-11 17:46
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -41,6 +43,9 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 17:46  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+, flag `== 0` and exactly one stop per child.
+- **Bench numbers compared as numbers: done.** The parser handles grouped digits and exponents. Both rates are checked within 2% in stdout and in `BENCH.md`, and the machine-name and CPU-name chec. Needs you; resume with --retry.
 - 2026-12-11 17:46  M10b: test review: CHANGES
 - 2026-12-11 17:45  M10b: claude reviews the new test (final say)
 - 2026-12-11 17:45  M10b: codex first pass recommends CHANGES
@@ -125,4 +130,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 13:09  run started (M9 to M9)
 - 2026-12-11 13:08  M8: _dev compacted for the next milestone: REVIEW + STATUS 90 KB -> 27 KB (history in _dev/archive/)
 - 2026-12-11 13:08  M8: VERDICT APPROVED
-- 2026-12-11 13:06  M8: codex first pass recommends CHANGES
