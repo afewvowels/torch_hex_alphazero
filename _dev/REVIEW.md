@@ -42,3 +42,6 @@ I checked `hexaz/model.py` against BRIEF M7, §2.2 and §2.5. It is correct.
 **Test run.** I couldn't run the test command or `docs.py` in this session, because every Python and Node command needed approval. The result rests on the orchestrator's run (TESTRESULTS 11:02: `RESULT: M7 PASSED`, 272 passed, 1 skipped, node 36 passed) and on Codex's independent run (exit 0, with the torch calls checked against the 2.15.0+cpu docs). I verified the model by reading it.
 
 Verdict: APPROVED. The network and checkpoint IO match the BRIEF, and no implementer promise is open. R60–R62 are test-owner work, now in PROMISES as `M8 (tests)`. R63 and R64 are optional.
+
+## Test ideas for later — M8 (from the test review, not blocking; for the test owner)
+- (carried over) Codex's earlier "Later" point stays deferred, as last round decided.

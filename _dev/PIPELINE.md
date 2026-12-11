@@ -18,7 +18,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed) |
 | M7 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed) |
-| M8 Self-play and shards (single box) · impl | review_test | 0 | 0 | 0 |  |
+| M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
 | M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
 | M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 11:50  M8: 1 test idea(s) from the review became promises for M9's test-writer
+- 2026-12-11 11:50  M8: claude reviews the new test
 - 2026-12-11 11:50  M8: test validation passed
 - 2026-12-11 11:49  M8: test-writer (codex) attempt 3
 - 2026-12-11 11:49  M8: test-writer used 2 tries - escalating to codex
@@ -122,5 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M3.py` - restored it (tests and WORKFLOW are read only)
 - 2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M2.py` - restored it (tests and WORKFLOW are read only)
 - 2026-12-11 00:33  M5: claude attempt 1/3
-- 2026-12-11 00:33  M5: test approved - the implementer starts
-- 2026-12-11 00:33  M5: 1 test idea(s) from the review became promises for M6's test-writer
