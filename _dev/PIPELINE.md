@@ -21,7 +21,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M8 Self-play and shards (single box) · impl | done | 2 | 2 | 0 | RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed) |
 | M9 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M9 PASSED (336 passed, 1 skipped; node 36 passed) |
 | M10a Held-out solver positions and solver acc | done | 2 | 1 | 0 | RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed) |
-| M10b Local launcher and benchmark script · im | review | 1 | 1 | 0 | RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed) |
+| M10b Local launcher and benchmark script · im | done | 1 | 1 | 0 | RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed) |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
 | M11 ONNX export and parity · impl: claude ·  | implement | 0 | 0 | 0 |  |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 21:35  M10b: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 14 KB (history in _dev/archive/)
+- 2026-12-11 21:35  M10b: VERDICT APPROVED
 - 2026-12-11 21:35  M10b: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-11 21:27  M10b: codex first pass recommends CHANGES
 - 2026-12-11 21:23  M10b: review round 1 by codex or gemini then claude
@@ -126,5 +128,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 13:51  M10a: test-writer (junior) attempt 2
 - 2026-12-11 13:51  M10a: test review: CHANGES
 - 2026-12-11 13:50  M10a: claude reviews the new test (final say)
-- 2026-12-11 13:50  M10a: codex first pass recommends CHANGES
-- 2026-12-11 13:49  M10a: codex reviews the new test (first pass)

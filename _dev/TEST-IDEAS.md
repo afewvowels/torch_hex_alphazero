@@ -22,3 +22,7 @@ none.
 ## Test ideas for later — M10a (from the test review, not blocking; for the test owner)
 - A generator that ignores `--seed` would pass. Add a check that two different seeds give different output.
 
+## Test ideas for later — M10b (from the test review, not blocking; for the test owner)
+- The rate parser at line 989 drops a leading minus, so `-12345.6` would read as `12345.6`. It can't cause a wrong result today because the injected rates are positive (nit).
+- The lock checks could load `run_local` after installing the `os.open` hook, so a script that imports `open` straight from `os` is still caught.
+
