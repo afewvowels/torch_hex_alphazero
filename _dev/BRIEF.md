@@ -1,5 +1,5 @@
-# BRIEF for M9
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M9's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M10a
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M10a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -160,8 +160,8 @@ All milestones:
 - M6: JS MCTS · impl: junior · tests: junior (done)
 - M7: Network · impl: junior · tests: junior (done)
 - M8: Self-play and shards (done)
-- M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex (this one)
-- M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (later)
+- M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex (done)
+- M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (this one)
 - M10b: Local launcher and benchmark script · impl: claude · tests: claude (later)
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
 - M11: ONNX export and parity · impl: claude · tests: junior (later)
@@ -181,38 +181,18 @@ All milestones:
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 
-### M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex
-- Build: `hexaz/train.py`.
-  - `ReplayBuffer(window_games)`: `add_shard(shard_id, arrays, n_games)`; `n_games`, `n_positions`; evicts whole oldest shards while `n_games > window_games` (never evicts the newest shard); `sample(batch_size, rng) -> (planes, pi, mask, z)` uniform over positions, each sample rotated with `augment_rot180` with probability 0.5.
-  - `policy_value_loss(logits, value, pi, mask, z)`: masked logits (illegal → `-1e9`), cross-entropy `-(pi * log_softmax).sum(1).mean()` plus `mse(value.squeeze(1), z)`; returns `(total, policy_loss, value_loss)`.
-  - `Trainer(run_dir, device="cpu")`:
-    - **Fresh run** and **resume** exactly as §2.5 "Resume" (orphan deletion, ledger from the checkpoint, CSV truncation, oldest-to-newest buffer rebuild). A fresh run: `torch.manual_seed(cfg["seed"])`, `make_net`, `Adam(lr, weight_decay)`, step 0, empty ledger, then publishes step 0 with the §2.5 commit protocol. Restored buffer shards don't count as new games.
-    - `ingest() -> int`: new shard files in `games/` (not tmp, not in ledger `shards` or `rejected`), in §2.5 ingest order; reject (append to `rejected`, log a line) any shard whose meta `run` or `board_size` doesn't match; otherwise append to `shards`, add `n_games` to `games_ingested`, and `add_shard` to the buffer. Returns the number of new games. The ledger lives in memory until the next commit.
-    - `train_steps(k) -> int`: runs up to `k` steps, but only while `buffer.n_games >= min_buffer_games` and `step < steps_per_game * games_ingested`; appends a `train_log.csv` row per step.
-    - `save()`: the §2.5 commit protocol (`save_checkpoint(..., ledger=self.ledger)` → `latest.json` → mirror); no-op at the committed step.
-    - `committed_step` attribute: the step of the last commit.
-  - CLI: `python -m hexaz.train runs/<run> [--init configs/<x>.toml] [--device cpu|cuda] [--max-steps K] [--poll S]`. Without `--init`, `runs/<run>/config.toml` must exist (else exit 1), and its `run` must equal the dir's basename (§2.4). `--init` loads the source with `load_config` (resolving `run` per §2.4) and writes it with `save_config` to `runs/<run>/config.toml`; it refuses (exit 1) if the run dir's basename differs from the resolved `run`, or if a `config.toml` already exists with a different dict. `--max-steps K` is an **absolute** step number (on resume too): the trainer never goes past step K. Loop, in this order each iteration:
-    1. If `STOP` exists: `save()` and exit 0.
-    2. If `--max-steps` is given and `step >= K`: `save()` and exit 0.
-    3. `ingest()`.
-    4. `k = ckpt_every - step % ckpt_every`, then `k = min(k, K - step)` if `--max-steps` is given; `done = train_steps(k)`.
-    5. If `done > 0` and (`step % ckpt_every == 0` or `step == K`): `save()`.
-    6. If `done == 0` (no new shards, or shards arrived but the buffer is below `min_buffer_games` or the step cap is reached): sleep `poll` seconds (`--poll`, default 5.0), checking `STOP` every 0.5 s.
-- Acceptance checks (failures are injected by patching `hexaz.runio.atomic_write_bytes`/`atomic_write_json` to raise on the k-th call, then building a fresh `Trainer` as the "restart"):
-  - A fresh run creates `ckpt_0000000.pt` whose embedded ledger is empty, and a `latest.json` whose sha256 matches. Crash between the step-0 checkpoint and `latest.json` → restart deletes the orphan and starts fresh (one `ckpt_0000000.pt`, valid `latest.json`).
-  - Ingest: 3 shards → `games_ingested` equals their games; a second `ingest()` adds 0; a shard with another `board_size` or `run` is rejected and never retried. Ingest order follows `(mtime, shard_id)` (set mtimes with `os.utime`, two shards with equal mtime).
-  - **Crash before commit:** commit at step S with shards A,B; ingest C,D, train to S', then crash after writing `ckpt_S'` but before `latest.json`. Restart: `committed_step == S`, model weights equal the step-S weights, `ckpt_S'` is deleted, ledger `shards == [A, B]`, `train_log.csv` has no row with step > S; the next `ingest()` adds exactly C,D (in that order) and the ledger is `[A, B, C, D]`.
-  - **Crash after commit, before mirror:** same, but the crash is after `latest.json` and before `ingested.json`. Restart: `committed_step == S'`, ledger `[A, B, C, D]` from the checkpoint (even though the mirror still says `[A, B]`), the mirror is rewritten, and the next `ingest()` adds 0.
-  - **Replay restore:** with `window_games` smaller than the total, after restart the buffer holds the same shard ids in the same order as the live buffer had at the commit.
-  - STOP right after a save writes no new files; STOP at step 0 after the fresh publication writes no new files.
-  - Real CLI (subprocess with `sys.executable`, `configs/hex4_tiny.toml` copied to `<tmp>/capt.toml` with `ckpt_every = 200`, run dir `<tmp>/runs/capt` started with `--init <tmp>/capt.toml`, enough shards pre-placed in `games/` for ≥ 10 steps, `--poll 0.1`): `--max-steps 3` exits 0 with `latest.json` at step 3, checkpoints exactly `ckpt_0000000.pt` and `ckpt_0000003.pt`, and 3 rows in `train_log.csv`. Running it again with `--max-steps 3` exits 0 and changes no file (same listing and hashes). Running it with `--max-steps 5` ends at step 5. `--init` with a run dir whose name differs from the config's `run` exits 1.
-  - The step cap holds (`step <= steps_per_game * games_ingested`) and no training happens below `min_buffer_games`.
-  - Committed checkpoints are never overwritten (hash of an earlier committed `.pt` unchanged after later saves); the write order is checkpoint, `latest.json`, mirror.
-  - Loss decreases on a fixed small buffer over 200 steps (overfit check) for `hex4_tiny`.
-  - Window eviction keeps `n_games <= window_games` except for the single newest shard.
-- Depends on: M8
+### M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior
+- Build:
+  - `scripts/make_heldout.py --n 4 --count 200 --seed 7 --out tests/fixtures/heldout_4.json` (and the same for n = 3, count 100): random positions reached by random legal play without swap, 2 to n*n-3 stones, not terminal, where the side to move has at least one winning move **and** at least one losing move (`solver.winning_moves` is non-empty and not all legal moves). Deduplicated by board. Writes `{"n", "positions": [{"moves", "winning_moves"}]}`. Commit both files.
+  - `hexaz/arena.py` (first part): `load_heldout(path) -> (n, positions)`; `solver_accuracy(evaluator, positions, n, sims) -> float`: fraction of positions where `MCTS(evaluator, leaf_batch=1).search(state, sims)` then `select_action(visits, 0)` is in `winning_moves`.
+- Acceptance checks:
+  - Files are deterministic for the given seed; every position satisfies the win/lose condition when re-checked with the solver; no duplicates.
+  - `solver_accuracy` with a perfect stub (an evaluator whose priors put all mass on a solver winning move) is 1.0; with `UniformEvaluator` and `sims=1` it's well below 1.0 (in practice the share of winning moves), and it's deterministic.
+- Depends on: M3, M5
 
-## Promises due by M9 (from _dev/PROMISES.md)
+## Promises due by M10a (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
+- [ ] M10a: if scoring many held-out positions in one process, clear or cap `hexaz.solver._MEMO` between batches; it grows unboundedly (observed in M3: one empty-4x4 solve left ~1.27M entries, ~261 MiB peak RSS) (from M3)
 - [ ] M9: finish the original M4a generator test's temp-tree migration and verify checkout fixture bytes and mtimes stay unchanged across the original test (from R73 / M9)
+- [ ] M10a (user/Claude, grader edit): cut `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` down to fresh temp-tree runs only (no `_run_script(REPO)`), keeping the committed-bytes comparison, the empty foreign cwd, and checkout fixture bytes and mtimes unchanged; closes the open `M9:` R73 line, which implementers can't edit (from R73 / M9)
