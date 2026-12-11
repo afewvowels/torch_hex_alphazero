@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 21:06  M10b: test approved - the implementer starts
 - 2026-12-11 21:06  M10b: 2 test idea(s) from the review became promises for M10c's test-writer
 - 2026-12-11 21:05  M10b: claude reviews the new test (final say)
 - 2026-12-11 21:05  M10b: codex first pass recommends CHANGES
@@ -127,4 +128,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 13:31  M10a: the test has no [M10a] checks yet - the test-writer goes first
 - 2026-12-11 13:31  run started (M10a to M10a)
 - 2026-12-11 13:30  M9: _dev compacted for the next milestone: REVIEW + STATUS 36 KB -> 12 KB (history in _dev/archive/)
-- 2026-12-11 13:30  M9: VERDICT APPROVED
