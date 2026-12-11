@@ -212,8 +212,3 @@ All milestones:
   - Window eviction keeps `n_games <= window_games` except for the single newest shard.
 - Depends on: M8
 
-## Test promises due by M9 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M9 (tests): (carried over) Codex's earlier "Later" point stays deferred, as last round decided. (from the M8 test review)
-- [ ] M9 (tests): R62 is still open in substance: `test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` calls `_run_script(REPO)` and `_run_script(tmp_path)` on the checkout's generator. Run every invocation in fresh temp-tree copies and assert the checkout's fixture bytes and mtimes are unchanged (from R69 / M8)
