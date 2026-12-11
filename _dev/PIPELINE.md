@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** idle  
 **Updated:** 2026-12-11 13:30
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -41,6 +41,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 13:30  finished the requested range (M9 to M9)
 - 2026-12-11 13:30  M9: _dev compacted for the next milestone: REVIEW + STATUS 36 KB -> 12 KB (history in _dev/archive/)
 - 2026-12-11 13:30  M9: VERDICT APPROVED
 - 2026-12-11 13:30  M9: kept 1 open first-pass item(s) in REVIEW.md
@@ -120,4 +121,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 09:44  M6: LANE: junior changed `/home/user/projects/WORKFLOW.md` - restored it (tests and WORKFLOW are read only)
 - 2026-12-11 09:44  M6: LANE: junior changed `_dev/REVIEW.md`, which isn't theirs to edit - restored it
 - 2026-12-11 09:33  M6: junior attempt 1/3
-- 2026-12-11 09:32  M6: test approved - the implementer starts
