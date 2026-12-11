@@ -217,7 +217,7 @@
       "title": "Self-play and shards (single box) \u00b7 impl: junior \u00b7 tests: junior",
       "phase": "review",
       "attempts": 2,
-      "review_rounds": 1,
+      "review_rounds": 2,
       "escalations": 0,
       "last_ftest": "RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed)",
       "base_commit": "00a3f3c5e273db0e05d8ad8e9a58f5e732e4745d",
@@ -469,6 +469,8 @@
     }
   },
   "events": [
+    "2026-12-11 13:06  M8: codex first pass recommends CHANGES",
+    "2026-12-11 13:04  M8: review round 2 by codex or gemini then claude",
     "2026-12-11 13:04  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (316 passed, 1 skipped; node 36 passed)",
     "2026-12-11 13:03  M8: LANE: junior changed `_dev/REVIEW.md`, which isn't theirs to edit - restored it",
     "2026-12-11 13:03  M8: LANE: junior changed `_dev/PROMISES.md`, which isn't theirs to edit - restored it",
@@ -546,9 +548,7 @@
     "2026-12-11 01:07  M6: codex reviews the new test (first pass)",
     "2026-12-11 01:07  M6: test validation passed",
     "2026-12-11 00:53  M6: test-writer (junior) attempt 1",
-    "2026-12-11 00:53  M6: the test has no [M6] checks yet - the test-writer goes first",
-    "2026-12-11 00:53  run started (M6 to M6)",
-    "2026-12-11 00:53  M5: _dev compacted for the next milestone: REVIEW + STATUS 61 KB -> 57 KB (history in _dev/archive/)"
+    "2026-12-11 00:53  M6: the test has no [M6] checks yet - the test-writer goes first"
   ],
   "first_pass_turn": 1
 }
