@@ -215,14 +215,26 @@
     },
     "M8": {
       "title": "Self-play and shards (single box) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "00a3f3c5e273db0e05d8ad8e9a58f5e732e4745d",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M9": {
       "title": "Trainer with exactly-once ingest and resume \u00b7 impl: codex \u00b7 tests: codex",
@@ -446,6 +458,8 @@
     }
   },
   "events": [
+    "2026-12-11 11:08  M8: the test has no [M8] checks yet - the test-writer goes first",
+    "2026-12-11 11:08  run started (M8 to M8)",
     "2026-12-11 11:07  M7: _dev compacted for the next milestone: REVIEW + STATUS 70 KB -> 65 KB (history in _dev/archive/)",
     "2026-12-11 11:07  M7: VERDICT APPROVED",
     "2026-12-11 11:05  M7: codex first pass recommends CHANGES",
@@ -523,9 +537,7 @@
     "2026-12-11 00:28  run started (M5 to M5)",
     "2026-12-11 00:28  M5: --retry: counters reset, starting again with the junior",
     "2026-12-10 22:58  PAUSED: M5: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n- **Blocking grading bug \u2014 per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle\u2019s values. They never obser. Needs you; resume with --retry.",
-    "2026-12-10 22:58  M5: test review: CHANGES",
-    "2026-12-10 22:57  M5: codex reviews the new test",
-    "2026-12-10 22:57  M5: test validation passed"
+    "2026-12-10 22:58  M5: test review: CHANGES"
   ],
   "first_pass_turn": 1
 }
