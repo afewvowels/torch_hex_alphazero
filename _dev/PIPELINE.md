@@ -2,8 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** stopped: Ctrl+C  
-**Updated:** 2026-12-11 17:53
+**Status:** running  
+**Updated:** 2026-12-11 17:58
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -39,9 +39,11 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M20b Pick and qualify the shipped levels · im | implement | 0 | 0 | 0 |  |
 | M21 Ship-ready 7x7 build · impl: junior · te | implement | 0 | 0 | 0 |  |
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
-| M45 Grader edit: run the M4a fixture test in | implement | 1 | 0 | 0 |  |
+| M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 17:58  M45: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-11 17:58  run started (M45 to M45)
 - 2026-12-11 17:53  stopped with Ctrl+C (run again to resume)
 - 2026-12-11 17:52  M45: junior attempt 1/3
 - 2026-12-11 17:52  run started (M45 to M45)
@@ -120,5 +122,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 11:08  M8: test-writer (junior) attempt 1
 - 2026-12-11 11:08  M8: the test has no [M8] checks yet - the test-writer goes first
 - 2026-12-11 11:08  run started (M8 to M8)
-- 2026-12-11 11:07  M7: _dev compacted for the next milestone: REVIEW + STATUS 70 KB -> 65 KB (history in _dev/archive/)
-- 2026-12-11 11:07  M7: VERDICT APPROVED

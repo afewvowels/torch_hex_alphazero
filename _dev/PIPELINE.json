@@ -1,8 +1,8 @@
 {
   "mod": "torch_hex_alphazero",
   "started": "2026-12-10 16:11",
-  "status": "stopped",
-  "note": "Ctrl+C",
+  "status": "running",
+  "note": "",
   "order": [
     "M0",
     "M1",
@@ -514,7 +514,7 @@
     "M45": {
       "title": "Grader edit: run the M4a fixture test in temp copies (issue #45 \u00b7 tests: none)",
       "phase": "implement",
-      "attempts": 1,
+      "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
@@ -522,6 +522,9 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "gh_started": true,
+      "test_attempts": 0,
+      "test_esc_tries": 0,
+      "esc_fixes": 0,
       "step_started": {
         "phase": "implement",
         "counters": {
@@ -537,6 +540,8 @@
     }
   },
   "events": [
+    "2026-12-11 17:58  M45: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
+    "2026-12-11 17:58  run started (M45 to M45)",
     "2026-12-11 17:53  stopped with Ctrl+C (run again to resume)",
     "2026-12-11 17:52  M45: junior attempt 1/3",
     "2026-12-11 17:52  run started (M45 to M45)",
@@ -614,9 +619,7 @@
     "2026-12-11 11:36  M8: test validation passed",
     "2026-12-11 11:08  M8: test-writer (junior) attempt 1",
     "2026-12-11 11:08  M8: the test has no [M8] checks yet - the test-writer goes first",
-    "2026-12-11 11:08  run started (M8 to M8)",
-    "2026-12-11 11:07  M7: _dev compacted for the next milestone: REVIEW + STATUS 70 KB -> 65 KB (history in _dev/archive/)",
-    "2026-12-11 11:07  M7: VERDICT APPROVED"
+    "2026-12-11 11:08  run started (M8 to M8)"
   ],
   "first_pass_turn": 1
 }
