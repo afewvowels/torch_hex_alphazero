@@ -159,7 +159,7 @@
     },
     "M6": {
       "title": "JS MCTS \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -168,17 +168,21 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "junior",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed.\n`web/test/M6.test.js` before M6 is built: exit 1 (it must fail now).\n#     at ModuleJob._link (node:internal/modules/esm/module_job:126:49) {\n#   code: 'ERR_MODULE_NOT_FOUND',\n#   url: 'file:///home/keith/ai-projects/projects/torch_hex_alphazero/web/mcts.js'\n# }\n# Node.js v22.6.0\n# Subtest: web/test/M6.test.js\nnot ok 1 - web/test/M6.test.js\n  ---\n  duration_ms: 50.387948\n  location: '/home/keith/ai-projects/projects/torch_hex_alphazero/web/test/M6.test.js:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 59.169727"
     },
     "M7": {
       "title": "Network \u00b7 impl: junior \u00b7 tests: junior",
@@ -424,6 +428,8 @@
     }
   },
   "events": [
+    "2026-12-11 01:07  M6: test validation passed",
+    "2026-12-11 00:53  M6: test-writer (junior) attempt 1",
     "2026-12-11 00:53  M6: the test has no [M6] checks yet - the test-writer goes first",
     "2026-12-11 00:53  run started (M6 to M6)",
     "2026-12-11 00:53  M5: _dev compacted for the next milestone: REVIEW + STATUS 61 KB -> 57 KB (history in _dev/archive/)",
@@ -501,9 +507,7 @@
     "2026-12-10 22:30  M5: gemini first pass recommends CHANGES",
     "2026-12-10 22:30  M5: LANE: test_reviewer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it",
     "2026-12-10 22:29  M5: gemini reviews the new test (first pass)",
-    "2026-12-10 22:29  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)",
-    "2026-12-10 22:29  M5: test validation passed",
-    "2026-12-10 22:29  M5: LANE: test_writer changed `_dev/BRIEF.md`, which isn't theirs to edit - restored it"
+    "2026-12-10 22:29  M5: the last write_test step was interrupted - redoing it; it doesn't count as a new try (its work is kept)"
   ],
   "first_pass_turn": 1
 }
