@@ -314,7 +314,7 @@
     },
     "M10b": {
       "title": "Local launcher and benchmark script \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -323,11 +323,11 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 1,
-          "test_esc_tries": 1,
+          "test_attempts": 2,
+          "test_esc_tries": 2,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
@@ -336,11 +336,11 @@
       },
       "test_escalated": true,
       "test_by_tag": true,
-      "test_attempts": 1,
-      "test_esc_tries": 1,
+      "test_attempts": 2,
+      "test_esc_tries": 2,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\n run `[sys.executable, tmp/scripts/bench_selfplay.py, --config, <copy of hex4_tiny>, --games, 1, --leaf-batch, 1]` with `cwd=tmp` and a timeout. Expect exit 0, non-empty stdout, and a `tmp/docs/BENCH.md` that contains `platform.node()`. Running it twice must leave the file longer (it appends). Also apply the checkout-unchanged assertion from item 1.\n   - **`run_local` command line:** load a copy of the script, replace its `supervise` with a stub that records its arguments and returns 0, set `sys.argv` to `--config <tmp>/smoke.toml --workers 2 --minutes 0.5 --device cpu`, and call `main()` (accept `SystemExit(0)`). Assert the stub got `build_commands(...)` with K=2 workers, `--device cpu` and the config path, plus `minutes=0.5`, and that the run directory's name is `smoke`.\n\n4. **Close the two promises that are due now** (Codex point kept; open promises block this milestone).\n   - **R79:** in `_trainer_run`, write one shard with 2 games. Then:\n     - Create a `Trainer`, call `ingest()`, and run `train_steps(1)`. Record the first input batch `HexNet.forward` sees: batch A.\n     - Start again: `ingest()`, `train_steps(5)`, `save()`, then a new `Trainer(rd)` and `train_steps(1)`. Record batch B.\n     - Assert A is not equal to B.\n\n     Today's code seeds `default_rng(seed)` at `hexaz/train.py:82`, so the two batches come out identical. Any fix that makes restarts sample differently passes, so the test stays fair.\n   - **M4a edit:** `tests/milestones/test_M4a.py:86` still calls `_run_script(REPO)`. As the grader side, the test-writer must make the edit PROMISES.md spells out:\n     - two fresh runs in temp trees, plus a copy of the generator for the run from an empty foreign working directory;\n     - keep the comparison against the committed bytes;\n     - assert the checkout fixtures' bytes and `mtime_ns` are unchanged.\n\n     Then tick the R73, R80 and R79 lines in PROMISES.md.\n\n**Optional (nits)**\n\n- Add a cleanup fixture that, if an assertion fails, creates `STOP` in the run directory and kills any process ids left in the fake children's logs. Today a failure can leave children running.\n- Check that the failing child is named in the output, using `capfd`: the failing worker's index or command should appear in stdout or stderr. SPEC requires this but no acceptance check covers it.\n- In the slow real launch, assert that `logs/0.log` is non-empty.\n- I'm dropping Codex's suggestions about timing the kill grace from `STOP` creation and adding explicit lock-swap synchronisation. The current limits (at least 2.0 s total, under 15 s) and the swap thread waiting for the worker's start are loose enough not to flake.\n\n**Fairness, speed and coverage:** nothing else depends on private helpers. The other timing limits are generous. The default run took 12 s before implementation, and the changes above add roughly 5\u201310 s. The slow real launch is correctly kept out of the default referee run. Every one of SPEC's nine acceptance checks has a test.\n\nVERDICT: CHANGES\n\n",
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M10b.py` before M10b is built: exit 1\nERROR tests/milestones/test_M10b.py::test_simultaneous_supervise_exactly_one_runs\nERROR tests/milestones/test_M10b.py::test_second_supervise_while_first_runs_returns_2_and_starts_nothing\nERROR tests/milestones/test_M10b.py::test_live_foreign_lock_returns_2_and_changes_nothing\nERROR tests/milestones/test_M10b.py::test_stale_lock_is_replaced[dead-pid] - ...\nERROR tests/milestones/test_M10b.py::test_stale_lock_is_replaced[garbage] - A...\nERROR tests/milestones/test_M10b.py::test_lock_not_removed_if_no_longer_ours\nERROR tests/milestones/test_M10b.py::test_timer_stop_all_children_see_stop_and_return_0\nERROR tests/milestones/test_M10b.py::test_child_failure_creates_stop_and_returns_1[worker]\nERROR tests/milestones/test_M10b.py::test_child_failure_creates_stop_and_returns_1[trainer-after-ready]\nERROR tests/milestones/test_M10b.py::test_keyboard_interrupt_stops_children_and_returns_0\nERROR tests/milestones/test_M10b.py::test_child_ignoring_stop_is_killed_after_grace\nERROR tests/milestones/test_M10b.py::test_stale_stop_is_removed_at_start - As...\nERROR tests/milestones/test_M10b.py::test_build_commands_gives_the_exact_lists\nERROR tests/milestones/test_M10b.py::test_real_clean_directory_launch_produces_a_shard\n4 failed, 8 passed, 18 errors in 12.48s",
       "test_asked": " run `[sys.executable, tmp/scripts/bench_selfplay.py, --config, <copy of hex4_tiny>, --games, 1, --leaf-batch, 1]` with `cwd=tmp` and a timeout. Expect exit 0, non-empty stdout, and a `tmp/docs/BENCH.md` that contains `platform.node()`. Running it twice must leave the file longer (it appends). Also apply the checkout-unchanged assertion from item 1.\n   - **`run_local` command line:** load a copy of the script, replace its `supervise` with a stub that records its arguments and returns 0, set `sys.argv` to `--config <tmp>/smoke.toml --workers 2 --minutes 0.5 --device cpu`, and call `main()` (accept `SystemExit(0)`). Assert the stub got `build_commands(...)` with K=2 workers, `--device cpu` and the config path, plus `minutes=0.5`, and that the run directory's name is `smoke`.\n\n4. **Close the two promises that are due now** (Codex point kept; open promises block this milestone).\n   - **R79:** in `_trainer_run`, write one shard with 2 games. Then:\n     - Create a `Trainer`, call `ingest()`, and run `train_steps(1)`. Record the first input batch `HexNet.forward` sees: batch A.\n     - Start again: `ingest()`, `train_steps(5)`, `save()`, then a new `Trainer(rd)` and `train_steps(1)`. Record batch B.\n     - Assert A is not equal to B.\n\n     Today's code seeds `default_rng(seed)` at `hexaz/train.py:82`, so the two batches come out identical. Any fix that makes restarts sample differently passes, so the test stays fair.\n   - **M4a edit:** `tests/milestones/test_M4a.py:86` still calls `_run_script(REPO)`. As the grader side, the test-writer must make the edit PROMISES.md spells out:\n     - two fresh runs in temp trees, plus a copy of the generator for the run from an empty foreign working directory;\n     - keep the comparison against the committed bytes;\n     - assert the checkout fixtures' bytes and `mtime_ns` are unchanged.\n\n     Then tick the R73, R80 and R79 lines in PROMISES.md.\n\n**Optional (nits)**\n\n- Add a cleanup fixture that, if an assertion fails, creates `STOP` in the run directory and kills any process ids left in the fake children's logs. Today a failure can leave children running.\n- Check that the failing child is named in the output, using `capfd`: the failing worker's index or command should appear in stdout or stderr. SPEC requires this but no acceptance check covers it.\n- In the slow real launch, assert that `logs/0.log` is non-empty.\n- I'm dropping Codex's suggestions about timing the kill grace from `STOP` creation and adding explicit lock-swap synchronisation. The current limits (at least 2.0 s total, under 15 s) and the swap thread waiting for the worker's start are loose enough not to flake.\n\n**Fairness, speed and coverage:** nothing else depends on private helpers. The other timing limits are generous. The default run took 12 s before implementation, and the changes above add roughly 5\u201310 s. The slow real launch is correctly kept out of the default referee run. Every one of SPEC's nine acceptance checks has a test.\n\nVERDICT: CHANGES\n\n"
     },
     "M10c": {
@@ -532,6 +532,9 @@
     }
   },
   "events": [
+    "2026-12-11 16:22  M10b: test validation passed",
+    "2026-12-11 16:22  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it",
+    "2026-12-11 16:19  M10b: test-writer (claude) attempt 2",
     "2026-12-11 16:19  M10b: test review: CHANGES",
     "2026-12-11 16:17  M10b: claude reviews the new test (final say)",
     "2026-12-11 16:17  M10b: codex first pass recommends CHANGES",
@@ -608,10 +611,7 @@
     "2026-12-11 11:48  M8: test validation passed",
     "2026-12-11 11:38  M8: test-writer (junior) attempt 2",
     "2026-12-11 11:38  M8: test review: CHANGES",
-    "2026-12-11 11:37  M8: claude reviews the new test (final say)",
-    "2026-12-11 11:37  M8: codex first pass recommends CHANGES",
-    "2026-12-11 11:36  M8: codex reviews the new test (first pass)",
-    "2026-12-11 11:36  M8: test validation passed"
+    "2026-12-11 11:37  M8: claude reviews the new test (final say)"
   ],
   "first_pass_turn": 1
 }
