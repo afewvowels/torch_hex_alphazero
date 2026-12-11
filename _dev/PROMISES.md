@@ -50,3 +50,4 @@ Rules:
 - [x] M10b (tests): a 4x4 multi-simulation accuracy oracle. On `heldout_4.json`, compare `solver_accuracy(StubEvaluator(), ...)` at sims 1 and 32 with a direct `MCTS(..., leaf_batch=1)` + `select_action(..., 0)` computation, so that a size-specific simulation clamp fails (from R82 / M10a)
 - [ ] M10c (tests): The rate parser at line 989 drops a leading minus, so `-12345.6` would read as `12345.6`. It can't cause a wrong result today because the injected rates are positive (nit). (from the M10b test review)
 - [ ] M10c (tests): The lock checks could load `run_local` after installing the `os.open` hook, so a script that imports `open` straight from `os` is still caught. (from the M10b test review)
+- [ ] M10c: measure local worker scaling under the launcher's default CPU worker count and bound worker intra-op threads if oversubscription reduces throughput (from R92 / M10b)
