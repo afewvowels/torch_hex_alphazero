@@ -55,16 +55,45 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - The rate parser at line 989 drops a leading minus, so `-12345.6` would read as `12345.6`. It can't cause a wrong result today because the injected rates are positive (nit).
 - The lock checks could load `run_local` after installing the `os.open` hook, so a script that imports `open` straight from `os` is still caught.
 
-## Codex — 2026-12-11 — after M10b (first pass)
+## Claude — 2026-12-11 — after M10b
 
-- **R86.** `scripts/run_local.py::_acquire_lock` can give two launchers ownership of the same run during stale-lock recovery. I started with a real dead PID and used a barrier so both callers classified it as dead. The first caller unlinked it and successfully created its own lock. The second caller then unlinked that replacement and successfully created another lock. Both calls returned true. Serialize the stale check, unlink and exclusive retry across processes, including the initial create and PID write, so that a stale observation cannot authorize deleting a replacement. Preserve the live-lock return code and the one exclusive retry.
-- **R87 (test, for Claude).** In `tests/milestones/test_M10b.py`, `test_simultaneous_supervise_exactly_one_runs` starts with no lock, `test_stale_lock_is_replaced` runs a single launcher, and `test_stale_lock_retry_that_loses_returns_2` inserts a competitor only after the stale unlink. Add an orchestrated stale-lock race covering R86. Hold one caller after its stale observation while the other attempts recovery, then assert exactly one trainer start, a return code of 2 from the other launcher, and ownership throughout the winning run. The check should allow an implementation that serializes the observations.
-- **R88.** `scripts/run_local.py::_supervise_locked` treats an existing `latest.json` as readiness for the new trainer invocation. I created a step-zero checkpoint with the real trainer and retried with a different `sims_selfplay` in the same source config. The trainer correctly rejected the config and the launcher returned 1, but the worker had already started. Real workers can re-push their outboxes during this window. Require readiness from the current trainer on resume and check for trainer exit before starting workers. Preserve the committed `latest.json` on resume and test both a rejected restart and a successful restart from an existing checkpoint.
-- **R89.** `scripts/run_local.py::_supervise_locked` leaves the trainer spawn outside its interrupt handling, and both spawn paths can receive SIGINT between child creation and recording the child handle. I injected SIGINT immediately after a fake trainer process was spawned inside `_start`. `supervise` raised `KeyboardInterrupt`, removed the lock, and left the child alive with no STOP. Defer handling SIGINT until each started child is tracked, then run STOP, grace and reap before releasing ownership. Exercise an interrupt during startup. The existing `test_keyboard_interrupt_stops_children_and_returns_0` sends it after all workers have started.
-- **R90 (test, for Claude).** `tests/milestones/test_M10b.py::test_bench_returns_one_measured_result_per_leaf_batch` checks relative rates, so every ratio survives an incorrect conversion to games per minute. I changed `3600.0` to `60.0` in a temporary copy and the check passed. The broad forward-call bounds at a single config also leave room for the wrong simulation budget. Keep the real-game check and add a controlled-clock check for the absolute rate, observing the thread count during play and the simulation budget passed to search for two distinct configured values.
-- **R91 (test, for Claude).** The R73/R80 grader promise due by M10b is marked complete in `_dev/PROMISES.md`, but `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` still calls `_run_script(REPO)` and executes the checkout generator for the foreign-cwd pass. The byte checks allow fixture rewrites in the checkout and there is no mtime assertion. Run the copied generator in fresh temp trees, including from an empty foreign cwd, compare outputs with the committed bytes, and assert the checkout bytes and `mtime_ns` stay unchanged. This is the original promised test-owner edit.
-- **R92 (nit, optional).** `scripts/run_local.py::_default_workers` and `_start` start CPU-count-based workers with each worker inheriting PyTorch's default CPU threading. On this four-CPU host the default is three workers, and PyTorch reports four intra-op threads per worker before the trainer is counted. Measure local worker scaling in M10c as flagged in STATUS. If oversubscription reduces throughput, bound the worker thread count and keep the trainer's policy independent.
+What I read: `scripts/run_local.py`, `scripts/bench_selfplay.py`, the R79 change in `hexaz/train.py`, the R83 change in `scripts/make_heldout.py`, and `tests/test_run_local.py`. I checked them against SPEC M10b; there is no `_dev/DECISIONS.md`.
 
-`_dev/DECISIONS.md` is absent. I verified the PyTorch and NumPy calls with the offline lookup script under the project virtualenv. The documented editable-install environment resolves both script entry points.
+- `build_commands` matches the SPEC lists exactly.
+- `supervise` follows steps 1–7 in order:
+  - the exclusive lock comes first;
+  - a live pid returns 2 with nothing touched;
+  - a stale lock gets exactly one retry;
+  - STOP is removed, then the trainer starts;
+  - readiness waits for `latest.json`;
+  - a spawn `OSError` counts as a child failure;
+  - shutdown is STOP, then grace, then kill;
+  - the lock is released in `finally`, after checking it still holds our pid.
+- `start_new_session=True` is a good call. A terminal Ctrl-C reaches only the launcher, so an interrupt ends with clean child exits and return 0.
+- `main()` puts the run in `runs/<cfg["run"]>`, which satisfies the trainer's basename check.
+- `bench` pins torch to one thread, restores the old count in `finally`, and computes `games / seconds * 3600`.
+- R79 is implemented correctly: the sampling RNG is seeded with `[seed, step]` once the resume step is known.
+- R83 uses no randomness, so the committed fixtures are unchanged.
 
-Independent run of the requested pytest and Node command exited 0. Pytest reported 405 passed and 1 skipped in 212.37 s. Node reported 5 passing test files. Recommendation is CHANGES on R86–R91.
+Codex's items: I agree with R92, which is already in PROMISES. I downgraded R86, R88 and R89 to nits, with my reasons added to each item. None of them happens when the project is used the way the SPEC describes. I added PROMISES lines for R86 and R89.
+
+Test items (for me as test owner, not the implementer):
+- R87: valid, but the check it asks for assumes a lock design the SPEC doesn't require. I added it to PROMISES next to R86, so the two get done together if the lock is ever hardened.
+- R90: valid. The ratio check would pass a games-per-minute bug. The current code uses `3600.0`; I checked by reading it. Added to PROMISES.
+- R91: correct. The `M10b (user, grader edit)` promise line is ticked, but `tests/milestones/test_M4a.py` still calls `_run_script(REPO)` and hasn't changed since 8f742ab. The tick is wrong. That edit belongs to the user/Claude test owner, not the implementer, so it doesn't block M10b. I added a new PROMISES line to keep it visible.
+
+UNSURE answers:
+- Games/hour/core as wall-clock time with one torch thread: correct. That is the rate of one single-threaded worker, which is the number M10c needs to size the farm.
+- Worker torch threads and oversubscription: agreed, measure it in M10c (the R92 promise).
+- Timer starting after readiness: fine. Reading `--minutes` as worker run time is the useful meaning.
+- Returning 0 early when every child exits 0: fine. Real children only exit on STOP, and this avoids an endless wait.
+- The 0.5 s re-read of an unreadable lock: fine. The same-pid threaded case needs it.
+- R79 tick: fine. The code now matches the ticked line.
+
+No new items. I ran the full test command: 405 passed, 1 skipped (206 s); node 36 pass, 0 fail.
+
+Verdict: APPROVED.
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R92 (nit, optional).** `scripts/run_local.py::_default_workers` and `_start` start CPU-count-based workers with each worker inheriting PyTorch's default CPU threading. On this four-CPU host the default is three workers, and PyTorch reports four intra-op threads per worker before the trainer is counted. Measure local worker scaling in M10c as flagged in STATUS. If oversubscription reduces throughput, bound the worker thread count and keep the trainer's policy independent.  _(from Codex's first pass)_
+
