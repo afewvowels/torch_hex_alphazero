@@ -1,5 +1,5 @@
-# BRIEF for M7
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M7's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M8
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M8's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -158,8 +158,8 @@ All milestones:
 - M4b: JS rules port · impl: junior · tests: junior (done)
 - M5: Python MCTS and the search fixture · impl: claude · tests: claude (done)
 - M6: JS MCTS · impl: junior · tests: junior (done)
-- M7: Network · impl: junior · tests: junior (this one)
-- M8: Self-play and shards (later)
+- M7: Network · impl: junior · tests: junior (done)
+- M8: Self-play and shards (this one)
 - M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex (later)
 - M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (later)
 - M10b: Local launcher and benchmark script · impl: claude · tests: claude (later)
@@ -181,16 +181,28 @@ All milestones:
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 
-### M7: Network · impl: junior · tests: junior
-- Build: `hexaz/model.py`.
-  - `HexNet(blocks=6, channels=64)`: stem `Conv2d(4, C, 3, padding=1)` → `BatchNorm2d` → ReLU; `blocks` residual blocks (conv3x3-BN-ReLU-conv3x3-BN, add the input, ReLU); policy head: `Conv2d(C, 2, 1)` → BN → ReLU → `Conv2d(2, 1, 1)` giving `[B, n*n]` cell logits (flattened row-major), plus a swap logit `Linear(C, 1)` on the global-average-pooled trunk, concatenated last → `[B, n*n+1]`; value head: global average pool → `Linear(C, 64)` → ReLU → `Linear(64, 1)` → `tanh` → `[B, 1]`. `forward(x)` returns `(policy_logits, value)`. No layer may depend on n.
-  - `make_net(cfg)` uses `cfg["blocks"]`, `cfg["channels"]`.
-  - `save_checkpoint(path, net, optimizer, step, cfg, *, ledger=None)` writes the §2.5 dict through `runio.atomic_write_bytes` (serialise with `torch.save` into a `BytesIO`). `ledger=None` stores the empty ledger `{"shards": [], "rejected": [], "games_ingested": 0}` (for standalone fixture checkpoints); otherwise the given dict is stored as is (lists copied). This is the only checkpoint writer; M9's trainer passes its ledger through it. `load_net(path, device)` builds the net from the stored config, loads weights, sets `eval()` and returns `(net, ckpt_dict)`.
-- Acceptance checks:
-  - Output shapes for n = 4, 7, 11 with the same weights; values in [-1, 1].
-  - The default net has fewer than 600,000 parameters (fp32 under ~2.4 MB); the `hex4_tiny` net fewer than 60,000.
-  - `save_checkpoint` → `load_net` gives identical outputs; no `.tmp_` files are left.
-  - Without `ledger`, the returned dict's keys are exactly `{"model", "optimizer", "step", "config", "board_size", "ledger"}` and `ledger` equals the empty ledger. With `ledger={"shards": ["w_a", "w_b"], "rejected": ["w_c"], "games_ingested": 16}`, `load_net` returns that ledger unchanged.
-  - `NetEvaluator(net)` (M5) on an untrained net gives priors that sum to 1 and are 0 on illegal actions, for both colours to move and with swap available.
-- Depends on: M0, M5
+### M8: Self-play and shards (single box) · impl: junior · tests: junior
+- Build: `hexaz/selfplay.py` and `LocalTransport` in `hexaz/farm.py`.
+  - `play_game(evaluator, n, swap_rule, cfg, rng)`: plays one game from the empty board with `MCTS(evaluator, cfg c_puct/dirichlet/leaf_batch)` and `add_noise=True`, `sims = cfg["sims_selfplay"]`. Before each move, record `encode()`, `legal_mask()` and `visits_to_canonical_pi(state, visits)` = the visit distribution converted to **canonical** order (`pi[state.to_canonical_action(a)] = visits[a] / sum(visits)` for every real action `a`). Pick the move with `select_action`, temperature 1 for plies `< cfg["temp_moves"]`, else 0. At the end, `z = +1` for positions whose side to move is the winner, else `-1`. Returns `(samples, record)` with `samples = {"planes", "pi", "mask", "z"}` numpy arrays and `record = {"moves", "winner", "swap_rule"}`.
+  - `new_shard_id(worker)` = `f"{worker}_{uuid.uuid4().hex}"` (worker names match `[A-Za-z0-9-]+`). `write_shard(out_dir, worker, samples_list, meta)` concatenates games, fills `meta` (§2.5), writes `out_dir/<id>.npz` atomically (`np.savez_compressed` into a `BytesIO`, then `atomic_write_bytes`), and returns `(shard_id, path)`. `read_shard(path)` returns `(arrays, meta)` per §2.5.
+  - `hexaz/farm.py`: `class ChecksumError(Exception)`, `class HubError(Exception)` (retriable), `class HubRejected(Exception)` (permanent), `class ShardConflict(HubRejected)`, `class HubForbidden(HubRejected)` (bad token: fatal everywhere); `LocalTransport(run_dir)` with `latest() -> dict | None` (reads `latest.json`), `fetch_checkpoint(info) -> path` (path `ckpt/<info["file"]>` per §2.5; verifies `sha256`, raises `ChecksumError` on mismatch), and `push_shard(local_path, shard_id) -> "accepted" | "duplicate"` via `publish_no_replace(games/<id>.npz, bytes)`: `"created"` → `"accepted"`, `"same"` → `"duplicate"`, `"conflict"` → raise `ShardConflict`.
+  - `worker_main(transport, run, worker, cfg, device="cpu", max_shards=None, outbox=None, seed=None, stop_path=None, retry_wait=15)`: first re-pushes anything left in `outbox`; then loops: wait (poll every 10 s) until `transport.latest()` exists; before **each game**, if the latest step differs from the loaded one, fetch and load that checkpoint (pinned for the whole game); per game `swap_rule = rng.random() < cfg["swap_mix"]`; after `games_per_shard` games, write the shard to `outbox`, push it, delete it from `outbox` after `accepted`/`duplicate`. **Errors** (check in this order): `HubForbidden` anywhere → raise (the worker exits non-zero; the shard stays in `outbox`); `HubError` or `ChecksumError` → keep the shard / don't switch checkpoint, sleep `retry_wait`, retry; any other `HubRejected` (incl. `ShardConflict`) on a push → move the shard to `outbox/rejected/`, log, continue; any other `HubRejected` on `latest`/`fetch` → raise. Stops after `max_shards` or when `stop_path` (if given) exists, checked between games and during waits.
+  - CLI (local form): `python -m hexaz.selfplay runs/<run> --worker NAME [--shards K] [--device cpu] [--seed S]` (local transport; config from `runs/<run>/config.toml`, waiting (poll 1 s, checking `STOP`) until that file exists, and exiting 1 if its `run` differs from the dir's basename; `outbox` = `runs/<run>/workers/<worker>/outbox`; `stop_path` = `runs/<run>/STOP`). M13b adds the remote form.
+- Acceptance checks (use `StubEvaluator` or a tiny untrained net, n = 3 or 4, small sims):
+  - Shapes and dtypes per §2.5; each `pi` row sums to 1 and is 0 wherever `mask` is 0; `z` is ±1 and alternates sign between consecutive plies, **including across a swap**.
+  - Canonical target on White's swap turn (exact): 3x3, `swap_rule=True`, moves `[1]` (Black at `(0,1)`, White to move). Visits in real order: `visits[3] = 6` (cell `(1,0)`), `visits[5] = 1` (cell `(1,2)`), `visits[9] = 3` (`SWAP`), others 0. `visits_to_canonical_pi` gives `pi[1] = 0.6` (`(1,0)` transposed is `(0,1)`), `pi[7] = 0.1` (`(1,2)` → `(2,1)`), `pi[9] = 0.3`, all others 0.
+  - A recorded game replays legally and its winner matches `z` of the first position (Black to move: `z = +1` iff Black won).
+  - `write_shard` → `read_shard` round-trips; the meta has every §2.5 field; the file name matches `^[A-Za-z0-9-]+_[0-9a-f]{32}\.npz$`.
+  - `push_shard` twice with the same id and bytes returns `accepted` then `duplicate`, leaving one file; the same id with different bytes raises `ShardConflict` and the stored file is unchanged.
+  - `fetch_checkpoint` with a wrong `sha256` raises `ChecksumError`.
+  - `worker_main` with a fake transport whose `push_shard` raises `HubForbidden` → `worker_main` raises and the shard stays in `outbox` (not `rejected/`); raising `HubRejected` instead → the shard moves to `rejected/`.
+  - `worker_main` with a hand-made `latest.json` and `max_shards=1` produces exactly one shard in `games/` and an empty outbox; a shard left in the outbox beforehand is pushed on start; a conflicting outbox shard ends up in `outbox/rejected/`; creating `stop_path` makes it return.
+- Depends on: M5, M7
 
+## Test promises due by M8 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M8 (tests): none. (from the M7 test review)
+- [ ] M8 (tests): pin the `HexNet.forward` policy action order: with deterministic weights that make the cell logits an asymmetric function of position, plus a distinct swap scalar, assert each cell logit lands at `r*n+c` and the swap scalar at `n*n` (a transposed flatten or SWAP-first must fail) (from R60 / M7)
+- [ ] M8 (tests): checkpoint optimizer fidelity: after `save_checkpoint` → `load_net`, compare the stored optimizer `param_groups` (lr, weight_decay, betas), per-param `step` and the `exp_avg`/`exp_avg_sq` tensors with the optimizer state captured before saving (from R61 / M7)
+- [ ] M8 (tests): `tests/milestones/test_M4a.py::_run_script` / `test_script_twice_is_byte_identical_and_matches_committed` still run the generator in the checkout (R58 was ticked via a separate test in `test_M7.py`). Run every invocation in a fresh temp-tree copy, compare the bytes there, and assert the checkout's fixture bytes and mtimes and the foreign cwd stay untouched (from R62 / M7)

@@ -215,7 +215,7 @@
     },
     "M8": {
       "title": "Self-play and shards (single box) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -224,17 +224,21 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "junior",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M8.py` before M8 is built: exit 1\ntests/milestones/test_M8.py:528: ModuleNotFoundError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M8.py::test_play_game_shapes_dtypes_pi_mask_z_and_swap_alternation\nFAILED tests/milestones/test_M8.py::test_visits_to_canonical_pi_white_swap_turn_is_exact\nFAILED tests/milestones/test_M8.py::test_recorded_game_replays_legally_and_winner_matches_first_z\nFAILED tests/milestones/test_M8.py::test_write_shard_read_shard_roundtrip_meta_and_filename\nFAILED tests/milestones/test_M8.py::test_new_shard_id_format_and_uniqueness\nFAILED tests/milestones/test_M8.py::test_push_shard_accepted_then_duplicate_then_conflict\nFAILED tests/milestones/test_M8.py::test_fetch_checkpoint_returns_path_and_raises_checksum_error\nFAILED tests/milestones/test_M8.py::test_worker_main_hubforbidden_raises_and_shard_stays_in_outbox\nFAILED tests/milestones/test_M8.py::test_worker_main_hubrejected_moves_shard_to_rejected\nFAILED tests/milestones/test_M8.py::test_worker_main_max_shards_one_produces_one_shard_and_empty_outbox\nFAILED tests/milestones/test_M8.py::test_worker_main_pushes_a_shard_left_in_the_outbox_on_start\nFAILED tests/milestones/test_M8.py::test_worker_main_conflicting_outbox_shard_ends_up_in_rejected\n12 failed, 4 passed in 2.38s"
     },
     "M9": {
       "title": "Trainer with exactly-once ingest and resume \u00b7 impl: codex \u00b7 tests: codex",
@@ -458,6 +462,8 @@
     }
   },
   "events": [
+    "2026-12-11 11:36  M8: test validation passed",
+    "2026-12-11 11:08  M8: test-writer (junior) attempt 1",
     "2026-12-11 11:08  M8: the test has no [M8] checks yet - the test-writer goes first",
     "2026-12-11 11:08  run started (M8 to M8)",
     "2026-12-11 11:07  M7: _dev compacted for the next milestone: REVIEW + STATUS 70 KB -> 65 KB (history in _dev/archive/)",
@@ -535,9 +541,7 @@
     "2026-12-11 00:28  M5: codex reviews the new test (first pass)",
     "2026-12-11 00:28  M5: its test was written but never approved - reviewing it before the build starts",
     "2026-12-11 00:28  run started (M5 to M5)",
-    "2026-12-11 00:28  M5: --retry: counters reset, starting again with the junior",
-    "2026-12-10 22:58  PAUSED: M5: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n- **Blocking grading bug \u2014 per-edge accounting is still unchecked.** The new batch trace is compared against an independent oracle, but the per-edge assertions compare values inferred from that trace with the oracle\u2019s values. They never obser. Needs you; resume with --retry.",
-    "2026-12-10 22:58  M5: test review: CHANGES"
+    "2026-12-11 00:28  M5: --retry: counters reset, starting again with the junior"
   ],
   "first_pass_turn": 1
 }
