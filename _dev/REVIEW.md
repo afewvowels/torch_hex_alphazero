@@ -37,3 +37,13 @@ Verdict: APPROVED. The JS MCTS is correct, both due implementer promises are don
 
 ## Test ideas for later — M7 (from the test review, not blocking; for the test owner)
 none.
+
+## Codex — 2026-12-11 — after M7 (first pass)
+
+The M7 model implements the specified residual trunk, pooled heads, checkpoint schema and atomic write. I verified the PyTorch calls against the offline 2.15.0+cpu docs. The required pytest and Node command exited 0 with 272 Python tests passed, one skipped, and five passing test files reported by local Node 22.6.0. The orchestrator reported 36 Node subtests.
+
+- **R60 (test, for Claude).** The M7 shape and evaluator checks miss the policy action order in `hexaz/model.py::HexNet.forward`. The evaluator masks output slots by action index, so it can still return zero for every illegal action when a slot contains the wrong logit. All 20 M7 network checks across `tests/milestones/test_M7.py` and `tests/test_model.py` passed with an in-memory mutation that transposed the cells before flattening and put the SWAP logit first. Use a deterministic asymmetric policy-head output and a distinct swap scalar. Assert each cell logit lands at `r*n+c` and the swap scalar lands at `n*n`.
+- **R61 (test, for Claude).** The round-trip checks in `tests/milestones/test_M7.py::test_save_then_load_gives_identical_outputs_and_leaves_no_tmp_files` and `tests/test_model.py::test_save_then_load_identical_outputs_single_atomic_write_no_tmp` miss optimizer state fidelity in `hexaz/model.py::save_checkpoint` and `load_net`. They check for populated Adam state and, in the grader, the expected parameter IDs. Both passed when the mutation doubled the serialized Adam learning rate, which would change the next M9 training step after resume. Compare the parameter groups, step counters and moment tensors in the returned checkpoint with the optimizer state captured before saving.
+- **R62 (test, for Claude).** The due R58 carry-over is ticked, but its explicit requirement to fix `tests/milestones/test_M4a.py::_run_script` is still open. That helper runs the checkout's generator three times. Running the old M4a regeneration test followed by the new M7 R58 test passed both tests and changed all three checkout fixture mtimes. The M7 check takes its snapshot after the earlier rewrite. Run each M4a invocation from a fresh temporary tree with a copied generator, verify the fixture bytes in that tree, and check that the foreign cwd and the checkout fixtures stay untouched.
+
+VERDICT: CHANGES
