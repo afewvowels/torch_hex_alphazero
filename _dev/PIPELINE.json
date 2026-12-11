@@ -283,7 +283,7 @@
     },
     "M10a": {
       "title": "Held-out solver positions and solver accuracy \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -292,10 +292,10 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 1,
+          "test_attempts": 2,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
@@ -303,10 +303,10 @@
           "verdict_misses": 0
         }
       },
-      "test_attempts": 1,
+      "test_attempts": 2,
       "test_author": "junior",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\nstate, sims).visits, 0, None) in winning_moves`. Do this for two sim counts, e.g. 1 and 32.\n   - **Two checks:** assert `solver_accuracy(...)` equals each expected value exactly. Also assert the two expected values differ from each other and lie strictly between 0 and 1. If they don't for this stub, pick another sims pair or evaluator.\n   - This comparison against the existing MCTS is fair: SPEC M10a defines `solver_accuracy` in exactly these terms. It also catches root noise being left on, a wrong `leaf_batch`, and choosing by priors instead of visits.\n\n3. **The fixture schema check is too loose.** Codex is right, and the fix is small. Required:\n   - **Raw JSON checks:** in `test_committed_heldout_files_exist_with_fixed_schema_and_counts`, check the JSON directly rather than through `_field`/`int()`:\n     - the top level has exactly the keys `{\"n\", \"positions\"}`;\n     - `n` is an `int`;\n     - each position is a `dict` with exactly the keys `{\"moves\", \"winning_moves\"}`;\n     - both values are lists of `int` (and not `bool`).\n   - **Winning-move order:** compare the file's `winning_moves` with `solver.winning_moves` as sets, plus a check that the list has no duplicates. SPEC doesn't fix the order (lines 177 and 208).\n   - Keep the flexible `_field` accessor for whatever `load_heldout` returns, since SPEC doesn't fix that Python shape.\n\n**Keep, but small**\n\n4. **The `_MEMO` test assertion is weak.** One cache clear followed by unbounded growth passes it. The test already clears `_MEMO` at the start, so replace the `drops >= 1 or late_min <= cap` assertion with `max(trace) <= _MEMO_CAP`. Clearing between positions stays under about 162K entries; a run that never clears reaches about 3.3M. Also clear `_MEMO` in a `finally` block so later tests don't inherit the memory. A fresh process isn't needed, so that part of Codex's point is dropped.\n\n**Dropped**\n\n- **The `test_M4a.py` grader edit:** that promise is assigned to the user/Claude as a grader edit, not to this test-writer, and it isn't part of this file. The orchestrator should track it separately, since it blocks closing the milestone.\n- **\"Representative 4\u00d74 checks run before grading\":** the part that can be enforced is folded into item 1. The rest is a process step for the orchestrator.\n\n**Nits (optional)**\n\n- `_run_generator` adds the repo to `PYTHONPATH`. SPEC says the editable install puts `hexaz` on the path with no `sys.path` hacks, so leaving it out would actually test that setup.\n- The 0.32 s validation run only shows how fast things fail while the files are missing. After the build, the test-writer should time the non-slow set and confirm it takes seconds.\n\n**Fine as is**\n\n- No test-order dependencies; generator output goes to `tmp_path`.\n- The NumPy calls are valid.\n- The uniform sims=1 hand-computed share matches `mcts.py`: the first maximum wins and visits are argmaxed.\n- `SolverGuidedEvaluator` returns priors in real action order, which is what `mcts.py` expects.\n\nVERDICT: CHANGES\n\n",
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M10a.py` before M10a is built: exit 1\nFAILED tests/milestones/test_M10a.py::test_make_heldout_n3_seed7_reproduces_the_committed_file\nFAILED tests/milestones/test_M10a.py::test_make_heldout_fresh_n3_run_is_deterministic_and_valid\nFAILED tests/milestones/test_M10a.py::test_make_heldout_n4_seed7_reproduces_the_committed_file_byte_for_byte\nFAILED tests/milestones/test_M10a.py::test_make_heldout_fresh_n4_run_is_deterministic\nFAILED tests/milestones/test_M10a.py::test_solver_accuracy_with_a_perfect_stub_is_exactly_one_on_3x3\nFAILED tests/milestones/test_M10a.py::test_solver_accuracy_with_a_perfect_stub_is_exactly_one_on_4x4\nFAILED tests/milestones/test_M10a.py::test_solver_accuracy_matches_direct_mcts_with_the_stub_evaluator\nFAILED tests/milestones/test_M10a.py::test_solver_accuracy_uniform_sims1_is_well_below_one[3]\nFAILED tests/milestones/test_M10a.py::test_solver_accuracy_uniform_sims1_is_well_below_one[4]\nFAILED tests/milestones/test_M10a.py::test_solver_accuracy_uniform_sims1_equals_the_hand_computed_share_on_3x3\nFAILED tests/milestones/test_M10a.py::test_solver_accuracy_is_deterministic_across_repeated_calls\nFAILED tests/milestones/test_M10a.py::test_solver_memo_does_not_grow_unboundedly_while_scoring_many_positions\nERROR tests/milestones/test_M10a.py::test_heldout_4x4_positions_all_have_a_winning_and_a_losing_move\nERROR tests/milestones/test_M10a.py::test_solver_accuracy_uniform_sims1_equals_the_hand_computed_share_on_4x4\n20 failed, 2 errors in 0.44s",
       "test_asked": "state, sims).visits, 0, None) in winning_moves`. Do this for two sim counts, e.g. 1 and 32.\n   - **Two checks:** assert `solver_accuracy(...)` equals each expected value exactly. Also assert the two expected values differ from each other and lie strictly between 0 and 1. If they don't for this stub, pick another sims pair or evaluator.\n   - This comparison against the existing MCTS is fair: SPEC M10a defines `solver_accuracy` in exactly these terms. It also catches root noise being left on, a wrong `leaf_batch`, and choosing by priors instead of visits.\n\n3. **The fixture schema check is too loose.** Codex is right, and the fix is small. Required:\n   - **Raw JSON checks:** in `test_committed_heldout_files_exist_with_fixed_schema_and_counts`, check the JSON directly rather than through `_field`/`int()`:\n     - the top level has exactly the keys `{\"n\", \"positions\"}`;\n     - `n` is an `int`;\n     - each position is a `dict` with exactly the keys `{\"moves\", \"winning_moves\"}`;\n     - both values are lists of `int` (and not `bool`).\n   - **Winning-move order:** compare the file's `winning_moves` with `solver.winning_moves` as sets, plus a check that the list has no duplicates. SPEC doesn't fix the order (lines 177 and 208).\n   - Keep the flexible `_field` accessor for whatever `load_heldout` returns, since SPEC doesn't fix that Python shape.\n\n**Keep, but small**\n\n4. **The `_MEMO` test assertion is weak.** One cache clear followed by unbounded growth passes it. The test already clears `_MEMO` at the start, so replace the `drops >= 1 or late_min <= cap` assertion with `max(trace) <= _MEMO_CAP`. Clearing between positions stays under about 162K entries; a run that never clears reaches about 3.3M. Also clear `_MEMO` in a `finally` block so later tests don't inherit the memory. A fresh process isn't needed, so that part of Codex's point is dropped.\n\n**Dropped**\n\n- **The `test_M4a.py` grader edit:** that promise is assigned to the user/Claude as a grader edit, not to this test-writer, and it isn't part of this file. The orchestrator should track it separately, since it blocks closing the milestone.\n- **\"Representative 4\u00d74 checks run before grading\":** the part that can be enforced is folded into item 1. The rest is a process step for the orchestrator.\n\n**Nits (optional)**\n\n- `_run_generator` adds the repo to `PYTHONPATH`. SPEC says the editable install puts `hexaz` on the path with no `sys.path` hacks, so leaving it out would actually test that setup.\n- The 0.32 s validation run only shows how fast things fail while the files are missing. After the build, the test-writer should time the non-slow set and confirm it takes seconds.\n\n**Fine as is**\n\n- No test-order dependencies; generator output goes to `tmp_path`.\n- The NumPy calls are valid.\n- The uniform sims=1 hand-computed share matches `mcts.py`: the first maximum wins and visits are argmaxed.\n- `SolverGuidedEvaluator` returns priors in real action order, which is what `mcts.py` expects.\n\nVERDICT: CHANGES\n\n"
     },
     "M10b": {
@@ -509,6 +509,8 @@
     }
   },
   "events": [
+    "2026-12-11 14:09  M10a: test validation passed",
+    "2026-12-11 13:51  M10a: test-writer (junior) attempt 2",
     "2026-12-11 13:51  M10a: test review: CHANGES",
     "2026-12-11 13:50  M10a: claude reviews the new test (final say)",
     "2026-12-11 13:50  M10a: codex first pass recommends CHANGES",
@@ -586,9 +588,7 @@
     "2026-12-11 10:20  M7: test-writer (junior) attempt 2",
     "2026-12-11 10:20  M7: test validation FAILED: PROBLEMS: no test file: write tests/milestones/test_M7.py (or web/test/M7.test.js for a JavaScript milestone)",
     "2026-12-11 09:50  M7: test-writer (junior) attempt 1",
-    "2026-12-11 09:50  M7: the test has no [M7] checks yet - the test-writer goes first",
-    "2026-12-11 09:50  run started (M7 to M7)",
-    "2026-12-11 09:49  M6: _dev compacted for the next milestone: REVIEW + STATUS 67 KB -> 58 KB (history in _dev/archive/)"
+    "2026-12-11 09:50  M7: the test has no [M7] checks yet - the test-writer goes first"
   ],
   "first_pass_turn": 1
 }
