@@ -15,7 +15,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M3 Exact solver (≤ 4x4) · impl: junior · te | done | 1 | 2 | 0 | RESULT: M3 PASSED (203 passed, 2 skipped; node 1 passed) |
 | M4a Rules fixtures (games, encode) · impl: j | done | 3 | 4 | 0 | RESULT: M4a PASSED (213 passed, 2 skipped; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | done | 0 | 1 | 0 | RESULT: M4b PASSED (213 passed, 2 skipped; node 18 passed) |
-| M5 Python MCTS and the search fixture · imp | implement | 2 | 0 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
+| M5 Python MCTS and the search fixture · imp | review | 2 | 0 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M7 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M8 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |

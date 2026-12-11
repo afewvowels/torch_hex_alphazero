@@ -125,7 +125,7 @@
     },
     "M5": {
       "title": "Python MCTS and the search fixture \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "implement",
+      "phase": "review",
       "attempts": 2,
       "review_rounds": 0,
       "escalations": 0,
@@ -144,9 +144,9 @@
       "test_asked": "",
       "owner": "",
       "step_started": {
-        "phase": "implement",
+        "phase": "review",
         "counters": {
-          "attempts": 1,
+          "attempts": 2,
           "test_attempts": 2,
           "test_esc_tries": 1,
           "review_rounds": 0,
