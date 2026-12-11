@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 12:11
+**Updated:** 2026-12-11 12:13
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -18,7 +18,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M5 Python MCTS and the search fixture · imp | done | 2 | 1 | 0 | RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed) |
 | M6 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M6 PASSED (248 passed, 1 skipped; node 36 passed) |
 | M7 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (272 passed, 1 skipped; node 36 passed) |
-| M8 Self-play and shards (single box) · impl | review | 1 | 0 | 0 | RESULT: M8 PASSED (309 passed, 1 skipped; node 36 passed) |
+| M8 Self-play and shards (single box) · impl | review | 1 | 1 | 0 | RESULT: M8 PASSED (309 passed, 1 skipped; node 36 passed) |
 | M9 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M10a Held-out solver positions and solver acc | implement | 0 | 0 | 0 |  |
 | M10b Local launcher and benchmark script · im | implement | 0 | 0 | 0 |  |
@@ -41,6 +41,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 12:13  M8: codex first pass recommends CHANGES
+- 2026-12-11 12:11  M8: review round 1 by codex or gemini then claude
 - 2026-12-11 12:11  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (309 passed, 1 skipped; node 36 passed)
 - 2026-12-11 11:51  M8: junior attempt 1/3
 - 2026-12-11 11:50  M8: test approved - the implementer starts
@@ -122,5 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 00:47  M5: review round 1 by codex or gemini then claude
 - 2026-12-11 00:47  M5: claude exited 0; orchestrator ftest -> RESULT: M5 PASSED (238 passed, 1 skipped; node 18 passed)
 - 2026-12-11 00:44  M5: claude attempt 2/3
-- 2026-12-11 00:44  M5: claude exited 0; orchestrator ftest -> RESULT: M5 FAILED (1 failed, 236 passed, 2 skipped)
-- 2026-12-11 00:43  M5: LANE: junior changed `/home/keith/ai-projects/projects/torch_hex_alphazero/tests/milestones/test_M4a.py` - restored it (tests and WORKFLOW are read only)
