@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-12 16:50
+**Updated:** 2026-12-12 16:58
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -25,7 +25,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
 | M11 ONNX export and parity · impl: claude ·  | done | 2 | 1 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
-| M13a Farm hub and HTTP client (protocol) · im | review | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
+| M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M13b Remote worker over the hub (retries and  | implement | 0 | 0 | 0 |  |
 | M13c Farm launcher · impl: claude · tests: cl | implement | 0 | 0 | 0 |  |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 16:58  M13a: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 16 KB (history in _dev/archive/)
+- 2026-12-12 16:58  M13a: VERDICT APPROVED
 - 2026-12-12 16:50  M13a: codex first pass recommends CHANGES
 - 2026-12-12 16:45  M13a: review round 2 by codex or gemini then claude
 - 2026-12-12 16:45  M13a: codex exited 0; orchestrator ftest -> RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed)
@@ -127,5 +129,3 @@ ns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pr
 The test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.
 
 **What. Needs you; resume with --retry.
-- 2026-12-11 16:24  M10b: test review: CHANGES
-- 2026-12-11 16:23  M10b: claude reviews the new test (final say)

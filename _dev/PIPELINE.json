@@ -340,7 +340,7 @@
     },
     "M13a": {
       "title": "Farm hub and HTTP client (protocol) \u00b7 impl: codex \u00b7 tests: codex",
-      "phase": "review",
+      "phase": "done",
       "attempts": 2,
       "review_rounds": 2,
       "escalations": 0,
@@ -523,6 +523,8 @@
     }
   },
   "events": [
+    "2026-12-12 16:58  M13a: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 16 KB (history in _dev/archive/)",
+    "2026-12-12 16:58  M13a: VERDICT APPROVED",
     "2026-12-12 16:50  M13a: codex first pass recommends CHANGES",
     "2026-12-12 16:45  M13a: review round 2 by codex or gemini then claude",
     "2026-12-12 16:45  M13a: codex exited 0; orchestrator ftest -> RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed)",
@@ -600,9 +602,7 @@
     "2026-12-11 17:36  M10b: its test was written but never approved - reviewing it before the build starts",
     "2026-12-11 17:36  run started (M10b to M10b)",
     "2026-12-11 17:36  M10b: --retry: counters reset, starting again with the junior",
-    "2026-12-11 16:24  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\nns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.\n\n**What. Needs you; resume with --retry.",
-    "2026-12-11 16:24  M10b: test review: CHANGES",
-    "2026-12-11 16:23  M10b: claude reviews the new test (final say)"
+    "2026-12-11 16:24  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\nns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.\n\n**What. Needs you; resume with --retry."
   ],
   "first_pass_turn": 1
 }
