@@ -20,9 +20,18 @@
 | M11 ONNX export and parity | attempt 2: complete, awaiting orchestrator run | Attempt 1 failed only because the docs venv has no `onnx`/`onnxruntime`. Attempt 2: `tests/conftest.py` links those packages in from the project's own `.venv` when the interpreter lacks them. `hexaz/export.py` is unchanged and passed on its first real run. Pins added to `requirements.txt`. See "M11 attempt 2". |
 | M12 | not started | |
 | M13a Farm hub and HTTP client | review fixes complete, awaiting orchestrator run | R99–R105 closed. Required run had 476 passed, 5 skipped and 4 failures at IPv4 socket creation. Node passed separately. |
-| M13b … M22 | not started | |
+| M13b Remote worker over the hub | attempt 1 implemented, awaiting orchestrator run | 488 pytest passed, 5 skipped, 13 loopback failures in the sandbox. Node passed separately. |
+| M13c … M22 | not started | |
 
 ## Changes per milestone
+
+### M13b attempt 1
+
+- `hexaz/selfplay.py` validates the hub's run and config before creating worker state. The remote CLI uses the per-worker outbox and checkpoint cache, the per-run STOP path, and the shared CPU thread limit. It publishes `worker.pid` atomically and removes it on normal exit or an exception from the worker loop. The existing worker loop handles retries and pins the checkpoint for each game.
+- Verified the M13b carry-overs against the code and grader. R63, R86/R87 and R89 were already ticked in PROMISES.md but their fixes were absent. `hexaz/model.py` now uses `weights_only=True`. `scripts/run_local.py` serializes lock acquisition with an advisory lock on the run directory and defers the main thread's SIGINT handler until the new child is tracked. The R65/R72 STOP-aware retry tests and R70 checkpoint refresh were already present.
+- Added in-memory HTTP tests in `tests/test_farm_http.py` for remote config validation, successful shard publication, first-line logging, checkpoint cache placement, PID cleanup, and a fatal upload rejection that preserves the pending shard. The milestone grader was not edited.
+- The M12 user-owned ONNX install remains open. Direct imports fail in the shared docs venv, and its site-packages directory is outside the writable workspace. Pytest still uses the existing dependency bridge.
+- The required command exited 1 after pytest reported 488 passed, 5 skipped, 13 failed and 12 warnings in 266 seconds. The failures were at IPv4 socket creation (`PermissionError: [Errno 1] Operation not permitted`) in four M13a and nine M13b grader cases. All eight M13b cases that did not require IPv4 passed. The focused regression run reported 85 passed and 1 skipped. The standalone `node --test` passed all five test files. **RESULT: M13b FAILED.**
 
 ### M13a review round
 
@@ -42,5 +51,6 @@
 
 ## UNSURE
 
+- M13b: The spec gives retry rules for the worker loop but does not specify an initial config-fetch retry. The CLI reports a startup error and exits if it cannot fetch a valid config. Once configured, the existing retry loop handles transient hub failures.
 - M13a: No new protocol questions. The reviewer confirmed the `/status` sources from attempt 1.
 
