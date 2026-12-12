@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-12 14:47
+**Updated:** 2026-12-12 15:12
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -23,7 +23,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M10a Held-out solver positions and solver acc | done | 2 | 1 | 0 | RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed) |
 | M10b Local launcher and benchmark script · im | done | 1 | 1 | 0 | RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed) |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
-| M11 ONNX export and parity · impl: claude ·  | review | 2 | 0 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
+| M11 ONNX export and parity · impl: claude ·  | review | 2 | 1 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
 | M13a Farm hub and HTTP client (protocol) · im | implement | 0 | 0 | 0 |  |
 | M13b Remote worker over the hub (retries and  | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,9 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 15:12  M11: gemini first pass recommends APPROVED
+- 2026-12-12 15:07  M11: codex (first pass) stopped before answering (exit -1)
+- 2026-12-12 14:47  M11: review round 1 by codex or gemini then claude
 - 2026-12-12 14:47  M11: claude exited 0; orchestrator ftest -> RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed)
 - 2026-12-12 14:37  M11: claude attempt 2/3
 - 2026-12-12 14:37  M11: claude exited 0; orchestrator ftest -> RESULT: M11 FAILED (1 failed, 443 passed, 4 skipped, 2 warnings, 5 errors)
@@ -126,6 +129,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 16:11  M10a: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-11 16:06  M10a: codex first pass recommends CHANGES
 - 2026-12-11 16:04  M10a: review round 1 by codex or gemini then claude
-- 2026-12-11 16:04  M10a: junior exited 0; orchestrator ftest -> RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed)
-- 2026-12-11 16:02  M10a: LANE: junior changed `_dev/REVIEW.md`, which isn't theirs to edit - restored it
-- 2026-12-11 15:26  M10a: junior attempt 2/3

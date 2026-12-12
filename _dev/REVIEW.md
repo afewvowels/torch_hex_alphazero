@@ -44,3 +44,24 @@ Verdict: APPROVED.
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R92 (nit, optional).** `scripts/run_local.py::_default_workers` and `_start` start CPU-count-based workers with each worker inheriting PyTorch's default CPU threading. On this four-CPU host the default is three workers, and PyTorch reports four intra-op threads per worker before the trainer is counted. Measure local worker scaling in M10c as flagged in STATUS. If oversubscription reduces throughput, bound the worker thread count and keep the trainer's policy independent.  _(from Codex's first pass)_ — DONE (M11): measured (3 workers on 4 cores: about 27 s with 1 thread each, more than 280 s with default threads); `python -m hexaz.selfplay` now runs CPU workers with `torch.set_num_threads(1)`, and the trainer is unchanged.
 
+## Gemini — 2026-12-12 — after M11 (first pass)
+
+What I read: `hexaz/export.py`, `hexaz/selfplay.py`, `hexaz/train.py`, `requirements.txt`, `tests/conftest.py`, `tests/milestones/test_M11.py`, `tests/test_export.py`, `tests/test_selfplay.py`, and `tests/test_skeleton.py`, checked against `_dev/SPEC.md` (M11, §2.1, §2.2, §2.5, §2.6) and `_dev/PROMISES.md`.
+
+- `hexaz/export.py` implements all required §2.2 names (`export_onnx`, `parity_check`, `write_manifest`, `export_dev`, and `python -m hexaz.export` CLI for both checkpoints and `dev`).
+- `export_onnx` puts the net in `eval()` mode, exports `[1, 4, n, n]` with `input_names=["board"]`, `output_names=["policy_logits", "value"]`, `opset_version=17`, `dynamo=False` (checked via `inspect.signature`), and writes atomically via a `.tmp_` sibling + `os.replace` with cleanup on error.
+- `parity_check` covers both colours, both rule modes, and swap-available positions, compares PyTorch eval-mode outputs against CPU `onnxruntime`, and returns the max absolute error over both heads.
+- `write_manifest` validates the §2.6 schema (including `file` existence in `out_dir` and consistent `swap_modes` per size) and writes `manifest.json` atomically with `sort_keys=True, indent=1`.
+- `export_dev` exports the seeded default net, verifies parity `<= 1e-4`, and writes the 5 fixed cases (`empty_off`, `black_mid`, `white_mid`, `white_swap_turn`, `after_swap`) using raw CPU `onnxruntime` outputs.
+- `requirements.txt` pins `torch==2.15.0`, `onnx==1.23.2`, and `onnxruntime==1.32.0`, and `STATUS.md` records the installed versions (M11 pin note done).
+- `hexaz/selfplay.py::main` pins CPU workers to 1 intra-op torch thread and restores the previous thread count in `finally` (closes R92; `M13b` promise added for the remote worker). `hexaz/train.py::main` chunks training into at most `TRAIN_CHUNK = 16` steps between `STOP` checks while still saving on `ckpt_every` boundaries.
+- All M11 promises are closed.
+
+Non-blocking items:
+- **R93 (nit, optional).** `tests/conftest.py::_bridge_onnx`: symlinks `onnx`, `onnxruntime`, and their runtime dependencies from `.venv` into a temp directory on `sys.path`/`PYTHONPATH` when `onnx` is missing from the running interpreter. This is already tracked by the `M12 (user)` line in `_dev/PROMISES.md`; once `onnx` and `onnxruntime` are installed in `docs/venv`, remove `_bridge_onnx` so test setup has no `sys.path`/`PYTHONPATH` bridge to `.venv`.
+- **R94 (nit, optional).** `hexaz/export.py::export_dev` and `parity_check`: `export_checkpoint` unlinks `out_onnx` when `parity_check` exceeds `PARITY_TOLERANCE`, whereas `export_dev` leaves the failed `out_onnx` on disk; also `parity_check` uses Python `max()`, which would mask a `NaN` output as `0.0`. Unlink `out_onnx` on parity failure in `export_dev` and guard `not np.isfinite(worst)` in `parity_check`.
+- **R95 (test, for Claude).** `tests/milestones/test_M11.py`: the milestone test does not exercise the `python -m hexaz.export` CLI entrypoints or the non-zero exit / file cleanup when `parity_check > 1e-4` (though `tests/test_export.py` covers both happy-path CLIs). Consider adding a parity-failure CLI check.
+
+Verdict: APPROVED.
+
+
