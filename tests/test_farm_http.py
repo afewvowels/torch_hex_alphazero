@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 import socket
 import stat
 from threading import Thread
@@ -17,6 +18,7 @@ import pytest
 from hexaz import farm, runio, selfplay
 from hexaz.config import validate_config
 from hexaz.game import HexState
+from hexaz.mcts import StubEvaluator
 
 
 class MemoryConnection:
@@ -38,7 +40,10 @@ class MemoryConnection:
 @pytest.fixture
 def protocol(tmp_path, monkeypatch):
     paths = runio.run_paths(tmp_path / "farm-test").ensure()
-    config = validate_config({"run": paths.root.name, "board_size": 2})
+    config = validate_config({
+        "run": paths.root.name, "board_size": 2, "sims_selfplay": 2,
+        "games_per_shard": 1,
+    })
     faults = {}
     handler = farm._hub_handler(paths, config, b"secret", lambda path: faults.pop(path, None))
 
@@ -59,6 +64,79 @@ def protocol(tmp_path, monkeypatch):
     monkeypatch.setattr(farm, "urlopen", open_request)
     client = farm.HubClient("http://hub", "secret", tmp_path / "cache")
     return paths, client, faults
+
+
+@pytest.mark.parametrize("forbidden", [False, True])
+def test_remote_cli_runs_worker_and_cleans_up_pid(protocol, tmp_path, monkeypatch, capsys, forbidden):
+    paths, client, _ = protocol
+    home = tmp_path / "workers"
+    worker_dir = home / paths.root.name / "cpu-1"
+    pid = worker_dir / "worker.pid"
+    token = tmp_path / "token.txt"
+    token.write_text("secret\n", encoding="utf-8")
+    other_run = home / "other"
+    other_run.mkdir(parents=True)
+    (other_run / "STOP").touch()
+    args = [
+        "--hub", client.url, "--run", paths.root.name, "--token-file", str(token),
+        "--worker", "cpu-1", "--home", str(home), "--shards", "1", "--seed", "21",
+    ]
+    checkpoint = b"test weights"
+    filename = runio.ckpt_name(7)
+    (paths.ckpt_dir / filename).write_bytes(checkpoint)
+    runio.atomic_write_json(paths.latest, {
+        "step": 7, "file": filename, "sha256": hashlib.sha256(checkpoint).hexdigest(),
+    })
+
+    def load(path, device):
+        assert int(pid.read_text(encoding="ascii")) == os.getpid()
+        assert path == worker_dir / "cache" / "ckpt" / filename
+        assert path.read_bytes() == checkpoint
+        return StubEvaluator(), {}
+
+    def evaluate(net, device):
+        return net
+
+    push = farm.HubClient.push_shard
+
+    def push_with_token_change(transport, local, shard_id):
+        transport.token = "invalid"
+        return push(transport, local, shard_id)
+
+    monkeypatch.setattr(selfplay, "load_net", load)
+    monkeypatch.setattr(selfplay, "NetEvaluator", evaluate)
+    if forbidden:
+        monkeypatch.setattr(farm.HubClient, "push_shard", push_with_token_change)
+        with pytest.raises(farm.HubForbidden):
+            selfplay.main(args)
+        assert not list(paths.games_dir.iterdir())
+        pending, = (worker_dir / "outbox").iterdir()
+        assert selfplay.read_shard(pending)[1]["ckpt_steps"] == [7]
+    else:
+        assert selfplay.main(args) == 0
+        shard, = paths.games_dir.iterdir()
+        assert selfplay.read_shard(shard)[1]["ckpt_steps"] == [7]
+        assert not list((worker_dir / "outbox").iterdir())
+    assert not pid.exists()
+    assert capsys.readouterr().out.splitlines()[0] == (
+        f"run={paths.root.name} worker=cpu-1 hub={client.url}"
+    )
+
+
+@pytest.mark.parametrize("hub_config", [{"run": "other"}, {"run": "farm-test", "board_size": 1}])
+def test_remote_cli_rejects_invalid_config_before_creating_worker(tmp_path, monkeypatch, capsys, hub_config):
+    token = tmp_path / "token.txt"
+    token.write_text("secret\n", encoding="utf-8")
+    home = tmp_path / "workers"
+    monkeypatch.setattr(
+        farm.HubClient, "config", lambda client: {"run": "farm-test", "config": hub_config}
+    )
+    assert selfplay.main([
+        "--hub", "http://hub", "--run", "farm-test", "--token-file", str(token),
+        "--worker", "cpu-1", "--home", str(home),
+    ]) == 1
+    assert not home.exists()
+    assert ("run" if hub_config["run"] == "other" else "board_size") in capsys.readouterr().err
 
 
 @pytest.fixture

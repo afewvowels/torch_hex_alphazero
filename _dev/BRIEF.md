@@ -1,5 +1,5 @@
-# BRIEF for M13a
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M13a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M13b
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M13b's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -166,8 +166,8 @@ All milestones:
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
 - M11: ONNX export and parity · impl: claude · tests: junior (done)
 - M12: Browser spike · impl: claude · tests: none (later)
-- M13a: Farm hub and HTTP client (this one)
-- M13b: Remote worker over the hub (later)
+- M13a: Farm hub and HTTP client (done)
+- M13b: Remote worker over the hub (this one)
 - M13c: Farm launcher · impl: claude · tests: claude (later)
 - M13d: Farm interrupt/restart proof · impl: keith · tests: claude (later)
 - M14: Arena and fixed baseline · impl: junior · tests: junior (later)
@@ -182,29 +182,19 @@ All milestones:
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 - M45: Grader edit: run the M4a fixture test in temp copies (later)
 
-### M13a: Farm hub and HTTP client (protocol) · impl: codex · tests: codex
-- Build: in `hexaz/farm.py`, copying the pattern of `/home/keith/ai-projects/projects/python_ctf_league/league_server.py` and `ctf/league_client.py` (read them first; stdlib only, adapted, not imported):
-  - `serve_hub(run_dir, host="0.0.0.0", port=8766, token)`: a `ThreadingHTTPServer` whose handler sets a 30 s socket timeout. Every request needs header `X-Hex-Token` equal to the token (else 403). Endpoints:
-    - `GET /status` → `{"run", "step", "games", "shards"}`.
-    - `GET /config` → `{"run": <run name>, "config": <the run's config dict>}`.
-    - `GET /latest` → `latest.json` (404 if none).
-    - `GET /ckpt/<file>` → bytes, only for basenames matching `^ckpt_\d{7}\.pt$` that exist (else 404). `<file>` is exactly `latest.json.file` (§2.5).
-    - `POST /shard/<shard_id>` → body is the npz. The id must match `^[A-Za-z0-9-]+_[0-9a-f]{32}$`. Read exactly `Content-Length` bytes; a short body or a socket timeout → **408** `{"status": "incomplete"}` (best effort; the socket may already be closed) and nothing stored. A missing/invalid `Content-Length` → 400. Load the npz from memory and check `meta.shard_id == id`, `meta.run` and `meta.board_size` match the run (else 400). Then `publish_no_replace(games/<id>.npz, body)`: `"created"` → 200 `{"status": "accepted"}`, `"same"` → 200 `{"status": "duplicate"}`, `"conflict"` → 409 `{"status": "conflict"}`.
-  - `HubClient(url, token, cache_dir, timeout=60)` with the same interface as `LocalTransport` plus `config() -> dict`: `latest()` (`None` on 404), `fetch_checkpoint(info)` (downloads `GET /ckpt/<info["file"]>` to `cache_dir/ckpt/<file>` via tmp + rename, verifies sha256, deletes the file and raises `ChecksumError` on mismatch, reuses a cached file whose hash matches; a body shorter than `Content-Length` is a `HubError`), `push_shard(local_path, shard_id)` → `"accepted"` / `"duplicate"`.
-  - **Error mapping (one function, `_classify(exc_or_status)`):** connection refused/reset, timeouts, incomplete reads, HTTP 408 and HTTP 5xx → `HubError` (retriable); HTTP 403 → `HubForbidden` (fatal on every endpoint); HTTP 409 → `ShardConflict`; HTTP 400 and 404 (except `latest()`'s 404) → `HubRejected`. `class HubForbidden(HubRejected)` is defined in M8 with the other exceptions.
-  - **Test hook:** `serve_hub(..., _fault=None)`; `_fault` is an optional callable `(path) -> None | "drop_after_store" | "incomplete"` the handler consults per request (tests only). `"incomplete"` makes a push read its body and then answer 408 without storing; `"drop_after_store"` stores the shard and closes the connection without replying.
-  - CLI: `python -m hexaz.farm hub runs/<run> [--port 8766]` (creates `token.txt` with `secrets.token_hex(16)` if missing and prints the URL).
-- Acceptance checks (hub in a background thread on `127.0.0.1` with a temp run dir). **Happy path first:** one test does `/status`, `/config`, `/latest`, a checkpoint fetch and a shard push; the fault tests are skipped if it failed.
-  - Wrong token → 403 on every endpoint (`HubForbidden` in the client); a bad shard id or a mismatched meta → 400 with no file in `games/`; a truncated body (raw socket sending half the body, then closing its write side) → nothing stored and no stray non-tmp file in `games/`, and if the raw socket reads a reply it is 408.
-  - Incomplete upload through the real client: with `_fault` returning `"incomplete"` for the first push only, `push_shard` raises `HubError` (not `HubRejected`); the retry with the same id returns `accepted`.
-  - `serve_hub` on a run dir whose basename differs from its `config.toml` `run` raises `ValueError` (§2.4 run identity); `GET /config` returns `run` equal to the dir name.
-  - Push twice with the same bytes → `accepted`, then `duplicate`, one file. Same id, different bytes → `ShardConflict`, file unchanged. 8 threads pushing the same id concurrently → exactly one `accepted`, the rest `duplicate`, one file.
-  - Lost response: `_fault` returning `"drop_after_store"` once makes `push_shard` raise `HubError`; the retry returns `duplicate`.
-  - `fetch_checkpoint` downloads, verifies and caches; a corrupted cached file is re-downloaded; a hub serving a file whose hash doesn't match `latest.json` makes it raise `ChecksumError` and leaves no file in the cache.
-  - `_classify` maps each listed case to the listed exception.
-- Depends on: M8, M9
+### M13b: Remote worker over the hub (retries and pinning) · impl: codex · tests: codex
+- Build:
+  - `hexaz.selfplay` remote CLI form: `python -m hexaz.selfplay --hub URL --run RUN --token-file F --worker NAME --home DIR [--device cpu] [--seed S]`. It calls `HubClient.config()`, exits non-zero with a clear message if the returned `run` differs from `--run`, validates the config with `validate_config`, and calls `worker_main` with `outbox = DIR/RUN/NAME/outbox`, cache `DIR/RUN/NAME/cache`, `stop_path = DIR/RUN/STOP` (§2.5 remote layout). It writes `DIR/RUN/NAME/worker.pid` at start and removes it on exit, and prints `run=<run> worker=<name> hub=<url>` as its first log line.
+- Acceptance checks (hub thread on `127.0.0.1`, `StubEvaluator`-sized config, `retry_wait=0.1`):
+  - `worker_main` through `HubClient` with `max_shards=1` lands one shard in the hub's `games/` and leaves an empty outbox.
+  - Hub stopped: the shard stays in the outbox; once the hub is back it is pushed and the outbox is empty. A `ChecksumError` on fetch is retried and doesn't change the loaded checkpoint.
+  - A 409 on push moves the shard to `outbox/rejected/`. A 403 on `latest` (wrong token from the start) makes `worker_main` raise `HubForbidden`. A 403 on **push** (token changed on the hub after the worker fetched its checkpoint) also raises `HubForbidden`, and the shard is still in `outbox` (not in `rejected/`).
+  - Incomplete upload with the worker alive: `_fault` returns `"incomplete"` for the first push → the shard stays in `outbox`, the worker retries after `retry_wait`, and the same shard id ends up in `games/` with an empty outbox.
+  - A worker never switches checkpoint mid-game: publish a new `latest.json` during a game and check that every position of that game came from the old step (`meta.ckpt_steps`).
+  - Remote CLI (a subprocess with `sys.executable`): a mismatched `--run` exits non-zero without creating an outbox; with the right run it produces a shard, writes then removes `worker.pid`, and stops when `DIR/RUN/STOP` appears; a `STOP` for another run does not stop it.
+- Depends on: M13a
 
-## Promises due by M13a (from _dev/PROMISES.md)
+## Promises due by M13b (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
 - [ ] M12 (user): install `onnx` and `onnxruntime` into the interpreter the test command uses (`/home/keith/ai-projects/docs/venv`, Python 3.14, torch 2.15.0+cpu); torch's TorchScript ONNX exporter itself needs `onnx`, and the M11 grader imports both, so M11 cannot pass without them (from M11)

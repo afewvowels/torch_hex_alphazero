@@ -1,6 +1,134 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-12 17:29 M13b-r1-claude: RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed)
+```
+  ...
+# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+  ---
+  duration_ms: 0.788335
+  ...
+# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
+ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
+  ---
+  duration_ms: 1.252536
+  ...
+# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
+ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
+  ---
+  duration_ms: 1.405966
+  ...
+# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
+ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
+  ---
+  duration_ms: 2.547948
+  ...
+# Subtest: search: shouldStop before the first sim stops with zero visits
+ok 31 - search: shouldStop before the first sim stops with zero visits
+  ---
+  duration_ms: 0.368594
+  ...
+# Subtest: search: onProgress fires at the default interval of 16
+ok 32 - search: onProgress fires at the default interval of 16
+  ---
+  duration_ms: 8.023081
+  ...
+# Subtest: selectAction: ties go to the lowest index; bad inputs throw
+ok 33 - selectAction: ties go to the lowest index; bad inputs throw
+  ---
+  duration_ms: 0.527385
+  ...
+# Subtest: selectAction: sampling never lands on a zero-visit action
+ok 34 - selectAction: sampling never lands on a zero-visit action
+  ---
+  duration_ms: 5.97363
+  ...
+# Subtest: search: with the swap rule the SWAP edge is descended and backed up
+ok 35 - search: with the swap rule the SWAP edge is descended and backed up
+  ---
+  duration_ms: 0.892683
+  ...
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 36 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 6.552971
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 235.668906
+```
+
+## 2026-12-12 17:16 M13b-a1-codex: RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed)
+```
+  ...
+# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+  ---
+  duration_ms: 0.985726
+  ...
+# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
+ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
+  ---
+  duration_ms: 1.456516
+  ...
+# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
+ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
+  ---
+  duration_ms: 1.845028
+  ...
+# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
+ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
+  ---
+  duration_ms: 1.768654
+  ...
+# Subtest: search: shouldStop before the first sim stops with zero visits
+ok 31 - search: shouldStop before the first sim stops with zero visits
+  ---
+  duration_ms: 0.312785
+  ...
+# Subtest: search: onProgress fires at the default interval of 16
+ok 32 - search: onProgress fires at the default interval of 16
+  ---
+  duration_ms: 8.543417
+  ...
+# Subtest: selectAction: ties go to the lowest index; bad inputs throw
+ok 33 - selectAction: ties go to the lowest index; bad inputs throw
+  ---
+  duration_ms: 0.421982
+  ...
+# Subtest: selectAction: sampling never lands on a zero-visit action
+ok 34 - selectAction: sampling never lands on a zero-visit action
+  ---
+  duration_ms: 5.558304
+  ...
+# Subtest: search: with the swap rule the SWAP edge is descended and backed up
+ok 35 - search: with the swap rule the SWAP edge is descended and backed up
+  ---
+  duration_ms: 0.872009
+  ...
+# Subtest: web/package.json is a private ES module package with no dependencies
+ok 36 - web/package.json is a private ES module package with no dependencies
+  ---
+  duration_ms: 6.565152
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 248.473545
+```
+
 ## 2026-12-12 16:58 M13a-r2-claude: RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed)
 ```
   ...
