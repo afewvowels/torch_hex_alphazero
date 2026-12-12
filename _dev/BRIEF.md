@@ -208,4 +208,3 @@ All milestones:
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
 - [ ] M12 (user): install `onnx` and `onnxruntime` into the interpreter the test command uses (`/home/keith/ai-projects/docs/venv`, Python 3.14, torch 2.15.0+cpu); torch's TorchScript ONNX exporter itself needs `onnx`, and the M11 grader imports both, so M11 cannot pass without them (from M11)
-- [ ] M12: `hexaz/export.py`: export to a `.tmp_` sibling, run `parity_check` on it, and `os.replace` it into `out_onnx` only if parity passes, so a failed re-export neither overwrites nor deletes an existing good model and `export_dev` leaves no failed file; treat a non-finite parity difference as a failure (from R94, R96 / M11)
