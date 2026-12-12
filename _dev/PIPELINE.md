@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-12 16:28
+**Updated:** 2026-12-12 16:36
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -42,6 +42,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 16:36  M13a: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-12 16:28  M13a: codex first pass recommends CHANGES
 - 2026-12-12 16:24  M13a: review round 1 by codex or gemini then claude
 - 2026-12-12 16:24  M13a: codex exited 0; orchestrator ftest -> RESULT: M13a PASSED (480 passed, 1 skipped, 12 warnings; node 36 passed)
@@ -128,4 +129,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 16:22  M10b: test validation passed
 - 2026-12-11 16:22  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
 - 2026-12-11 16:19  M10b: test-writer (claude) attempt 2
-- 2026-12-11 16:19  M10b: test review: CHANGES
