@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import json
+import math
 import os
 import sys
 import uuid
@@ -190,11 +191,11 @@ def parity_check(net, onnx_path, n, count=50, seed=0) -> float:
     worst = 0.0
     for i, board in enumerate(boards):
         logits, v = _ort_run(session, board)
-        worst = max(
-            worst,
-            float(np.max(np.abs(logits.astype(np.float64) - policy[i]))),
-            abs(v - value[i]),
-        )
+        policy_diff = float(np.max(np.abs(logits.astype(np.float64) - policy[i])))
+        value_diff = abs(v - value[i])
+        if not (math.isfinite(policy_diff) and math.isfinite(value_diff)):
+            return math.inf
+        worst = max(worst, policy_diff, value_diff)
     return worst
 
 
@@ -285,10 +286,7 @@ def export_dev(n, seed, out_onnx, fixture_json) -> None:
     fixture_json = Path(fixture_json)
     torch.manual_seed(int(seed))
     net = make_net(validate_config({"run": "dev"}))
-    export_onnx(net, n, out_onnx)
-    diff = parity_check(net, out_onnx, n)
-    if diff > PARITY_TOLERANCE:
-        raise RuntimeError(f"ONNX parity failed: max abs diff {diff:.3g} > {PARITY_TOLERANCE}")
+    _export_verified(net, n, out_onnx)
 
     session = _ort_session(out_onnx)
     cases = []
@@ -317,20 +315,25 @@ def export_dev(n, seed, out_onnx, fixture_json) -> None:
 # ------------------------------------------------------------------------ CLI
 
 
-def export_checkpoint(ckpt_path, out_onnx) -> float:
-    """Export a checkpoint at its own board size; returns the parity error.
+def _export_verified(net, n, out_onnx: Path) -> float:
+    candidate = _tmp_path(out_onnx)
+    try:
+        export_onnx(net, n, candidate)
+        diff = parity_check(net, candidate, n)
+        if not math.isfinite(diff) or diff > PARITY_TOLERANCE:
+            raise RuntimeError(
+                f"ONNX parity failed: max abs diff {diff:.3g} (limit {PARITY_TOLERANCE})"
+            )
+        os.replace(candidate, out_onnx)
+        return diff
+    finally:
+        candidate.unlink(missing_ok=True)
 
-    Raises RuntimeError (and removes the written file) if parity > 1e-4.
-    """
+
+def export_checkpoint(ckpt_path, out_onnx) -> float:
+    """Export a checkpoint at its own board size and return its parity error."""
     net, ckpt = load_net(ckpt_path, device="cpu")
-    n = int(ckpt["board_size"])
-    out_onnx = Path(out_onnx)
-    export_onnx(net, n, out_onnx)
-    diff = parity_check(net, out_onnx, n)
-    if diff > PARITY_TOLERANCE:
-        out_onnx.unlink(missing_ok=True)
-        raise RuntimeError(f"ONNX parity failed: max abs diff {diff:.3g} > {PARITY_TOLERANCE}")
-    return diff
+    return _export_verified(net, int(ckpt["board_size"]), Path(out_onnx))
 
 
 def main(argv=None) -> int:

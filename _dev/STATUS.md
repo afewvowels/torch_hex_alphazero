@@ -18,7 +18,9 @@
 | M10b Local launcher and benchmark script | attempt 1: complete, awaiting orchestrator run | `scripts/run_local.py`, `scripts/bench_selfplay.py`, R79 fix in `hexaz/train.py`, R83 fix in `scripts/make_heldout.py`, `tests/test_run_local.py`. Test command run by me: 405 passed, 1 skipped (pre-existing env skip), node 36/36; grader `test_M10b.py` 32/32. See "M10b attempt 1". |
 | M10c Learning proof and throughput numbers | done by keith (742fe5b) | `docs/BENCH.md` |
 | M11 ONNX export and parity | attempt 2: complete, awaiting orchestrator run | Attempt 1 failed only because the docs venv has no `onnx`/`onnxruntime`. Attempt 2: `tests/conftest.py` links those packages in from the project's own `.venv` when the interpreter lacks them. `hexaz/export.py` is unchanged and passed on its first real run. Pins added to `requirements.txt`. See "M11 attempt 2". |
-| M12 … M22 | not started | |
+| M12 | not started | |
+| M13a Farm hub and HTTP client | attempt 1 implemented, awaiting orchestrator run | Required run had 473 passed, 4 skipped and 4 failures at TCP socket creation. Node passed separately. |
+| M13b … M22 | not started | |
 
 ## M11 attempt 2
 - **The cause of attempt 1's failure is still there.** `docs/venv` still has no `onnx`/`onnxruntime`. `pip install` into it needs approval, and this automated run was refused it again. I didn't retry.
@@ -80,7 +82,17 @@
 
 ## Changes per milestone
 
+### M13a attempt 1
+
+- `hexaz/farm.py` serves authenticated status, config, latest, checkpoint and shard endpoints. The client maps transport and HTTP failures, verifies downloads before publishing them to the cache, and supports idempotent shard retries. The CLI creates or reuses `token.txt`. The private helpers are `_classify`, `_shard_meta`, and `_hub_handler`.
+- `tests/test_farm_http.py` covers the client and handler using in-memory HTTP messages, including concurrent uploads, partial requests, lost responses, conflicts, checkpoint integrity and CLI token reuse. The existing local transport tests and milestone grader were preserved.
+- `hexaz/export.py` stages both export paths in a temporary sibling via `_export_verified`, checks parity before replacing the destination, and treats non-finite parity differences as failures. Closed R94 and R96 and ticked the export promise.
+- The M12 user-owned ONNX install remains open. Direct imports in the docs venv still fail and its site-packages directory is outside the writable workspace. The existing test bridge continues to supply the packages.
+- The targeted farm unit run passed all 10 tests. The required command finished with 473 passed, 4 skipped and 4 failed in 224 seconds. All four failures were `PermissionError: [Errno 1] Operation not permitted` when the unchanged M13a grader attempted to create an IPv4 socket. Three dependent grader tests skipped after the happy path failed. The standalone Node command passed all 5 test files. **RESULT: M13a FAILED.**
+
 ## UNSURE
+
+- M13a: The brief names the `/status` fields without specifying their count sources. `step` reads the latest commit, `games` reads the trainer's ingested game count, and `shards` counts published shard files. The first two report zero before their storage records exist.
 - M11 attempt 2: the ONNX bridge in `tests/conftest.py` borrows packages from the git-ignored project `.venv`. It depends on that venv existing on the machine that runs the tests, and having the same Python minor version. Without it, the M11 tests fail as in attempt 1. SPEC §2.1 says nothing may rely on `sys.path` hacks; this one is confined to test setup, and package code has none. The clean fix is still the user's install into the docs venv (open PROMISES line). If the reviewer prefers, the bridge can be deleted once that's done.
 - M11: `write_manifest` raises `FileNotFoundError` if a named model file is missing from `out_dir`, which enforces "manifest.json is always written last". The SPEC doesn't say whether `write_manifest` itself should check this; the grader creates the files first.
 - M11: `export_dev` accepts 4 ≤ n ≤ 13. The fixture moves use rows and columns 0–3, and the spike needs 7/9/11.
