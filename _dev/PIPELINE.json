@@ -505,6 +505,7 @@
     }
   },
   "events": [
+    "2026-12-12 15:20  M11: kept 2 open first-pass item(s) in REVIEW.md",
     "2026-12-12 15:12  M11: gemini first pass recommends APPROVED",
     "2026-12-12 15:07  M11: codex (first pass) stopped before answering (exit -1)",
     "2026-12-12 14:47  M11: review round 1 by codex or gemini then claude",
@@ -583,8 +584,7 @@
     "2026-12-11 16:11  M10a: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)",
     "2026-12-11 16:11  M10a: VERDICT APPROVED",
     "2026-12-11 16:11  M10a: kept 1 open first-pass item(s) in REVIEW.md",
-    "2026-12-11 16:06  M10a: codex first pass recommends CHANGES",
-    "2026-12-11 16:04  M10a: review round 1 by codex or gemini then claude"
+    "2026-12-11 16:06  M10a: codex first pass recommends CHANGES"
   ],
   "first_pass_turn": 1
 }
