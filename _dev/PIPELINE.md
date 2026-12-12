@@ -23,7 +23,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M10a Held-out solver positions and solver acc | done | 2 | 1 | 0 | RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed) |
 | M10b Local launcher and benchmark script · im | done | 1 | 1 | 0 | RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed) |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
-| M11 ONNX export and parity · impl: claude ·  | review | 2 | 1 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
+| M11 ONNX export and parity · impl: claude ·  | done | 2 | 1 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
 | M13a Farm hub and HTTP client (protocol) · im | implement | 0 | 0 | 0 |  |
 | M13b Remote worker over the hub (retries and  | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 15:20  M11: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)
+- 2026-12-12 15:20  M11: VERDICT APPROVED
 - 2026-12-12 15:20  M11: kept 2 open first-pass item(s) in REVIEW.md
 - 2026-12-12 15:12  M11: gemini first pass recommends APPROVED
 - 2026-12-12 15:07  M11: codex (first pass) stopped before answering (exit -1)
@@ -127,5 +129,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 16:11  run started (M10b to M10b)
 - 2026-12-11 16:11  M10a: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)
 - 2026-12-11 16:11  M10a: VERDICT APPROVED
-- 2026-12-11 16:11  M10a: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-11 16:06  M10a: codex first pass recommends CHANGES

@@ -300,7 +300,7 @@
     },
     "M11": {
       "title": "ONNX export and parity \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "review",
+      "phase": "done",
       "attempts": 2,
       "review_rounds": 1,
       "escalations": 0,
@@ -505,6 +505,8 @@
     }
   },
   "events": [
+    "2026-12-12 15:20  M11: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)",
+    "2026-12-12 15:20  M11: VERDICT APPROVED",
     "2026-12-12 15:20  M11: kept 2 open first-pass item(s) in REVIEW.md",
     "2026-12-12 15:12  M11: gemini first pass recommends APPROVED",
     "2026-12-12 15:07  M11: codex (first pass) stopped before answering (exit -1)",
@@ -582,9 +584,7 @@
     "2026-12-11 16:11  M10b: the test has no [M10b] checks yet - the test-writer goes first",
     "2026-12-11 16:11  run started (M10b to M10b)",
     "2026-12-11 16:11  M10a: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)",
-    "2026-12-11 16:11  M10a: VERDICT APPROVED",
-    "2026-12-11 16:11  M10a: kept 1 open first-pass item(s) in REVIEW.md",
-    "2026-12-11 16:06  M10a: codex first pass recommends CHANGES"
+    "2026-12-11 16:11  M10a: VERDICT APPROVED"
   ],
   "first_pass_turn": 1
 }

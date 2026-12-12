@@ -78,26 +78,6 @@
     - Caveat: during these runs three probe processes of mine from the R92 measurement (default-thread workers that timed out) were still running and loading the CPU. Killing them needed approval I didn't have, so test timings in this session are pessimistic.
   - R91 (test_M4a grader edit): already landed in dad6878 (the test now uses `_copy_tree`/`_run_copied` and a snapshot of fixture bytes and `mtime_ns`). Ticked.
 
-## M10b attempt 1
-- `scripts/run_local.py`: `build_commands` (exact SPEC lists, workers `local0..local<K-1>` with seeds `0..K-1`) and `supervise` following steps 1–7:
-  - Lock: `os.open(O_CREAT|O_EXCL|O_WRONLY)` + `{"pid": getpid()}`. If it exists, the pid is read; a live pid → return 2 having touched nothing. A dead pid, an unusable pid (≤0, bool, non-int) or an unreadable file → unlink and retry the exclusive create exactly once (a lost retry → 2). An empty/unparseable lock is re-read for up to 0.5 s first, because a second launcher can see the file between the creator's `O_EXCL` open and its `write` (the simultaneous-threads case); without that it would treat a live lock as stale.
-  - Lock release in `finally`, only if we acquired it and the file still holds exactly our pid.
-  - Children start with `start_new_session=True`, stdin from /dev/null, output to `logs/<i>.log`. A terminal Ctrl-C therefore reaches only the launcher, which stops the children cleanly through STOP. Without this they would get SIGINT too, die non-zero, and an interrupt would return 1.
-  - Readiness polls `latest.json` every ≤50 ms; trainer exit (any code) or `ready_timeout` → STOP, grace, kill, return 1. The run timer starts after the workers have started. A spawn `OSError` (trainer or worker) → STOP, stop the started ones, return 1.
-  - Run loop polls children every `poll` s. Any non-zero exit → failure. If every child has exited 0 on its own, the loop ends too (otherwise an untimed run would wait forever). Then STOP, wait `grace`, `kill()` survivors, `wait()` all. Every child that didn't exit 0 is named on stderr as `child <i> (<role>) exited with code <rc>: <cmd>`; a killed child counts as failed (rc 1).
-  - A second Ctrl-C during the grace wait skips the rest of the grace and kills.
-  - `main()`: `runs/<run>` is resolved from the script's own location (`scripts/../runs`), `<run>` = the loaded config's `run`. The config path is passed to the trainer as an absolute path. `--workers` default = CPU count − 1 (min 1), `--minutes` default = until Ctrl-C (`minutes=None`), `--device` default = cuda if `torch.cuda.is_available()` else cpu (torch imported only then).
-- `scripts/bench_selfplay.py`: `bench(cfg, games, leaf_batches)`:
-  - Builds one untrained `make_net(cfg)` (seeded `torch.manual_seed(cfg["seed"])`) behind a CPU `NetEvaluator`. Per leaf batch it plays `games` games with `selfplay.play_game` at the config's `sims_selfplay`, with the leaf batch overridden through `validate_config` and the swap rule drawn per game from `swap_mix`.
-  - torch is pinned to 1 thread for the timed part (`torch.set_num_threads(1)`, restored after). So wall-clock `games / seconds * 3600` is games per hour per core.
-  - Each row has `board_size, sims, leaf_batch, games, positions, seconds, threads, games_per_hour_per_core`.
-  - `main()` prints a markdown table and appends a section (timestamp · `platform.node()` · CPU model from `/proc/cpuinfo`) to `docs/BENCH.md` next to the script's folder. The file is created with a title if missing. No `docs/BENCH.md` is committed here; M10c writes it from real runs.
-- R79 (promise line was already ticked, but the code still seeded with `cfg["seed"]` only): `Trainer.__init__` now builds `self.rng = default_rng([cfg["seed"], self.step])` after the step is known, so a restart doesn't replay the sampling sequence. Covered by the grader's `test_promise_restart_does_not_replay_the_sampling_sequence`.
-- R83 (open nit): `make_heldout.generate_positions` raises `RuntimeError` after 2,000 games in a row add no new position. It consumes no randomness, so the committed fixtures regenerate byte-identically (the M4a/M10a regeneration tests pass). New test in `tests/test_heldout.py`.
-- New `tests/test_run_local.py`: unusable-pid locks are stale (pid 0 must never reach `os.kill`); an untimed run ends when every child exits 0; trainer spawn failure → 1; `bench` rejects `games=0`.
-- API lookups: `docs.py` could not resolve torch from the system `python3` (it reports even `torch.nn.Linear` NOT FOUND), and running it under the docs venv needed approval that wasn't available in this automated run. So I checked `torch.set_num_threads(nthreads: int) -> None` / `torch.get_num_threads() -> int` against the installed stubs (`venv/.../torch/_C/__init__.pyi:1242-1243`). `torch.manual_seed`, `torch.cuda.is_available`, `numpy.random.default_rng` (with a seed sequence list) and `Generator.random` were already in use in this tree. Everything else is stdlib (`os.open`/`O_EXCL`, `os.kill(pid, 0)`, `subprocess.Popen(start_new_session=...)`, `platform.node`).
-- Test command (docs venv): **404 passed, 1 skipped, pytest 200.8 s; node 36/36**. Grader alone: 32 passed in 90.5 s (the real 30 s launch dominates). After the R83 change: `tests/test_heldout.py` 7 passed; full command re-run: **405 passed, 1 skipped, pytest 208.0 s; node 36 pass / 0 fail**. `git status` shows nothing written to the checkout (no `runs/`, no `docs/`, fixtures unchanged).
-
 ## Changes per milestone
 
 ## UNSURE
@@ -106,10 +86,4 @@
 - M11: `export_dev` accepts 4 ≤ n ≤ 13. The fixture moves use rows and columns 0–3, and the spike needs 7/9/11.
 - M11: the parity and fixture onnxruntime sessions use 1 intra-op thread, so the numbers are reproducible. The SPEC only says "CPU".
 - M11 (R92): the thread bound is in the worker CLI (`hexaz.selfplay.main`), not in `worker_main`, so in-process callers (tests, bench) keep their own thread policy. The M13b remote worker should do the same.
-- M10b: "games per hour per core" is measured as wall-clock games/hour with torch pinned to one intra-op thread, i.e. the rate of one single-threaded worker on one core. The alternative (CPU-time based) would ignore time spent outside the process and fails the grader's per-call-cost check. Flagged as a definition choice.
-- M10b: `supervise` doesn't set `OMP_NUM_THREADS`/torch threads for the workers (build_commands is fixed by the SPEC and the worker CLI has no thread flag). K workers on K cores may therefore oversubscribe torch threads. M10c's throughput measurements should show whether this matters; if it does, the fix is a thread setting in the worker, not the launcher.
-- M10b: the run timer starts once the workers are started (after readiness), so `--minutes` is worker run time, not wall time including trainer start-up. The SPEC doesn't fix this.
-- M10b: if every child exits 0 before the timer runs out, `supervise` ends early and returns 0 (instead of idling until the timer runs out). The SPEC doesn't cover this case.
-- M10b: an unreadable lock is re-read for up to 0.5 s before it counts as stale (see "M10b attempt 1"). That is the only way two simultaneous launchers in one process (same pid) can't both win. A truly garbage lock is replaced 0.5 s later.
-- M10b: the R79 PROMISES line was already ticked before this milestone, but `train.py` hadn't changed. I implemented it now and left the tick as is.
 
