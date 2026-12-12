@@ -340,7 +340,7 @@
     },
     "M13a": {
       "title": "Farm hub and HTTP client (protocol) \u00b7 impl: codex \u00b7 tests: codex",
-      "phase": "review_test",
+      "phase": "implement",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -349,7 +349,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "implement",
         "counters": {
           "attempts": 0,
           "test_attempts": 1,
@@ -363,7 +363,9 @@
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M13a.py` before M13a is built: exit 1\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure2-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure3-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure4-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure5-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[408-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[500-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[503-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[599-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[403-HubForbidden]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[409-ShardConflict]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[400-HubRejected]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[404-HubRejected]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure14-HubForbidden]\nFAILED tests/milestones/test_M13a.py::test_checkpoint_export_cli_parity_failure_preserves_existing_output\n20 failed, 3 skipped in 1.24s"
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M13a.py` before M13a is built: exit 1\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure2-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure3-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure4-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure5-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[408-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[500-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[503-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[599-HubError]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[403-HubForbidden]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[409-ShardConflict]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[400-HubRejected]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[404-HubRejected]\nFAILED tests/milestones/test_M13a.py::test_classify_maps_transport_and_http_failures[failure14-HubForbidden]\nFAILED tests/milestones/test_M13a.py::test_checkpoint_export_cli_parity_failure_preserves_existing_output\n20 failed, 3 skipped in 1.24s",
+      "test_ready": true,
+      "test_asked": ""
     },
     "M13b": {
       "title": "Remote worker over the hub (retries and pinning) \u00b7 impl: codex \u00b7 tests: codex",
@@ -521,6 +523,7 @@
     }
   },
   "events": [
+    "2026-12-12 16:13  M13a: test approved - the implementer starts",
     "2026-12-12 16:11  M13a: claude reviews the new test",
     "2026-12-12 16:11  M13a: test validation passed",
     "2026-12-12 16:09  M13a: test-writer (codex) attempt 1",
@@ -599,8 +602,7 @@
     "2026-12-11 16:17  M10b: claude reviews the new test (final say)",
     "2026-12-11 16:17  M10b: codex first pass recommends CHANGES",
     "2026-12-11 16:16  M10b: codex reviews the new test (first pass)",
-    "2026-12-11 16:16  M10b: test validation passed",
-    "2026-12-11 16:11  M10b: test-writer (claude) attempt 1"
+    "2026-12-11 16:16  M10b: test validation passed"
   ],
   "first_pass_turn": 1
 }

@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-12 16:11
+**Updated:** 2026-12-12 16:13
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -25,7 +25,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
 | M11 ONNX export and parity · impl: claude ·  | done | 2 | 1 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
-| M13a Farm hub and HTTP client (protocol) · im | review_test | 0 | 0 | 0 |  |
+| M13a Farm hub and HTTP client (protocol) · im | implement | 0 | 0 | 0 |  |
 | M13b Remote worker over the hub (retries and  | implement | 0 | 0 | 0 |  |
 | M13c Farm launcher · impl: claude · tests: cl | implement | 0 | 0 | 0 |  |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 16:13  M13a: test approved - the implementer starts
 - 2026-12-12 16:11  M13a: claude reviews the new test
 - 2026-12-12 16:11  M13a: test validation passed
 - 2026-12-12 16:09  M13a: test-writer (codex) attempt 1
@@ -128,4 +129,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 16:17  M10b: codex first pass recommends CHANGES
 - 2026-12-11 16:16  M10b: codex reviews the new test (first pass)
 - 2026-12-11 16:16  M10b: test validation passed
-- 2026-12-11 16:11  M10b: test-writer (claude) attempt 1
