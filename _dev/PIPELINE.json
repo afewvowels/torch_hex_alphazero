@@ -340,7 +340,7 @@
     },
     "M13a": {
       "title": "Farm hub and HTTP client (protocol) \u00b7 impl: codex \u00b7 tests: codex",
-      "phase": "review",
+      "phase": "fix_review",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -349,12 +349,12 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review",
+        "phase": "fix_review",
         "counters": {
           "attempts": 1,
           "test_attempts": 1,
           "test_esc_tries": 0,
-          "review_rounds": 0,
+          "review_rounds": 1,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
@@ -523,6 +523,7 @@
     }
   },
   "events": [
+    "2026-12-12 16:36  M13a: VERDICT CHANGES",
     "2026-12-12 16:36  M13a: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-12 16:28  M13a: codex first pass recommends CHANGES",
     "2026-12-12 16:24  M13a: review round 1 by codex or gemini then claude",
@@ -601,8 +602,7 @@
     "2026-12-11 16:23  M10b: codex first pass recommends CHANGES",
     "2026-12-11 16:22  M10b: codex reviews the new test (first pass)",
     "2026-12-11 16:22  M10b: test validation passed",
-    "2026-12-11 16:22  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it",
-    "2026-12-11 16:19  M10b: test-writer (claude) attempt 2"
+    "2026-12-11 16:22  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it"
   ],
   "first_pass_turn": 1
 }
