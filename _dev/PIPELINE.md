@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-12 17:16
+**Updated:** 2026-12-12 17:20
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -26,7 +26,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M11 ONNX export and parity · impl: claude ·  | done | 2 | 1 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
 | M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13b Remote worker over the hub (retries and  | review | 1 | 0 | 0 | RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed) |
+| M13b Remote worker over the hub (retries and  | review | 1 | 1 | 0 | RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M13c Farm launcher · impl: claude · tests: cl | implement | 0 | 0 | 0 |  |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 17:20  M13b: codex first pass recommends CHANGES
+- 2026-12-12 17:16  M13b: review round 1 by codex or gemini then claude
 - 2026-12-12 17:16  M13b: codex exited 0; orchestrator ftest -> RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed)
 - 2026-12-12 17:05  M13b: codex attempt 1/3
 - 2026-12-12 17:05  M13b: test approved - the implementer starts
@@ -122,5 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 17:42  M10b: codex first pass recommends CHANGES
 - 2026-12-11 17:41  M10b: codex reviews the new test (first pass)
 - 2026-12-11 17:41  M10b: test validation passed
-- 2026-12-11 17:38  M10b: test-writer (claude) attempt 2
-- 2026-12-11 17:38  M10b: SPEC says claude writes this test
