@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-12 16:59
+**Updated:** 2026-12-12 17:03
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -26,7 +26,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M11 ONNX export and parity · impl: claude ·  | done | 2 | 1 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
 | M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13b Remote worker over the hub (retries and  | write_test | 0 | 0 | 0 |  |
+| M13b Remote worker over the hub (retries and  | review_test | 0 | 0 | 0 |  |
 | M13c Farm launcher · impl: claude · tests: cl | implement | 0 | 0 | 0 |  |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 17:03  M13b: test validation passed
+- 2026-12-12 16:59  M13b: test-writer (codex) attempt 1
 - 2026-12-12 16:59  M13b: the test has no [M13b] checks yet - the test-writer goes first
 - 2026-12-12 16:59  run started (M13b to M13b)
 - 2026-12-12 16:58  M13a: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 16 KB (history in _dev/archive/)
@@ -122,5 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 17:37  M10b: claude reviews the new test (final say)
 - 2026-12-11 17:37  M10b: codex first pass recommends CHANGES
 - 2026-12-11 17:36  M10b: codex reviews the new test (first pass)
-- 2026-12-11 17:36  M10b: its test was written but never approved - reviewing it before the build starts
-- 2026-12-11 17:36  run started (M10b to M10b)
