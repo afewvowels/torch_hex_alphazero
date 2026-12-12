@@ -207,3 +207,68 @@ def test_parity_check_detects_a_changed_net(tmp_path):
     with torch.no_grad():
         net.swap_logit.bias.add_(0.5)
     assert export.parity_check(net, path, 4) == pytest.approx(0.5, abs=1e-4)
+
+
+# ------------------------------- parity-gated replace (R94, R96 / M12 promise)
+
+
+def _fake_exporter(monkeypatch, diff):
+    """export_onnx writes b'new model'; parity_check returns `diff`."""
+    def fake_export(net, n, out_path):
+        Path(out_path).write_bytes(b"new model")
+
+    monkeypatch.setattr(export, "export_onnx", fake_export)
+    monkeypatch.setattr(export, "parity_check", lambda *a, **k: diff)
+
+
+def _tiny_checkpoint(tmp_path):
+    cfg = validate_config({"run": "t", "board_size": 4, "blocks": 1, "channels": 4})
+    net = make_net(cfg)
+    ckpt = tmp_path / "ckpt_0000000.pt"
+    save_checkpoint(ckpt, net, torch.optim.Adam(net.parameters()), 0, cfg)
+    return ckpt
+
+
+@pytest.mark.parametrize("diff", [1e-3, float("nan"), float("inf")])
+def test_checkpoint_cli_parity_failure_keeps_the_existing_file(tmp_path, monkeypatch, diff):
+    ckpt = _tiny_checkpoint(tmp_path)
+    out = tmp_path / "out" / "m.onnx"
+    out.parent.mkdir()
+    out.write_bytes(b"good old model")
+    _fake_exporter(monkeypatch, diff)
+    assert export.main([str(ckpt), str(out)]) == 1
+    assert out.read_bytes() == b"good old model"
+    assert [p.name for p in out.parent.iterdir()] == ["m.onnx"]
+
+
+def test_checkpoint_cli_parity_pass_replaces_the_file(tmp_path, monkeypatch):
+    ckpt = _tiny_checkpoint(tmp_path)
+    out = tmp_path / "out" / "m.onnx"
+    out.parent.mkdir()
+    out.write_bytes(b"good old model")
+    _fake_exporter(monkeypatch, 1e-6)
+    assert export.main([str(ckpt), str(out)]) == 0
+    assert out.read_bytes() == b"new model"
+    assert [p.name for p in out.parent.iterdir()] == ["m.onnx"]
+
+
+def test_export_dev_parity_failure_leaves_no_files(tmp_path, monkeypatch):
+    _fake_exporter(monkeypatch, float("nan"))
+    out = tmp_path / "models" / "hex4_dev.onnx"
+    fixture = tmp_path / "spike" / "fixture_4.json"
+    with pytest.raises(RuntimeError):
+        export.export_dev(4, 0, out, fixture)
+    assert list(out.parent.iterdir()) == []
+    assert not fixture.exists()
+
+
+def test_parity_check_reports_nan_outputs_as_infinite(tmp_path):
+    pytest.importorskip("onnx")
+    pytest.importorskip("onnxruntime")
+    cfg = validate_config({"run": "t", "board_size": 4, "blocks": 1, "channels": 8})
+    net = make_net(cfg)
+    path = tmp_path / "m.onnx"
+    export.export_onnx(net, 4, path)
+    with torch.no_grad():
+        net.swap_logit.bias.fill_(float("nan"))
+    assert export.parity_check(net, path, 4) == float("inf")

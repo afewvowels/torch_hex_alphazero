@@ -1,5 +1,5 @@
-# BRIEF for M11
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M11's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M12
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M12's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -164,8 +164,8 @@ All milestones:
 - M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (done)
 - M10b: Local launcher and benchmark script · impl: claude · tests: claude (done)
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
-- M11: ONNX export and parity · impl: claude · tests: junior (this one)
-- M12: Browser spike · impl: claude · tests: none (later)
+- M11: ONNX export and parity · impl: claude · tests: junior (done)
+- M12: Browser spike · impl: claude · tests: none (this one)
 - M13a: Farm hub and HTTP client (later)
 - M13b: Remote worker over the hub (later)
 - M13c: Farm launcher · impl: claude · tests: claude (later)
@@ -182,19 +182,30 @@ All milestones:
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 - M45: Grader edit: run the M4a fixture test in temp copies (later)
 
-### M11: ONNX export and parity · impl: claude · tests: junior
-- Build: `hexaz/export.py`.
-  - `export_onnx(net, n, out_path)`: `net.eval()`, dummy input `zeros(1, 4, n, n)`, `torch.onnx.export` with `input_names=["board"]`, `output_names=["policy_logits", "value"]`, fixed batch 1, `opset_version=17`. Use the TorchScript-based exporter (`dynamo=False`) if the installed torch accepts that argument (check with `inspect.signature`), so the graph names stay exactly as given. Write to a temp file, then `os.replace`.
-  - `parity_check(net, onnx_path, n, count=50, seed=0) -> float`: encodes `count` random positions (both colours, both rule modes, swap-available ones included), runs PyTorch and `onnxruntime` (CPU), returns the max absolute difference over both outputs.
-  - `write_manifest(out_dir, sizes, ort_version)`: writes `manifest.json` per §2.6 atomically (sorted keys, indent 1).
-  - `export_dev(n, seed, out_onnx, fixture_json)`: `torch.manual_seed(seed)`, `make_net(validate_config({"run": "dev"}))` (the default net), `export_onnx`, `parity_check` (> 1e-4 → `RuntimeError`), then writes the browser parity fixture (sorted keys, indent 1): `{"model_file": <basename>, "model_sha256", "n", "cases": [{"name", "swap_rule", "moves", "logits": [n*n+1 raw floats], "value": float}]}`. `logits`/`value` are the **raw** outputs of `onnxruntime` (CPU) on that ONNX file for `HexState.from_moves(n, swap_rule, moves).encode()` — before masking, softmax or any canonical-to-real mapping. Cases (fixed, no randomness): `empty_off` (no moves, rule off), `black_mid` (rule off, 6 moves, Black to move), `white_mid` (rule off, 5 moves, White to move), `white_swap_turn` (rule on, one off-diagonal move, White to move, swap available), `after_swap` (rule on, that move then `SWAP`). The move lists are written as literals in `export.py`.
-  - CLI: `python -m hexaz.export runs/<run>/ckpt/ckpt_XXXXXXX.pt <out>.onnx` (loads with `load_net`, uses the checkpoint's `board_size`, runs `parity_check`, and fails if it's > 1e-4); and `python -m hexaz.export dev --n N --seed S --out web/models/hex<N>_dev.onnx --fixture web/spike/fixture_<N>.json` (calls `export_dev`).
-  - Pin note: record the installed `torch`, `onnx` and `onnxruntime` versions in STATUS.md and pin them (`==`) in `requirements.txt` once export works.
-- Acceptance checks:
-  - `export_dev(4, 0, ...)` twice (temp paths) gives the same `cases` (equal within 1e-6); its `model_sha256` matches the file; every case's `logits` has length 17; re-running each case through `onnxruntime` in the test matches within 1e-6; `white_swap_turn` has swap available and an off-diagonal opening.
-  - The exported model's input is named `board` with shape `[1, 4, n, n]`, and its outputs `policy_logits` `[1, n*n+1]` and `value` `[1, 1]` (checked with `onnx.load`).
-  - `parity_check` < 1e-4 for an untrained default net at n = 7 and a `hex4_tiny` net at n = 4.
-  - The default 7x7 ONNX file is under 2 MB.
-  - `write_manifest` output round-trips through `json.load` and has the §2.6 shape.
-- Depends on: M7
+### M12: Browser spike · impl: claude · tests: none
+- Build:
+  - Choose and pin an onnxruntime-web release; vendor only the files the single-thread WASM path needs into `web/vendor/ort/<VERSION>/`, and write the exact version to `web/vendor/ort/VERSION`.
+  - First version of `web/worker.js` (module worker): imports ORT from `./vendor/ort/<VERSION>/` (the version string written literally in the import path), sets `ort.env.wasm.wasmPaths` to that folder (resolved from `import.meta.url`) and `numThreads = 1`, handles `load` and `search` from §2.6 using `HexState.fromMoves`, `MCTS` from `mcts.js`, and a net evaluator (encode → `board` tensor → mask illegal canonical logits → softmax → `decodePolicy`). `createWorkerHandler(deps)` holds the logic so node tests can import the file without a worker global.
+  - **Spike-only inference request** (worker, removed in M21 with the spike): main → worker `{type:"infer", id, n, swapRule, moves}`; worker → main `{type:"inferred", id, logits, value}`, where `logits` is a plain array of the session's raw `policy_logits` (length `n*n+1`) and `value` the raw scalar, for `HexState.fromMoves(n, swapRule, moves).encode()` — no masking, softmax or `decodePolicy`.
+  - Generate the dev models and their fixtures with exactly: `python -m hexaz.export dev --n 7 --seed 0 --out web/models/hex7_dev.onnx --fixture web/spike/fixture_7.json` (and the same for n = 9 and 11 with `hex9_dev`/`fixture_9`, `hex11_dev`/`fixture_11`). Write `web/models/manifest.json` with a single `dev` level per size.
+  - `web/spike/index.html` + `spike.js`: pick a size and visit count, load `../models/hex<N>_dev.onnx` **directly** (not through the manifest, so later manifest changes can't break the spike) through the worker, make a move on an empty board and on a mid-game position, and show the cold-load time, the whole-move time and the chosen move. A **Compare** button loads `fixture_<N>.json`, sends one `infer` per case, and compares element by element: every logit and the value, raw, within 1e-4; it shows PASS/FAIL per case with the max difference, and FAIL if the fixture's `model_file` isn't the loaded file.
+  - Serve `web/` from a subpath (e.g. `python -m http.server` one level up, open `/web/spike/`) and, if possible, a Vercel preview deploy of the repo.
+- Acceptance checks (by hand, recorded in `docs/SPIKE.md`):
+  - A legal move is made through the real Worker + WASM path on a laptop browser and on a representative phone.
+  - Compare shows PASS for every case of `fixture_7.json` (including `white_swap_turn` and `after_swap`) on laptop and phone, and for 9 and 11 on the laptop.
+  - A table of cold load and whole-move time at 64, 200 and 400 visits for 7x7, 9x9 and 11x11 on laptop and phone, against the budgets (cold load < 5 s on a phone, AI move < 2 s).
+  - A recommendation: shipped visit count per level for 7x7, and whether 9x9/11x11 would fit the budget later (answers Q3's feasibility question).
+  - `docs/SPIKE.md` ends with a line `max_sims_7 = <k>`: the largest measured 7x7 visit count whose phone whole-move time is under 2 s. Levels may only ship with `sims <= max_sims_7` (enforced by M20's script).
+  - **If 7x7 misses the phone budget even at 64 visits:** measure 32 and 16 visits as well; if 16 still misses, also time a smaller net (`blocks 4, channels 48`), record it, mark M12 BLOCKED in STATUS.md and stop for the user's decision (smaller net for M15, or a longer move budget). Farm-scale training (M15) doesn't start until M12 is done.
+- Depends on: M6, M11
 
+## Test promises due by M12 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M12 (tests): checkpoint CLI parity failure: force `parity_check` > 1e-4 (e.g. patch it in a subprocess-free `main([...])` call) and assert exit code 1 and that a pre-existing file at the output path is left unchanged (from R95 / M11)
+
+## Promises due by M12 (from _dev/PROMISES.md)
+Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
+
+- [ ] M12 (user): install `onnx` and `onnxruntime` into the interpreter the test command uses (`/home/keith/ai-projects/docs/venv`, Python 3.14, torch 2.15.0+cpu); torch's TorchScript ONNX exporter itself needs `onnx`, and the M11 grader imports both, so M11 cannot pass without them (from M11)
+- [ ] M12: `hexaz/export.py`: export to a `.tmp_` sibling, run `parity_check` on it, and `os.replace` it into `out_onnx` only if parity passes, so a failed re-export neither overwrites nor deletes an existing good model and `export_dev` leaves no failed file; treat a non-finite parity difference as a failure (from R94, R96 / M11)

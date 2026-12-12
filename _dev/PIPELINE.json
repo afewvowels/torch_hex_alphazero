@@ -330,10 +330,10 @@
     "M12": {
       "title": "Browser spike \u00b7 impl: claude \u00b7 tests: none",
       "phase": "implement",
-      "attempts": 0,
+      "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
-      "last_ftest": "",
+      "last_ftest": "RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed)",
       "base_commit": "b81c576e9cea87dc48ebd95b5bebdc1def64309e",
       "lane_notes": [],
       "verdict_misses": 0,
@@ -348,7 +348,8 @@
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "agent_errors": 0
     },
     "M13a": {
       "title": "Farm hub and HTTP client (protocol) \u00b7 impl: codex \u00b7 tests: codex",
@@ -517,6 +518,8 @@
     }
   },
   "events": [
+    "2026-12-12 15:35  M12: claude exited 0; orchestrator ftest -> RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed)",
+    "2026-12-12 15:21  M12: claude attempt 1/3",
     "2026-12-12 15:21  run started (M12 to M12)",
     "2026-12-12 15:20  M11: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)",
     "2026-12-12 15:20  M11: VERDICT APPROVED",
@@ -594,9 +597,7 @@
     "2026-12-11 16:16  M10b: test validation passed",
     "2026-12-11 16:11  M10b: test-writer (claude) attempt 1",
     "2026-12-11 16:11  M10b: SPEC says claude writes this test",
-    "2026-12-11 16:11  M10b: the test has no [M10b] checks yet - the test-writer goes first",
-    "2026-12-11 16:11  run started (M10b to M10b)",
-    "2026-12-11 16:11  M10a: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)"
+    "2026-12-11 16:11  M10b: the test has no [M10b] checks yet - the test-writer goes first"
   ],
   "first_pass_turn": 1
 }

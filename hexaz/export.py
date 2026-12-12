@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import json
+import math
 import os
 import sys
 import uuid
@@ -116,6 +117,31 @@ def export_onnx(net, n, out_path) -> None:
         raise
 
 
+def _export_checked(net, n, out_onnx) -> float:
+    """Export to a `.tmp_` sibling, check parity on it, then `os.replace` it.
+
+    Only a file that passed parity ever lands at `out_onnx`. On a failure
+    (difference > PARITY_TOLERANCE, a non-finite difference, or any
+    exception) the temp file is removed and an existing `out_onnx` is left
+    untouched. Returns the parity difference.
+    """
+    out_onnx = Path(out_onnx)
+    out_onnx.parent.mkdir(parents=True, exist_ok=True)
+    tmp = _tmp_path(out_onnx)
+    try:
+        export_onnx(net, n, tmp)
+        diff = parity_check(net, tmp, n)
+        if not math.isfinite(diff) or diff > PARITY_TOLERANCE:
+            raise RuntimeError(
+                f"ONNX parity failed: max abs diff {diff:.3g} > {PARITY_TOLERANCE}"
+            )
+        os.replace(tmp, out_onnx)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    return diff
+
+
 def _ort_session(onnx_path):
     """A single-threaded CPU onnxruntime session (deterministic outputs)."""
     import onnxruntime as ort
@@ -190,11 +216,11 @@ def parity_check(net, onnx_path, n, count=50, seed=0) -> float:
     worst = 0.0
     for i, board in enumerate(boards):
         logits, v = _ort_run(session, board)
-        worst = max(
-            worst,
-            float(np.max(np.abs(logits.astype(np.float64) - policy[i]))),
-            abs(v - value[i]),
-        )
+        diffs = np.append(np.abs(logits.astype(np.float64) - policy[i]), abs(v - value[i]))
+        if not np.all(np.isfinite(diffs)):
+            # A NaN/inf output never passes (Python's max() would hide a NaN).
+            return math.inf
+        worst = max(worst, float(np.max(diffs)))
     return worst
 
 
@@ -285,10 +311,7 @@ def export_dev(n, seed, out_onnx, fixture_json) -> None:
     fixture_json = Path(fixture_json)
     torch.manual_seed(int(seed))
     net = make_net(validate_config({"run": "dev"}))
-    export_onnx(net, n, out_onnx)
-    diff = parity_check(net, out_onnx, n)
-    if diff > PARITY_TOLERANCE:
-        raise RuntimeError(f"ONNX parity failed: max abs diff {diff:.3g} > {PARITY_TOLERANCE}")
+    _export_checked(net, n, out_onnx)
 
     session = _ort_session(out_onnx)
     cases = []
@@ -320,17 +343,12 @@ def export_dev(n, seed, out_onnx, fixture_json) -> None:
 def export_checkpoint(ckpt_path, out_onnx) -> float:
     """Export a checkpoint at its own board size; returns the parity error.
 
-    Raises RuntimeError (and removes the written file) if parity > 1e-4.
+    Raises RuntimeError if parity > 1e-4 (or is not finite); `out_onnx` is
+    then left exactly as it was.
     """
     net, ckpt = load_net(ckpt_path, device="cpu")
     n = int(ckpt["board_size"])
-    out_onnx = Path(out_onnx)
-    export_onnx(net, n, out_onnx)
-    diff = parity_check(net, out_onnx, n)
-    if diff > PARITY_TOLERANCE:
-        out_onnx.unlink(missing_ok=True)
-        raise RuntimeError(f"ONNX parity failed: max abs diff {diff:.3g} > {PARITY_TOLERANCE}")
-    return diff
+    return _export_checked(net, n, out_onnx)
 
 
 def main(argv=None) -> int:
