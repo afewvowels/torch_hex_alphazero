@@ -3502,3 +3502,25 @@ Verdict: APPROVED.
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R92 (nit, optional).** `scripts/run_local.py::_default_workers` and `_start` start CPU-count-based workers with each worker inheriting PyTorch's default CPU threading. On this four-CPU host the default is three workers, and PyTorch reports four intra-op threads per worker before the trainer is counted. Measure local worker scaling in M10c as flagged in STATUS. If oversubscription reduces throughput, bound the worker thread count and keep the trainer's policy independent.  _(from Codex's first pass)_ — DONE (M11): measured (3 workers on 4 cores: about 27 s with 1 thread each, more than 280 s with default threads); `python -m hexaz.selfplay` now runs CPU workers with `torch.set_num_threads(1)`, and the trainer is unchanged.
 
+
+<!-- first-pass reviews of M12, superseded by the final review -->
+## Gemini — 2026-12-12 — after M12 (first pass)
+
+What I read: `hexaz/export.py`, `scripts/vendor_ort.py`, `scripts/make_spike_assets.py`, `web/vendor/ort/VERSION`, `web/worker.js`, `web/spike/index.html`, `web/spike/spike.js`, `docs/SPIKE.md`, `tests/test_export.py`, `tests/test_spike_scripts.py`, `web/test/spike.test.js`, `web/test/worker.test.js`, `_dev/STATUS.md`, `_dev/PROMISES.md`, `_dev/TESTRESULTS.md`. Checked against SPEC M12 and §2.6.
+
+No blocking issues found in the code:
+- `hexaz/export.py` (`_export_checked`, `parity_check`, `export_dev`, `export_checkpoint`): exports to a `.tmp_` sibling, checks parity (returning `math.inf` on any non-finite diff), and `os.replace`s only on pass, leaving any existing `out_onnx` untouched on failure. Matches R94/R96.
+- `web/worker.js`: `loadOrt()` imports `./vendor/ort/1.32.0/ort.wasm.min.mjs`, sets `wasmPaths` relative to `import.meta.url`, and sets `numThreads = 1`. `policyFromLogits` masks illegal canonical logits, applies stable softmax, guards non-finite totals, and maps to real order via `decodePolicy`. `createWorkerHandler` implements `load`, `search`, `cancel`, spike-only `infer`, superseded-load release, and in-flight session retirement.
+- `scripts/vendor_ort.py` and `scripts/make_spike_assets.py`: clean, offline-testable, and match SPEC M12 (`dev` CLI args and `manifest.json` written last).
+- `web/spike/index.html` and `web/spike/spike.js`: relative URLs only, loads `../models/hex<N>_dev.onnx` directly, times cold load and whole moves, and `Compare` checks raw `infer` outputs element-by-element within `1e-4` plus `model_file`/`n`.
+- Hand acceptance checks (vendoring ORT from npm, generating `*_dev.onnx`/fixtures/`manifest.json`, and browser/phone measurements in `docs/SPIKE.md`) were not possible in the automated session and are properly deferred to `M15 (user)` in `_dev/PROMISES.md` with `max_sims_7 = TBD` guarded by an `M20` promise.
+
+Items:
+- **R98 (nit, optional).** `web/worker.js::onSearch`: `stopRunning()` is called at the top of `onSearch` before `sessionFor(msg)`. If a valid search is running and a malformed `search` arrives with a mismatched `n` (or before a model is loaded), the running search is stopped before posting `"size mismatch"` / `"no model"`. Moving `stopRunning()` after `if (entry === null) return;` (e.g. in M17) avoids cancelling an active search on a rejected request.
+- **R99 (nit, optional).** `web/spike/spike.js::compare`: `div.innerHTML = \`${name}: ...\`` interpolates `c.name` as HTML instead of setting `textContent`. Harmless for the fixed `DEV_CASES`, and `web/spike/` is removed in M21.
+- **R100 (test, for Claude).** `M12 (tests)` promise (R95: checkpoint CLI parity failure) is covered by `tests/test_export.py::test_checkpoint_cli_parity_failure_keeps_existing_file_and_exits_1` (added by the M12 implementer) and can be ticked in `_dev/PROMISES.md` if you accept it as satisfying R95.
+
+Full test run: `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test` — 467 passed, 1 skipped, 14 warnings (pytest); 53 passed, 0 failed (node); exit 0.
+
+VERDICT: APPROVED
+
