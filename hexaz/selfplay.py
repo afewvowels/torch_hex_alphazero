@@ -452,18 +452,36 @@ def main(argv=None):
             file=sys.stderr,
         )
         return 1
-    worker_main(
-        LocalTransport(run_dir),
-        run_dir,
-        args.worker,
-        cfg,
-        device=args.device,
-        max_shards=args.shards,
-        outbox=run_dir / "workers" / args.worker / "outbox",
-        seed=args.seed,
-        stop_path=stop_path,
-    )
+    # One CPU worker = one core (R92, measured in M11): with PyTorch's default
+    # intra-op threads, K workers on K cores oversubscribe and run >10x slower.
+    import torch
+
+    threads_before = torch.get_num_threads()
+    if _uses_cpu(args.device):
+        torch.set_num_threads(WORKER_CPU_THREADS)
+    try:
+        worker_main(
+            LocalTransport(run_dir),
+            run_dir,
+            args.worker,
+            cfg,
+            device=args.device,
+            max_shards=args.shards,
+            outbox=run_dir / "workers" / args.worker / "outbox",
+            seed=args.seed,
+            stop_path=stop_path,
+        )
+    finally:
+        torch.set_num_threads(threads_before)
     return 0
+
+
+WORKER_CPU_THREADS = 1
+
+
+def _uses_cpu(device) -> bool:
+    """True if the worker's net runs on the CPU (`cpu`, `cpu:0`, ...)."""
+    return str(device).split(":", 1)[0].strip().lower() == "cpu"
 
 
 if __name__ == "__main__":

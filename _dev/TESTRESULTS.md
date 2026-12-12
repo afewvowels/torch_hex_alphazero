@@ -1,6 +1,70 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-12 14:37 M11-a1-claude: RESULT: M11 FAILED (1 failed, 443 passed, 4 skipped, 2 warnings, 5 errors)
+```
+single_torch_thread = None
+    @pytest.fixture(scope="module")
+    def exports(tmp_path_factory, single_torch_thread):
+        from hexaz.export import export_onnx
+        directory = tmp_path_factory.mktemp("m11_models")
+        configs = {4: load_config(TINY), 7: validate_config({"run": "default"})}
+        exported = {}
+        for n, cfg in configs.items():
+            net = make_net(cfg)
+            path = directory / f"hex{n}.onnx"
+>           export_onnx(net, n, path)
+tests/milestones/test_M11.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+hexaz/export.py:109: in export_onnx
+    torch.onnx.export(net, (dummy,), str(tmp), **kwargs)
+../../docs/venv/lib/python3.14/site-packages/torch/onnx/__init__.py:337: in export
+    export(
+../../docs/venv/lib/python3.14/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:550: in export
+    _export(
+../../docs/venv/lib/python3.14/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:1586: in _export
+    proto = onnx_proto_utils._add_onnxscript_fn(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+model_bytes = b'\x08\x08\x12\x07pytorch\x1a\x062.15.0:\xc6\x8f\n\n\xb8\x01\n\x05board\n\ronnx::Conv_81\n\ronnx::Conv_82\x12\x1a/stem...x08\n\x02\x08\x01\n\x02\x08\x11b\x17\n\x05value\x12\x0e\n\x0c\x08\x01\x12\x08\n\x02\x08\x01\n\x02\x08\x01B\x02\x10\x11'
+custom_opsets = {}
+    def _add_onnxscript_fn(
+        model_bytes: bytes,
+        custom_opsets: Mapping[str, int],
+    ) -> bytes:
+        """Insert model-included custom onnx-script function into ModelProto"""
+        try:
+            import onnx
+        except ImportError as e:
+>           raise errors.OnnxExporterError("Module onnx is not installed!") from e
+E           torch.onnx.OnnxExporterError: Module onnx is not installed!
+../../docs/venv/lib/python3.14/site-packages/torch/onnx/_internal/torchscript_exporter/onnx_proto_utils.py:185: OnnxExporterError
+=================================== FAILURES ===================================
+_________ test_dev_fixture_is_repeatable_and_contains_raw_cpu_outputs __________
+tmp_path = PosixPath('/tmp/pytest-of-keith/pytest-176/test_dev_fixture_is_repeatable0')
+single_torch_thread = None
+    def test_dev_fixture_is_repeatable_and_contains_raw_cpu_outputs(tmp_path, single_torch_thread):
+        from hexaz.export import export_dev
+>       import onnxruntime as ort
+E       ModuleNotFoundError: No module named 'onnxruntime'
+tests/milestones/test_M11.py:53: ModuleNotFoundError
+=============================== warnings summary ===============================
+tests/milestones/test_M11.py::test_onnx_has_fixed_tensor_names_shapes_and_opset[4]
+  /home/keith/ai-projects/projects/torch_hex_alphazero/hexaz/export.py:109: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+    torch.onnx.export(net, (dummy,), str(tmp), **kwargs)
+tests/milestones/test_M11.py::test_onnx_has_fixed_tensor_names_shapes_and_opset[4]
+  /home/keith/ai-projects/docs/venv/lib/python3.14/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:218: DeprecationWarning: The feature will be removed. Please remove usage of this function
+    setup_onnx_logging(verbose) as log_ctx,
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M11.py::test_dev_fixture_is_repeatable_and_contains_raw_cpu_outputs
+ERROR tests/milestones/test_M11.py::test_onnx_has_fixed_tensor_names_shapes_and_opset[4]
+ERROR tests/milestones/test_M11.py::test_onnx_has_fixed_tensor_names_shapes_and_opset[7]
+ERROR tests/milestones/test_M11.py::test_parity_reports_max_error_for_both_heads[4-0-0.25]
+ERROR tests/milestones/test_M11.py::test_parity_reports_max_error_for_both_heads[7--0.5-0]
+ERROR tests/milestones/test_M11.py::test_default_7x7_model_is_under_two_megabytes
+1 failed, 443 passed, 4 skipped, 2 warnings, 5 errors in 209.96s (0:03:29)
+```
+
 ## 2026-12-11 21:35 M10b-r1-claude: RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed)
 ```
   ...

@@ -16,7 +16,55 @@
 | M9 Trainer with exactly-once ingest and resume | attempt 1 complete, awaiting orchestrator run | 336 pytest passed, 1 skipped, and 5 Node test files passed. Both due promises ticked. |
 | M10a Held-out solver positions and solver accuracy | attempt 2: complete, awaiting orchestrator run | Attempt 1 built everything but its full-suite run timed out (the slow 4x4 solver tests cost ~30+ min with the M3 numpy-based solver). Attempt 2 rewrote `hexaz/solver.py` internals over bitmasks + connection tables — public contract untouched, verified behaviour-identical — cutting the full suite to ~112 s. Test command run by me: 364 passed, 1 skipped (pre-existing env skip), node 36/36, exit 0; `scripts/referee.sh M10a` → RESULT: PASS. See "M10a attempt 2". |
 | M10b Local launcher and benchmark script | attempt 1: complete, awaiting orchestrator run | `scripts/run_local.py`, `scripts/bench_selfplay.py`, R79 fix in `hexaz/train.py`, R83 fix in `scripts/make_heldout.py`, `tests/test_run_local.py`. Test command run by me: 405 passed, 1 skipped (pre-existing env skip), node 36/36; grader `test_M10b.py` 32/32. See "M10b attempt 1". |
-| M10c … M22 | not started | |
+| M10c Learning proof and throughput numbers | done by keith (742fe5b) | `docs/BENCH.md` |
+| M11 ONNX export and parity | attempt 1: code complete, **grader cannot pass in this environment** | `hexaz/export.py`, `tests/test_export.py`, R92 thread bound in `hexaz/selfplay.py`. The test interpreter (`docs/venv`) has neither `onnx` nor `onnxruntime`, and installing them needed approval I didn't have. The 4 non-ONNX grader tests pass, and the 7 ONNX ones fail with `ModuleNotFoundError`. See "M11 attempt 1". |
+| M12 … M22 | not started | |
+
+## M11 attempt 1
+- **Blocker (environment).** `/home/keith/ai-projects/docs/venv` (Python 3.14.4, torch 2.15.0+cpu, numpy 2.5.5) has no `onnx`, `onnxruntime` or `onnxscript`. I searched for them elsewhere on the machine and found nothing. `pip install onnx onnxruntime` needed approval that this automated run didn't have, and I didn't try to get around that. Torch's TorchScript exporter itself raises `OnnxExporterError: Module onnx is not installed!`, so nothing ONNX-related can run here. The grader imports both packages directly. **To unblock:** `/home/keith/ai-projects/docs/venv/bin/pip install onnx onnxruntime`, then re-run. I added a PROMISES line for the user.
+- `hexaz/export.py` (written against the SPEC and `test_M11.py`; not run end to end):
+  - `export_onnx(net, n, out_path)`:
+    - calls `net.eval()` and exports `zeros(1,4,n,n)` on the net's device;
+    - uses `input_names=["board"]`, `output_names=["policy_logits","value"]` and `opset_version=17`;
+    - passes `dynamo=False` when `inspect.signature(torch.onnx.export)` has it (it does in 2.15);
+    - writes `.tmp_<name>.<uuid>` next to the target, then `os.replace`s it, and removes the tmp file on failure;
+    - creates the parent dir.
+  - The signature comes from `inspect.signature` in the installed torch. `docs.py` (system python3) reports `torch.onnx.export` NOT FOUND because it can't import torch, the same as in earlier sessions. I printed the real signature and docstring through pytest under the docs venv instead.
+  - `parity_check`:
+    - positions come from `parity_positions(n, count, seed)` (seeded numpy, no torch RNG). Odd i has the rule on, i % 4 == 1 is a swap-available one-move position, and the rest are random lengths that stop before a terminal position;
+    - PyTorch gets one eval-mode batch (a single forward, so the grader's hook sees exactly `count` boards);
+    - onnxruntime runs on CPU with 1 intra/inter-op thread, batch 1 per position;
+    - returns the max abs difference over every logit and the value.
+  - `write_manifest`:
+    - validates the §2.6 shape: exactly the 7 entry keys, level ∈ beginner/casual/strong/max/dev, `file` a basename that **exists in `out_dir`** (the manifest is written last), `swap_modes` a non-empty subset of off/on and identical within a size, and `eval` a dict;
+    - size keys become strings;
+    - writes atomically with sorted keys, indent 1 and a trailing newline.
+  - `export_dev`:
+    - `manual_seed` → default net → export → parity (> 1e-4 → `RuntimeError`) → fixture of raw single-thread CPU ORT outputs, written atomically with sorted keys and indent 1;
+    - the cases are `(row, col)` literals in `DEV_CASES`, converted with `r*n+c`. They are legal and non-terminal for every 4 ≤ n ≤ 13 (unit-tested), and the swap opening is (0, 2), off-diagonal;
+    - n < 4 → `ValueError`.
+  - CLI: `python -m hexaz.export <ckpt> <out.onnx>` (`export_checkpoint`; on a parity failure it removes the file and exits 1) and `python -m hexaz.export dev --n --seed --out --fixture`.
+  - `onnx`/`onnxruntime` are imported lazily, so `import hexaz.export` works without them.
+- **Last test run** (full command, CPU no longer loaded): 443 passed, 4 skipped, and 1 failed + 5 errors, all in `test_M11.py` and all `ModuleNotFoundError`/`Module onnx is not installed!`, in 205.8 s. `node --test` run separately: 36/36 pass. Every other test passes, including `test_M10b.py` with the trainer change. Of the 11 tests in `test_M11.py`, 5 pass (the manifest test, plus the bench and lock tests written for the M10b promises); the 6 that need ONNX packages fail. **RESULT: M11 FAILED**, on the environment only.
+- New names (not in §2.2; helpers only): `export_checkpoint`, `parity_positions`, `dev_case_moves`, `DEV_CASES`, `DEV_MIN_N`, and in `hexaz/selfplay.py` `WORKER_CPU_THREADS`, `_uses_cpu`.
+- `tests/test_export.py` (30 pass here, 3 skip without ONNX):
+  - dev cases for n = 4..13;
+  - the size guard;
+  - parity-position coverage and seeding;
+  - manifest format and validation (11 cases);
+  - `export_onnx` arguments (`dynamo=False`, names, opset, eval mode, shape) and its failure cleanup, both with a fake exporter;
+  - the ONNX round trips (both CLIs, parity detecting a +0.5 swap-bias change), which skip if `onnx`/`onnxruntime` are missing.
+- Pin note: not done, because export can't run without `onnx`/`onnxruntime`. torch here is 2.15.0+cpu (the farm has 2.15.0+cu132). Deferred to M12 in PROMISES.
+- Promises:
+  - R30 (legal_actions/copy cost): profiled 2 hex7_short self-play games (200 sims, leaf_batch 8, 1 thread, 20.5 s). `legal_actions` takes 0.8%, `copy` 0.4%, `play` 1.9% (including `_has_won` 1.1%), and `encode`/`legal_mask` 0.5% each. The net forward pass takes 87%. Optimising the game code would gain less than 3%, so I made no change. Ticked.
+  - R77 (step-zero baseline): `docs/BENCH.md` (M10c) scores "untrained (step 0)" with the same seed and architecture. Ticked.
+  - R92 (worker scaling):
+    - Measured 3 concurrent hex7_short workers × 2 games on this 4-CPU box (leaf_batch 8): with 1 torch thread each, every worker took about 27 s (29 s wall); with PyTorch's default threads, none finished within 280 s.
+    - Fix: `hexaz/selfplay.main` (the worker CLI that `run_local` starts) calls `torch.set_num_threads(1)` for CPU devices and restores the old value afterwards. GPU workers and the trainer are unchanged. `build_commands` is unchanged.
+    - New test in `tests/test_selfplay.py`. REVIEW R92 is marked DONE.
+    - **Side effect fixed in `hexaz/train.py`:** with the bound in place, `test_M10b.py::test_real_clean_directory_launch_produces_a_shard` failed reproducibly (twice with the bound, passed with it disabled), with "trainer ignored STOP for 60 s". The faster worker fills `min_buffer_games`, and `train.main` then ran up to `ckpt_every` (200) steps before checking STOP again, which took more than the 60 s grace on a loaded CPU. `main` now trains at most `TRAIN_CHUNK = 16` steps between STOP checks (and ingests). Saves still land on `ckpt_every` boundaries, and `Trainer` is untouched. With this the test passes under the same load. New name: `hexaz.train.TRAIN_CHUNK`.
+    - Caveat: during these runs three probe processes of mine from the R92 measurement (default-thread workers that timed out) were still running and loading the CPU. Killing them needed approval I didn't have, so test timings in this session are pessimistic.
+  - R91 (test_M4a grader edit): already landed in dad6878 (the test now uses `_copy_tree`/`_run_copied` and a snapshot of fixture bytes and `mtime_ns`). Ticked.
 
 ## M10b attempt 1
 - `scripts/run_local.py`: `build_commands` (exact SPEC lists, workers `local0..local<K-1>` with seeds `0..K-1`) and `supervise` following steps 1–7:
@@ -41,6 +89,11 @@
 ## Changes per milestone
 
 ## UNSURE
+- M11: the test interpreter has no `onnx`/`onnxruntime`, so the ONNX code has never actually run. The fixed names, shapes, opset, parity and the 7x7 size (an estimated ~446k params ≈ 1.8 MB, under 2 MB) are all unverified until the packages are installed. If the first real run shows a problem, it's in `hexaz/export.py`.
+- M11: `write_manifest` raises `FileNotFoundError` if a named model file is missing from `out_dir`, which enforces "manifest.json is always written last". The SPEC doesn't say whether `write_manifest` itself should check this; the grader creates the files first.
+- M11: `export_dev` accepts 4 ≤ n ≤ 13. The fixture moves use rows and columns 0–3, and the spike needs 7/9/11.
+- M11: the parity and fixture onnxruntime sessions use 1 intra-op thread, so the numbers are reproducible. The SPEC only says "CPU".
+- M11 (R92): the thread bound is in the worker CLI (`hexaz.selfplay.main`), not in `worker_main`, so in-process callers (tests, bench) keep their own thread policy. The M13b remote worker should do the same.
 - M10b: "games per hour per core" is measured as wall-clock games/hour with torch pinned to one intra-op thread, i.e. the rate of one single-threaded worker on one core. The alternative (CPU-time based) would ignore time spent outside the process and fails the grader's per-call-cost check. Flagged as a definition choice.
 - M10b: `supervise` doesn't set `OMP_NUM_THREADS`/torch threads for the workers (build_commands is fixed by the SPEC and the worker CLI has no thread flag). K workers on K cores may therefore oversubscribe torch threads. M10c's throughput measurements should show whether this matters; if it does, the fix is a thread setting in the worker, not the launcher.
 - M10b: the run timer starts once the workers are started (after readiness), so `--minutes` is worker run time, not wall time including trainer start-up. The SPEC doesn't fix this.
