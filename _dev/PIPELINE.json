@@ -369,7 +369,7 @@
     },
     "M13b": {
       "title": "Remote worker over the hub (retries and pinning) \u00b7 impl: codex \u00b7 tests: codex",
-      "phase": "review_test",
+      "phase": "implement",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -378,7 +378,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "implement",
         "counters": {
           "attempts": 0,
           "test_attempts": 1,
@@ -392,7 +392,9 @@
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M13b.py` before M13b is built: exit 1\n            assert stop.exists()\n>           assert [child.returncode for child in children] == [0] * len(children)\nE           assert [0, None] == [0, 0]\nE             \nE             At index 1 diff: None != 0\nE             Use -v to get more diff\ntests/milestones/test_M13b.py:635: AssertionError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M13b.py::test_remote_cli_checks_identity_and_honors_only_its_run_stop\nFAILED tests/milestones/test_M13b.py::test_load_net_requests_weights_only - a...\nFAILED tests/milestones/test_M13b.py::test_remote_cpu_worker_runs_with_one_torch_thread\nFAILED tests/milestones/test_M13b.py::test_two_launchers_cannot_both_recover_one_stale_lock\nFAILED tests/milestones/test_M13b.py::test_launcher_reaps_child_when_sigint_hits_at_popen_return[0]\nFAILED tests/milestones/test_M13b.py::test_launcher_reaps_child_when_sigint_hits_at_popen_return[1]\n6 failed, 11 passed in 6.49s"
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M13b.py` before M13b is built: exit 1\n            assert stop.exists()\n>           assert [child.returncode for child in children] == [0] * len(children)\nE           assert [0, None] == [0, 0]\nE             \nE             At index 1 diff: None != 0\nE             Use -v to get more diff\ntests/milestones/test_M13b.py:635: AssertionError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M13b.py::test_remote_cli_checks_identity_and_honors_only_its_run_stop\nFAILED tests/milestones/test_M13b.py::test_load_net_requests_weights_only - a...\nFAILED tests/milestones/test_M13b.py::test_remote_cpu_worker_runs_with_one_torch_thread\nFAILED tests/milestones/test_M13b.py::test_two_launchers_cannot_both_recover_one_stale_lock\nFAILED tests/milestones/test_M13b.py::test_launcher_reaps_child_when_sigint_hits_at_popen_return[0]\nFAILED tests/milestones/test_M13b.py::test_launcher_reaps_child_when_sigint_hits_at_popen_return[1]\n6 failed, 11 passed in 6.49s",
+      "test_ready": true,
+      "test_asked": ""
     },
     "M13c": {
       "title": "Farm launcher \u00b7 impl: claude \u00b7 tests: claude",
@@ -539,6 +541,7 @@
     }
   },
   "events": [
+    "2026-12-12 17:05  M13b: test approved - the implementer starts",
     "2026-12-12 17:03  M13b: claude reviews the new test",
     "2026-12-12 17:03  M13b: test validation passed",
     "2026-12-12 16:59  M13b: test-writer (codex) attempt 1",
@@ -617,8 +620,7 @@
     "2026-12-11 17:38  M10b: test-writer (claude) attempt 2",
     "2026-12-11 17:38  M10b: SPEC says claude writes this test",
     "2026-12-11 17:38  M10b: test review: CHANGES",
-    "2026-12-11 17:37  M10b: claude reviews the new test (final say)",
-    "2026-12-11 17:37  M10b: codex first pass recommends CHANGES"
+    "2026-12-11 17:37  M10b: claude reviews the new test (final say)"
   ],
   "first_pass_turn": 1
 }
