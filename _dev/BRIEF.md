@@ -198,10 +198,3 @@ All milestones:
   - `write_manifest` output round-trips through `json.load` and has the §2.6 shape.
 - Depends on: M7
 
-## Promises due by M11 (from _dev/PROMISES.md)
-Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
-
-- [ ] M10c: revisit the cost of HexState.legal_actions and HexState.copy when measuring throughput (from R30 / M2)
-- [ ] M10c: score the trainer's committed step-zero checkpoint as the untrained baseline so the comparison uses the same initialization as the trained run (from R77 / M9)
-- [ ] M10c: measure local worker scaling under the launcher's default CPU worker count and bound worker intra-op threads if oversubscription reduces throughput (from R92 / M10b)
-- [ ] M10c (user/Claude, grader edit): the `M10b (user, grader edit)` line above was ticked, but `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` still calls `_run_script(REPO)`. Make the edit that line describes: use fresh temp trees, use a copied generator for the foreign-cwd run, compare against the committed bytes, and check that the checkout fixture bytes and `mtime_ns` are unchanged (from R91 / M10b)
