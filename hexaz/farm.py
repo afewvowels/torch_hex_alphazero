@@ -28,6 +28,7 @@ from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
+from socket import gethostname
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
@@ -40,6 +41,8 @@ from hexaz.config import load_config
 _CHECKPOINT_NAME = re.compile(r"ckpt_[0-9]{7}\.pt")
 _SHARD_ID = re.compile(r"[A-Za-z0-9-]+_[0-9a-f]{32}")
 _TOKEN_HEADER = "X-Hex-Token"
+_MAX_SHARD_BYTES = 64 * 1024 * 1024
+_DRAIN_CHUNK_BYTES = 64 * 1024
 
 
 class ChecksumError(Exception):
@@ -216,14 +219,11 @@ def _hub_handler(paths, config, token, fault):
 
         def _authorized(self):
             supplied = self.headers.get(_TOKEN_HEADER)
-            if supplied is not None and hmac.compare_digest(supplied.encode(), token):
-                return True
-            self._send(403, {"error": "bad token"})
-            return False
+            return supplied is not None and hmac.compare_digest(supplied.encode(), token)
 
         def do_GET(self):
             if not self._authorized():
-                return
+                return self._send(403, {"error": "bad token"})
             path = urlsplit(self.path).path
             if fault is not None:
                 fault(path)
@@ -260,26 +260,49 @@ def _hub_handler(paths, config, token, fault):
                     return self._send(200, data, "application/octet-stream")
             self._send(404, {"error": "not found"})
 
+        def _body_length(self):
+            lengths = self.headers.get_all("Content-Length", [])
+            if (
+                len(lengths) != 1
+                or not re.fullmatch(r"[0-9]+", lengths[0])
+                or self.headers.get("Transfer-Encoding") is not None
+            ):
+                raise ValueError
+            return int(lengths[0])
+
+        def _reject_post(self, code, message):
+            # Closing with unread request data can reset the connection and
+            # prevent a client that is still uploading from seeing the reply.
+            try:
+                remaining = self._body_length()
+                while remaining:
+                    chunk = self.rfile.read(min(remaining, _DRAIN_CHUNK_BYTES))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            except (ValueError, ConnectionError, TimeoutError):
+                pass
+            self._send(code, {"error": message})
+
         def do_POST(self):
             if not self._authorized():
-                return
+                return self._reject_post(403, "bad token")
             path = urlsplit(self.path).path
             action = fault(path) if fault is not None else None
             if not path.startswith("/shard/"):
-                return self._send(404, {"error": "not found"})
+                return self._reject_post(404, "not found")
             shard_id = path.removeprefix("/shard/")
             if not _SHARD_ID.fullmatch(shard_id):
-                return self._send(400, {"error": "invalid shard id"})
+                return self._reject_post(400, "invalid shard id")
 
-            lengths = self.headers.get_all("Content-Length", [])
             try:
-                if len(lengths) != 1 or not re.fullmatch(r"[0-9]+", lengths[0]):
+                length = self._body_length()
+                if length <= 0:
                     raise ValueError
-                length = int(lengths[0])
-                if length <= 0 or self.headers.get("Transfer-Encoding") is not None:
-                    raise ValueError
+                if length > _MAX_SHARD_BYTES:
+                    return self._reject_post(400, "shard exceeds 64 MiB")
                 body = self.rfile.read(length)
-            except (ValueError, OverflowError):
+            except ValueError:
                 return self._send(400, {"error": "invalid Content-Length"})
             except (ConnectionError, TimeoutError):
                 return self._send(408, {"status": "incomplete"})
@@ -324,7 +347,8 @@ def serve_hub(run_dir, host="0.0.0.0", port=8766, token=None, *, _fault=None):
     paths.games_dir.mkdir(exist_ok=True)
     handler = _hub_handler(paths, config, token.encode(), _fault)
     with ThreadingHTTPServer((host, port), handler) as server:
-        print(f"http://{host}:{server.server_port}", flush=True)
+        url_host = gethostname() if host == "0.0.0.0" else host
+        print(f"http://{url_host}:{server.server_port}", flush=True)
         server.serve_forever()
 
 
@@ -338,7 +362,7 @@ def main(argv=None):
 
     token_path = runio.run_paths(args.run_dir).token
     if not token_path.exists():
-        runio.publish_no_replace(token_path, (secrets.token_hex(16) + "\n").encode())
+        runio.publish_no_replace(token_path, (secrets.token_hex(16) + "\n").encode(), mode=0o600)
     token = token_path.read_text(encoding="utf-8").strip()
     try:
         serve_hub(args.run_dir, port=args.port, token=token)

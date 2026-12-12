@@ -44,10 +44,10 @@ def _fsync_dir(directory: Path) -> None:
         os.close(fd)
 
 
-def _write_tmp(path: Path, data: bytes) -> Path:
+def _write_tmp(path: Path, data: bytes, mode: int = 0o666) -> Path:
     """Write `data` to a fresh, fsync'd temp file next to `path`; return its path."""
     tmp = _tmp_path(path)
-    f = open(tmp, "xb")
+    f = open(tmp, "xb", opener=lambda name, flags: os.open(name, flags, mode))
     try:
         with f:
             f.write(data)
@@ -84,7 +84,7 @@ def atomic_write_json(path, obj) -> None:
     atomic_write_bytes(path, text.encode("utf-8"))
 
 
-def publish_no_replace(path, data: bytes) -> str:
+def publish_no_replace(path, data: bytes, *, mode: int = 0o666) -> str:
     """Publish `data` at `path` without ever replacing an existing file.
 
     Returns "created" if this call created the file, "same" if the file already
@@ -93,7 +93,7 @@ def publish_no_replace(path, data: bytes) -> str:
     """
     path = Path(path)
     data = bytes(data)
-    tmp = _write_tmp(path, data)
+    tmp = _write_tmp(path, data, mode)
     try:
         try:
             os.link(tmp, path)

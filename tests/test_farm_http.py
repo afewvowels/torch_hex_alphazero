@@ -1,8 +1,14 @@
-"""Exercise the farm HTTP protocol without binding a TCP socket."""
+"""Exercise the farm HTTP protocol in memory and over loopback."""
 
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import json
+import socket
+import stat
+from threading import Thread
+from time import sleep
 from http.client import HTTPResponse
+from http.server import ThreadingHTTPServer
 from io import BytesIO
 from urllib.error import HTTPError
 
@@ -136,6 +142,7 @@ def test_cli_creates_and_reuses_token(tmp_path, monkeypatch):
     farm.main(args)
     token = (tmp_path / "token.txt").read_text().strip()
     assert len(bytes.fromhex(token)) == 16
+    assert stat.S_IMODE((tmp_path / "token.txt").stat().st_mode) == 0o600
     assert launches == [(tmp_path, {"port": 9000, "token": token})] * 2
 
 
@@ -159,3 +166,116 @@ def test_partial_and_invalid_uploads_leave_games_empty(protocol, body, length, s
     with response:
         assert response.status == status
     assert list(paths.games_dir.iterdir()) == []
+
+
+def test_rejected_post_drains_before_reply(protocol, monkeypatch):
+    paths, _, _ = protocol
+    monkeypatch.setattr(farm, "_MAX_SHARD_BYTES", 2 * farm._DRAIN_CHUNK_BYTES)
+    body = b"x" * (3 * farm._DRAIN_CHUNK_BYTES)
+    valid_path = "/shard/worker_" + "0" * 32
+    cases = [
+        (valid_path, "bad", 403),
+        ("/unknown", "secret", 404),
+        ("/shard/bad", "secret", 400),
+        (valid_path, "secret", 400),
+    ]
+    for path, token, status in cases:
+        headers = (
+            f"POST {path} HTTP/1.0\r\n"
+            f"X-Hex-Token: {token}\r\nContent-Length: {len(body)}\r\n\r\n"
+        ).encode()
+
+        class BoundedBody(BytesIO):
+            def read(self, size):
+                assert 0 < size <= farm._DRAIN_CHUNK_BYTES
+                return super().read(size)
+
+        class CheckDrain(MemoryConnection):
+            def sendall(self, data):
+                assert self.incoming.tell() == len(headers) + len(body)
+                super().sendall(data)
+
+        connection = CheckDrain(b"")
+        connection.incoming = BoundedBody(headers + body)
+        handler = farm._hub_handler(paths, {"run": paths.root.name}, b"secret", None)
+        handler(connection, ("127.0.0.1", 0), None)
+        with HTTPResponse(MemoryConnection(connection.outgoing.getvalue())) as response:
+            response.begin()
+            assert response.status == status
+    assert list(paths.games_dir.iterdir()) == []
+
+
+def test_upload_timeout_returns_incomplete(protocol):
+    paths, _, _ = protocol
+
+    class TimedOutBody(BytesIO):
+        def read(self, size):
+            raise TimeoutError("timed out reading body")
+
+    shard_id = "worker_" + "0" * 32
+    headers = (
+        f"POST /shard/{shard_id} HTTP/1.0\r\n"
+        "X-Hex-Token: secret\r\nContent-Length: 10\r\n\r\n"
+    )
+    connection = MemoryConnection(b"")
+    connection.incoming = TimedOutBody(headers.encode())
+    handler = farm._hub_handler(paths, {"run": paths.root.name}, b"secret", None)
+    handler(connection, ("127.0.0.1", 0), None)
+    with HTTPResponse(MemoryConnection(connection.outgoing.getvalue())) as response:
+        response.begin()
+        assert response.status == 408
+        assert json.loads(response.read()) == {"status": "incomplete"}
+    assert list(paths.games_dir.iterdir()) == []
+
+
+def test_status_counts_committed_games_and_published_shards(protocol, shard):
+    paths, client, _ = protocol
+    runio.atomic_write_json(paths.ingested, {"games_ingested": 7})
+    runio.atomic_write_json(paths.latest, {"step": 200})
+    shard_id, local_path = shard
+    assert client.push_shard(local_path, shard_id) == "accepted"
+    for name in (".tmp_x.npz", "foo.npz"):
+        (paths.games_dir / name).touch()
+    assert json.loads(client._request("/status")) == {
+        "run": paths.root.name, "step": 200, "games": 7, "shards": 1,
+    }
+
+
+def test_wrong_token_large_delayed_upload_over_loopback(tmp_path):
+    paths = runio.run_paths(tmp_path / "farm-test").ensure()
+    config = validate_config({"run": paths.root.name, "board_size": 2})
+    handler = farm._hub_handler(paths, config, b"secret", None)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    except PermissionError as exc:
+        pytest.skip(f"loopback TCP sockets are denied: {exc}")
+
+    host, port = server.server_address
+    shard_id = "worker_" + "0" * 32
+    chunk = b"x" * (64 * 1024)
+    chunks = 64
+    headers = (
+        f"POST /shard/{shard_id} HTTP/1.0\r\n"
+        f"X-Hex-Token: bad\r\nContent-Length: {len(chunk) * chunks}\r\n\r\n"
+    )
+    with server:
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            with socket.create_connection((host, port), timeout=5) as connection:
+                connection.sendall(headers.encode())
+                sleep(0.1)
+                for _ in range(chunks):
+                    connection.sendall(chunk)
+                with HTTPResponse(connection) as response:
+                    response.begin()
+                    assert response.status == 403
+            local_path = tmp_path / "large.npz"
+            local_path.write_bytes(chunk * chunks)
+            client = farm.HubClient(f"http://{host}:{port}", "bad", tmp_path / "cache", timeout=5)
+            with pytest.raises(farm.HubForbidden):
+                client.push_shard(local_path, shard_id)
+            assert list(paths.games_dir.iterdir()) == []
+        finally:
+            server.shutdown()
+            thread.join()
