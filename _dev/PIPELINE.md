@@ -42,6 +42,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 13:48  M11: claude reviews the new test
 - 2026-12-12 13:48  M11: test validation passed
 - 2026-12-12 13:43  M11: test-writer (codex) attempt 1
 - 2026-12-12 13:42  M11: the test has no [M11] checks yet - the test-writer goes first
@@ -128,4 +129,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 14:10  M10a: test approved - the implementer starts
 - 2026-12-11 14:10  M10a: 1 test idea(s) from the review became promises for M10b's test-writer
 - 2026-12-11 14:10  M10a: claude reviews the new test (final say)
-- 2026-12-11 14:10  M10a: codex first pass recommends APPROVED

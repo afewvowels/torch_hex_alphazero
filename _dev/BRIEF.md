@@ -198,13 +198,6 @@ All milestones:
   - `write_manifest` output round-trips through `json.load` and has the §2.6 shape.
 - Depends on: M7
 
-## Test promises due by M11 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M10c (tests): The rate parser at line 989 drops a leading minus, so `-12345.6` would read as `12345.6`. It can't cause a wrong result today because the injected rates are positive (nit). (from the M10b test review)
-- [ ] M10c (tests): The lock checks could load `run_local` after installing the `os.open` hook, so a script that imports `open` straight from `os` is still caught. (from the M10b test review)
-- [ ] M10c (tests): `bench` absolute rate. With a controlled clock, assert `games_per_hour_per_core == games / seconds * 3600`, that torch has 1 thread during play, and that search receives `sims_selfplay` for two different configured values (from R90 / M10b)
-
 ## Promises due by M11 (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
