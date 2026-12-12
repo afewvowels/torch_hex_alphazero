@@ -219,6 +219,9 @@ class Trainer:
         runio.atomic_write_json(self.paths.ingested, self.ledger)
 
 
+TRAIN_CHUNK = 16
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_dir")
@@ -257,7 +260,10 @@ def main(argv=None):
             trainer.save()
             return 0
         trainer.ingest()
-        count = interval - trainer.step % interval
+        # At most TRAIN_CHUNK steps between STOP checks (M11: a full
+        # ckpt_every interval could outlast the launcher's STOP grace on a
+        # busy CPU). Saves still land on ckpt_every boundaries.
+        count = min(interval - trainer.step % interval, TRAIN_CHUNK)
         if max_steps is not None:
             count = min(count, max_steps - trainer.step)
         done = trainer.train_steps(count)

@@ -24,8 +24,12 @@ def test_pyproject():
 
 
 def test_requirements():
-    reqs = {line.strip() for line in (REPO / "requirements.txt").read_text().splitlines() if line.strip()}
-    assert {"torch", "numpy", "onnx", "onnxruntime", "pytest"} <= reqs
+    lines = [line.strip() for line in (REPO / "requirements.txt").read_text().splitlines() if line.strip()]
+    specs = dict((line.split("==", 1) + [None])[:2] for line in lines)
+    assert {"torch", "numpy", "onnx", "onnxruntime", "pytest"} <= set(specs)
+    # M11 pin note: the export stack is pinned exactly once export works.
+    for name in ("torch", "onnx", "onnxruntime"):
+        assert specs[name], f"{name} must be pinned with == (SPEC M11 pin note)"
 
 
 def test_gitignore():

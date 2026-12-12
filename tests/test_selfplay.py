@@ -579,3 +579,26 @@ def test_cli_end_to_end_one_shard(tmp_path):
     _arrays, meta = read_shard(shards[0])
     assert meta["run"] == run_name and meta["worker"] == "w1"
     assert meta["board_size"] == 3 and meta["n_games"] == 1 and meta["ckpt_steps"] == [1]
+
+
+# --- R92 (measured in M11): CPU workers run torch with one intra-op thread ---
+
+
+@pytest.mark.parametrize(("device", "expected"), [("cpu", 1), ("cpu:0", 1), ("cuda", 3)])
+def test_cli_pins_cpu_workers_to_one_torch_thread_and_restores_it(tmp_path, monkeypatch, device, expected):
+    import torch
+    import hexaz.selfplay as selfplay
+
+    run_dir = tmp_path / "r92"
+    run_dir.mkdir()
+    save_config(validate_config({"run": "r92"}), run_dir / "config.toml")
+    seen = []
+    monkeypatch.setattr(selfplay, "worker_main", lambda *a, **k: seen.append(torch.get_num_threads()))
+    previous = torch.get_num_threads()
+    torch.set_num_threads(3)
+    try:
+        assert selfplay.main([str(run_dir), "--worker", "w0", "--device", device]) == 0
+        assert seen == [expected]
+        assert torch.get_num_threads() == 3
+    finally:
+        torch.set_num_threads(previous)
