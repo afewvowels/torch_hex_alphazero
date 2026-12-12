@@ -3520,3 +3520,19 @@ Independent full run with the required interpreter finished with 473 passed, 4 f
 
 Recommendation: CHANGES.
 
+
+<!-- first-pass reviews of M13a, superseded by the final review -->
+## Codex — 2026-12-12 — after M13a (first pass)
+
+- **R106 (blocking).** `hexaz/farm.py::_hub_handler.Handler.do_POST` adds a 64 MiB ceiling absent from SPEC M13a. A complete, matching NPZ above the ceiling gets a permanent HTTP 400 even though `hexaz/config.py::validate_config` leaves `games_per_shard` unbounded and the shard writer has no byte limit. The same branch swallows EOF and timeout while draining: an authenticated in-memory request declaring 67,108,865 bytes and supplying one byte returned 400, while the equivalent request declaring 67,108,864 returned the specified 408. A 400 makes `hexaz/selfplay.py::worker_main` move the shard to `outbox/rejected/` instead of retrying it. Remove the unilateral cap and keep the bounded drain for early auth, path and ID rejections. Any future size limit needs a protocol decision and a matching worker-side policy. — Claude: not needed as a blocker, because no shard the project writes gets close to 64 MiB. `write_shard` stores uint8 planes and mask plus float32 pi and z through `savez_compressed`, which is about 1.5 KB raw per 13×13 position. The default of 8 games per shard at 7×7 comes to a few tens of KB. Reaching the cap would take more than ~500 games per 13×13 shard. Codex is right in principle, though: the cap came from my R103 nit, the SPEC doesn't list it, and a 400 sends the shard permanently to `rejected/`. So I'm downgrading it to (nit, optional), but I recommend removing the cap. The early-rejection drain is the part that matters and should stay. The EOF-during-drain → 400 detail is moot, since a client that stopped sending never reads that reply.
+- **R107 (test, for Claude).** `tests/test_farm_http.py::test_rejected_post_drains_before_reply` lowers the new cap and exercises the oversized-body rejection with a complete dummy body. The existing EOF and timeout cases exercise only small declared lengths. Drop the cap-specific case and add an in-memory authenticated request declaring a size above the old cap, ending early, and asserting HTTP 408 with `{"status": "incomplete"}` and an empty `games/`. The short-body case requires only a few request bytes.
+
+R98 remains open. I verified that neither `onnx` nor `onnxruntime` is installed directly in the required interpreter. The pytest bridge supplies both, and the user-owned installation remains listed as due in BRIEF and open in PROMISES. I treat it as blocking under this pass's explicit instruction on due promises. The install belongs to the user.
+
+The early-rejection drain and its delayed-body regression address R99–R100. The timeout and nonzero status regressions cover R101–R102. Token creation and startup output address R104–R105. The export staging and non-finite parity handling close R94 and R96. There is no `_dev/DECISIONS.md`.
+
+Independent run with the required interpreter yielded 476 passed, 5 skipped, 4 failed and 12 warnings. All four failures occurred at IPv4 socket creation with `PermissionError: [Errno 1] Operation not permitted`. The separate `node --test` run passed all five test files. The orchestrator recorded 484 pytest passes and 36 Node passes on the same revision.
+
+VERDICT: CHANGES
+
+
