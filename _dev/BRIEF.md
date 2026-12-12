@@ -1,5 +1,5 @@
-# BRIEF for M13b
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M13b's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M13c
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M13c's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -167,8 +167,8 @@ All milestones:
 - M11: ONNX export and parity · impl: claude · tests: junior (done)
 - M12: Browser spike · impl: claude · tests: none (later)
 - M13a: Farm hub and HTTP client (done)
-- M13b: Remote worker over the hub (this one)
-- M13c: Farm launcher · impl: claude · tests: claude (later)
+- M13b: Remote worker over the hub (done)
+- M13c: Farm launcher · impl: claude · tests: claude (this one)
 - M13d: Farm interrupt/restart proof · impl: keith · tests: claude (later)
 - M14: Arena and fixed baseline · impl: junior · tests: junior (later)
 - M15: 7x7 training runs · impl: keith · tests: none (later)
@@ -182,19 +182,32 @@ All milestones:
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 - M45: Grader edit: run the M4a fixture test in temp copies (later)
 
-### M13b: Remote worker over the hub (retries and pinning) · impl: codex · tests: codex
+### M13c: Farm launcher · impl: claude · tests: claude
 - Build:
-  - `hexaz.selfplay` remote CLI form: `python -m hexaz.selfplay --hub URL --run RUN --token-file F --worker NAME --home DIR [--device cpu] [--seed S]`. It calls `HubClient.config()`, exits non-zero with a clear message if the returned `run` differs from `--run`, validates the config with `validate_config`, and calls `worker_main` with `outbox = DIR/RUN/NAME/outbox`, cache `DIR/RUN/NAME/cache`, `stop_path = DIR/RUN/STOP` (§2.5 remote layout). It writes `DIR/RUN/NAME/worker.pid` at start and removes it on exit, and prints `run=<run> worker=<name> hub=<url>` as its first log line.
-- Acceptance checks (hub thread on `127.0.0.1`, `StubEvaluator`-sized config, `retry_wait=0.1`):
-  - `worker_main` through `HubClient` with `max_shards=1` lands one shard in the hub's `games/` and leaves an empty outbox.
-  - Hub stopped: the shard stays in the outbox; once the hub is back it is pushed and the outbox is empty. A `ChecksumError` on fetch is retried and doesn't change the loaded checkpoint.
-  - A 409 on push moves the shard to `outbox/rejected/`. A 403 on `latest` (wrong token from the start) makes `worker_main` raise `HubForbidden`. A 403 on **push** (token changed on the hub after the worker fetched its checkpoint) also raises `HubForbidden`, and the shard is still in `outbox` (not in `rejected/`).
-  - Incomplete upload with the worker alive: `_fault` returns `"incomplete"` for the first push → the shard stays in `outbox`, the worker retries after `retry_wait`, and the same shard id ends up in `games/` with an empty outbox.
-  - A worker never switches checkpoint mid-game: publish a new `latest.json` during a game and check that every position of that game came from the old step (`meta.ckpt_steps`).
-  - Remote CLI (a subprocess with `sys.executable`): a mismatched `--run` exits non-zero without creating an outbox; with the right run it produces a shard, writes then removes `worker.pid`, and stops when `DIR/RUN/STOP` appears; a `STOP` for another run does not stop it.
-- Depends on: M13a
+  - `scripts/farmctl.py`, adapted from `python_ctf_league/farm.py` (keep its `keys`, `check`, `deploy`, `run` commands and the `--only` / `--group` options; drop the league commands). `deploy` puts the code and a venv (§2.1 setup) in `<home>/repo/` on each host. `farm.example.ini` with a `[hub]` section (`url`, `run`, `home`, default `~/hexaz-farm`) and per-host `host`, `user`, `os`, `role`, `workers` (default = cores - 1). Linux hosts are required; Windows support is kept only if it carries over unchanged (otherwise say so in `docs/FARM.md`).
+  - Each remote action is a bash script built by a pure function and run as `ssh user@host bash -s` with the script on stdin, so the same script runs locally with `bash -s`:
+    - `start_script(home, run, hub_url, token, workers, host) -> str`: creates `<home>/<run>/`, writes `token.txt` (mode 600) from the script, removes `<home>/<run>/STOP`, and for each `i` in `range(workers)` with worker `<host>-<i>`: if `<home>/<run>/<host>-<i>/worker.pid` names a live pid whose `/proc/<pid>/cmdline` contains `--worker <host>-<i>`, skip; otherwise remove the stale pid file and start `nohup <home>/repo/.venv/bin/python -m hexaz.selfplay --hub <url> --run <run> --token-file <home>/<run>/token.txt --worker <host>-<i> --home <home> > <home>/<run>/<host>-<i>/worker.log 2>&1 &`.
+    - `stop_script(home, run, force) -> str`: creates `<home>/<run>/STOP`; with `force`, for each `<home>/<run>/<w>/worker.pid` it signals the pid (`kill -TERM`, then `kill -KILL` after 10 s if still alive) **only if** `/proc/<pid>/cmdline` (NUL-separated) contains `-m`, `hexaz.selfplay`, `--run`, `<run>`, `--worker`, `<w>` as consecutive pairs; otherwise it prints `skip <w>: pid <pid> is not this worker` and removes the stale pid file without signalling.
+    - `status_script(home, run) -> str`: one line per worker of that run: name, alive yes/no, last log line.
+  - Commands: `start <run>`, `stop <run> [--force]`, `status <run>` (hub `/status` plus each host's `status_script` output). `<run>` must equal `[hub] run` (else exit 1). The token never goes in the repo.
+  - `docs/FARM.md`: how to start the hub and trainer on the GPU box, start/stop the workers, and resume after a crash.
+- Acceptance checks:
+  - `farmctl` parses `farm.example.ini`; a `<run>` different from `[hub] run` is refused.
+  - Local start–stop–start (no SSH): a hub thread on `127.0.0.1` with a tiny run; `bash -s` runs `start_script` with a temp `home` and `workers=2` (the test makes `<home>/repo/.venv/bin/python` a symlink to `sys.executable`): two workers run and push shards; running `start_script` again starts no extra worker; `stop_script` makes both exit; a pid file pointing at a dead pid doesn't block the next `start_script`, which also clears the old `STOP`; `stop_script` for a different run leaves these workers running.
+  - Force-stop safety: a `worker.pid` pointing at a live unrelated process (`sleep 60` started by the test) → `stop_script(..., force=True)` leaves it alive, prints the `skip` line and removes the pid file; a process that ignores `STOP` but whose cmdline matches this worker (`<sys.executable> -c "import time; time.sleep(60)" -m hexaz.selfplay --run <run> --worker <w>`; the extra words land in its `argv`) is killed by `force`.
+  - By hand: `farmctl check` and `deploy` to one real host.
+- Depends on: M13b
 
-## Promises due by M13b (from _dev/PROMISES.md)
+## Test promises due by M13c (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M13c (tests): continue after 409: inject a 409 on the first push only, let the same `worker_main` make a second shard, and assert the second shard is uploaded, the existing hub file is unchanged and the rejected bytes stay in `outbox/rejected/` (from R111 / M13b)
+- [ ] M13c (tests): checksum retry keeps the old evaluator. During the backoff after the `ChecksumError`, assert that the active evaluator is still the old one and that no game starts on the failed checkpoint (from R112 / M13b)
+
+## Promises due by M13c (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
 - [ ] M12 (user): install `onnx` and `onnxruntime` into the interpreter the test command uses (`/home/keith/ai-projects/docs/venv`, Python 3.14, torch 2.15.0+cpu); torch's TorchScript ONNX exporter itself needs `onnx`, and the M11 grader imports both, so M11 cannot pass without them (from M11)
+- [ ] M13c: the hub's `token.txt` (created by `python -m hexaz.farm hub`) and each host's `<home>/<run>/token.txt` are written mode 0600, and the launcher prints a reachable hub URL (not `http://0.0.0.0:<port>`) (from R104, R105 / M13a)
+- [ ] M13c (impl+tests): one remote worker per `<home>/<run>/<worker>`. After validating the config, `hexaz.selfplay.main` takes a non-blocking exclusive `fcntl.flock` on `<worker_dir>/worker.lock`. It holds the lock for the life of the process (the kernel releases it on SIGKILL), and only then writes `worker.pid`. A losing second start exits non-zero, leaves the owner's `worker.pid` alone and never touches the outbox. The launcher treats `worker.pid` as advisory: a dead PID or a SIGTERM-killed worker leaves a stale marker, so it checks liveness. Test: two overlapping starts, only one enters `worker_main`, and a restart works after the owner exits (from R109, R110, R113 / M13b)
+- [ ] M13c: the remote worker exits 1 if `/config` fails at startup (no retry). The launcher starts the hub and confirms `/status` before it starts workers, and reports a worker that exits at startup (from R114 / M13b)

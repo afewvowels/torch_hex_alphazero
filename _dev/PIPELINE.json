@@ -398,7 +398,7 @@
     },
     "M13c": {
       "title": "Farm launcher \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -407,17 +407,24 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
+          "test_attempts": 1,
+          "test_esc_tries": 1,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_escalated": true,
+      "test_by_tag": true,
+      "test_attempts": 1,
+      "test_esc_tries": 1,
+      "test_author": "claude",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M13c.py` before M13c is built: exit 1\nE            +  where False = exists()\nE            +    where exists = (PosixPath('/tmp/pytest-of-keith/pytest-286/test_only_one_remote_worker_pe0/home/hexfarm/lab-0') / 'worker.lock').exists\ntests/milestones/test_M13c.py:561: AssertionError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M13c.py::test_farm_example_ini_has_hub_and_linux_host_sections\nFAILED tests/milestones/test_M13c.py::test_farmctl_check_reads_hosts_from_ini_and_honors_only\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command0]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command1]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command2]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command3]\nFAILED tests/milestones/test_M13c.py::test_local_start_stop_start_with_two_workers\nFAILED tests/milestones/test_M13c.py::test_force_stop_kills_only_processes_that_are_this_worker\nFAILED tests/milestones/test_M13c.py::test_force_stop_escalates_to_kill_when_term_is_ignored\nFAILED tests/milestones/test_M13c.py::test_only_one_remote_worker_per_worker_dir_and_restart_after_exit\n10 failed, 4 passed in 3.92s"
     },
     "M13d": {
       "title": "Farm interrupt/restart proof \u00b7 impl: keith \u00b7 tests: claude",
@@ -553,6 +560,9 @@
     }
   },
   "events": [
+    "2026-12-12 17:38  M13c: test validation passed",
+    "2026-12-12 17:30  M13c: test-writer (claude) attempt 1",
+    "2026-12-12 17:30  M13c: SPEC says claude writes this test",
     "2026-12-12 17:30  M13c: the test has no [M13c] checks yet - the test-writer goes first",
     "2026-12-12 17:30  run started (M13c to M13c)",
     "2026-12-12 17:29  M13b: _dev compacted for the next milestone: REVIEW + STATUS 22 KB -> 11 KB (history in _dev/archive/)",
@@ -629,10 +639,7 @@
     "2026-12-11 17:46  M10b: test review: CHANGES",
     "2026-12-11 17:45  M10b: claude reviews the new test (final say)",
     "2026-12-11 17:45  M10b: codex first pass recommends CHANGES",
-    "2026-12-11 17:44  M10b: codex reviews the new test (first pass)",
-    "2026-12-11 17:44  M10b: test validation passed",
-    "2026-12-11 17:43  M10b: test-writer (claude) attempt 3",
-    "2026-12-11 17:43  M10b: test review: CHANGES"
+    "2026-12-11 17:44  M10b: codex reviews the new test (first pass)"
   ],
   "first_pass_turn": 1
 }

@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-12 17:30
+**Updated:** 2026-12-12 17:38
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -27,7 +27,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
 | M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M13b Remote worker over the hub (retries and  | done | 1 | 1 | 0 | RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13c Farm launcher · impl: claude · tests: cl | write_test | 0 | 0 | 0 |  |
+| M13c Farm launcher · impl: claude · tests: cl | review_test | 0 | 0 | 0 |  |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
 | M15 7x7 training runs · impl: keith · tests: | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,9 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 17:38  M13c: test validation passed
+- 2026-12-12 17:30  M13c: test-writer (claude) attempt 1
+- 2026-12-12 17:30  M13c: SPEC says claude writes this test
 - 2026-12-12 17:30  M13c: the test has no [M13c] checks yet - the test-writer goes first
 - 2026-12-12 17:30  run started (M13c to M13c)
 - 2026-12-12 17:29  M13b: _dev compacted for the next milestone: REVIEW + STATUS 22 KB -> 11 KB (history in _dev/archive/)
@@ -121,6 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 17:45  M10b: claude reviews the new test (final say)
 - 2026-12-11 17:45  M10b: codex first pass recommends CHANGES
 - 2026-12-11 17:44  M10b: codex reviews the new test (first pass)
-- 2026-12-11 17:44  M10b: test validation passed
-- 2026-12-11 17:43  M10b: test-writer (claude) attempt 3
-- 2026-12-11 17:43  M10b: test review: CHANGES
