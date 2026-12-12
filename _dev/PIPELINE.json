@@ -329,7 +329,7 @@
     },
     "M12": {
       "title": "Browser spike \u00b7 impl: claude \u00b7 tests: none",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -518,6 +518,8 @@
     }
   },
   "events": [
+    "2026-12-12 16:08  M12: _dev compacted for the next milestone: REVIEW + STATUS 34 KB -> 18 KB (history in _dev/archive/)",
+    "2026-12-12 16:08  M12: VERDICT APPROVED",
     "2026-12-12 16:08  M12: kept 2 open first-pass item(s) in REVIEW.md",
     "2026-12-12 16:00  M12: gemini first pass recommends APPROVED",
     "2026-12-12 15:55  M12: codex (first pass) stopped before answering (exit -1)",
@@ -595,9 +597,7 @@
     "2026-12-11 16:22  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it",
     "2026-12-11 16:19  M10b: test-writer (claude) attempt 2",
     "2026-12-11 16:19  M10b: test review: CHANGES",
-    "2026-12-11 16:17  M10b: claude reviews the new test (final say)",
-    "2026-12-11 16:17  M10b: codex first pass recommends CHANGES",
-    "2026-12-11 16:16  M10b: codex reviews the new test (first pass)"
+    "2026-12-11 16:17  M10b: claude reviews the new test (final say)"
   ],
   "first_pass_turn": 1
 }
