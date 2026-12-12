@@ -1,5 +1,5 @@
-# BRIEF for M11
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M11's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M13a
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M13a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -164,9 +164,9 @@ All milestones:
 - M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (done)
 - M10b: Local launcher and benchmark script · impl: claude · tests: claude (done)
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
-- M11: ONNX export and parity · impl: claude · tests: junior (this one)
+- M11: ONNX export and parity · impl: claude · tests: junior (done)
 - M12: Browser spike · impl: claude · tests: none (later)
-- M13a: Farm hub and HTTP client (later)
+- M13a: Farm hub and HTTP client (this one)
 - M13b: Remote worker over the hub (later)
 - M13c: Farm launcher · impl: claude · tests: claude (later)
 - M13d: Farm interrupt/restart proof · impl: keith · tests: claude (later)
@@ -182,19 +182,35 @@ All milestones:
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 - M45: Grader edit: run the M4a fixture test in temp copies (later)
 
-### M11: ONNX export and parity · impl: claude · tests: junior
-- Build: `hexaz/export.py`.
-  - `export_onnx(net, n, out_path)`: `net.eval()`, dummy input `zeros(1, 4, n, n)`, `torch.onnx.export` with `input_names=["board"]`, `output_names=["policy_logits", "value"]`, fixed batch 1, `opset_version=17`. Use the TorchScript-based exporter (`dynamo=False`) if the installed torch accepts that argument (check with `inspect.signature`), so the graph names stay exactly as given. Write to a temp file, then `os.replace`.
-  - `parity_check(net, onnx_path, n, count=50, seed=0) -> float`: encodes `count` random positions (both colours, both rule modes, swap-available ones included), runs PyTorch and `onnxruntime` (CPU), returns the max absolute difference over both outputs.
-  - `write_manifest(out_dir, sizes, ort_version)`: writes `manifest.json` per §2.6 atomically (sorted keys, indent 1).
-  - `export_dev(n, seed, out_onnx, fixture_json)`: `torch.manual_seed(seed)`, `make_net(validate_config({"run": "dev"}))` (the default net), `export_onnx`, `parity_check` (> 1e-4 → `RuntimeError`), then writes the browser parity fixture (sorted keys, indent 1): `{"model_file": <basename>, "model_sha256", "n", "cases": [{"name", "swap_rule", "moves", "logits": [n*n+1 raw floats], "value": float}]}`. `logits`/`value` are the **raw** outputs of `onnxruntime` (CPU) on that ONNX file for `HexState.from_moves(n, swap_rule, moves).encode()` — before masking, softmax or any canonical-to-real mapping. Cases (fixed, no randomness): `empty_off` (no moves, rule off), `black_mid` (rule off, 6 moves, Black to move), `white_mid` (rule off, 5 moves, White to move), `white_swap_turn` (rule on, one off-diagonal move, White to move, swap available), `after_swap` (rule on, that move then `SWAP`). The move lists are written as literals in `export.py`.
-  - CLI: `python -m hexaz.export runs/<run>/ckpt/ckpt_XXXXXXX.pt <out>.onnx` (loads with `load_net`, uses the checkpoint's `board_size`, runs `parity_check`, and fails if it's > 1e-4); and `python -m hexaz.export dev --n N --seed S --out web/models/hex<N>_dev.onnx --fixture web/spike/fixture_<N>.json` (calls `export_dev`).
-  - Pin note: record the installed `torch`, `onnx` and `onnxruntime` versions in STATUS.md and pin them (`==`) in `requirements.txt` once export works.
-- Acceptance checks:
-  - `export_dev(4, 0, ...)` twice (temp paths) gives the same `cases` (equal within 1e-6); its `model_sha256` matches the file; every case's `logits` has length 17; re-running each case through `onnxruntime` in the test matches within 1e-6; `white_swap_turn` has swap available and an off-diagonal opening.
-  - The exported model's input is named `board` with shape `[1, 4, n, n]`, and its outputs `policy_logits` `[1, n*n+1]` and `value` `[1, 1]` (checked with `onnx.load`).
-  - `parity_check` < 1e-4 for an untrained default net at n = 7 and a `hex4_tiny` net at n = 4.
-  - The default 7x7 ONNX file is under 2 MB.
-  - `write_manifest` output round-trips through `json.load` and has the §2.6 shape.
-- Depends on: M7
+### M13a: Farm hub and HTTP client (protocol) · impl: codex · tests: codex
+- Build: in `hexaz/farm.py`, copying the pattern of `/home/keith/ai-projects/projects/python_ctf_league/league_server.py` and `ctf/league_client.py` (read them first; stdlib only, adapted, not imported):
+  - `serve_hub(run_dir, host="0.0.0.0", port=8766, token)`: a `ThreadingHTTPServer` whose handler sets a 30 s socket timeout. Every request needs header `X-Hex-Token` equal to the token (else 403). Endpoints:
+    - `GET /status` → `{"run", "step", "games", "shards"}`.
+    - `GET /config` → `{"run": <run name>, "config": <the run's config dict>}`.
+    - `GET /latest` → `latest.json` (404 if none).
+    - `GET /ckpt/<file>` → bytes, only for basenames matching `^ckpt_\d{7}\.pt$` that exist (else 404). `<file>` is exactly `latest.json.file` (§2.5).
+    - `POST /shard/<shard_id>` → body is the npz. The id must match `^[A-Za-z0-9-]+_[0-9a-f]{32}$`. Read exactly `Content-Length` bytes; a short body or a socket timeout → **408** `{"status": "incomplete"}` (best effort; the socket may already be closed) and nothing stored. A missing/invalid `Content-Length` → 400. Load the npz from memory and check `meta.shard_id == id`, `meta.run` and `meta.board_size` match the run (else 400). Then `publish_no_replace(games/<id>.npz, body)`: `"created"` → 200 `{"status": "accepted"}`, `"same"` → 200 `{"status": "duplicate"}`, `"conflict"` → 409 `{"status": "conflict"}`.
+  - `HubClient(url, token, cache_dir, timeout=60)` with the same interface as `LocalTransport` plus `config() -> dict`: `latest()` (`None` on 404), `fetch_checkpoint(info)` (downloads `GET /ckpt/<info["file"]>` to `cache_dir/ckpt/<file>` via tmp + rename, verifies sha256, deletes the file and raises `ChecksumError` on mismatch, reuses a cached file whose hash matches; a body shorter than `Content-Length` is a `HubError`), `push_shard(local_path, shard_id)` → `"accepted"` / `"duplicate"`.
+  - **Error mapping (one function, `_classify(exc_or_status)`):** connection refused/reset, timeouts, incomplete reads, HTTP 408 and HTTP 5xx → `HubError` (retriable); HTTP 403 → `HubForbidden` (fatal on every endpoint); HTTP 409 → `ShardConflict`; HTTP 400 and 404 (except `latest()`'s 404) → `HubRejected`. `class HubForbidden(HubRejected)` is defined in M8 with the other exceptions.
+  - **Test hook:** `serve_hub(..., _fault=None)`; `_fault` is an optional callable `(path) -> None | "drop_after_store" | "incomplete"` the handler consults per request (tests only). `"incomplete"` makes a push read its body and then answer 408 without storing; `"drop_after_store"` stores the shard and closes the connection without replying.
+  - CLI: `python -m hexaz.farm hub runs/<run> [--port 8766]` (creates `token.txt` with `secrets.token_hex(16)` if missing and prints the URL).
+- Acceptance checks (hub in a background thread on `127.0.0.1` with a temp run dir). **Happy path first:** one test does `/status`, `/config`, `/latest`, a checkpoint fetch and a shard push; the fault tests are skipped if it failed.
+  - Wrong token → 403 on every endpoint (`HubForbidden` in the client); a bad shard id or a mismatched meta → 400 with no file in `games/`; a truncated body (raw socket sending half the body, then closing its write side) → nothing stored and no stray non-tmp file in `games/`, and if the raw socket reads a reply it is 408.
+  - Incomplete upload through the real client: with `_fault` returning `"incomplete"` for the first push only, `push_shard` raises `HubError` (not `HubRejected`); the retry with the same id returns `accepted`.
+  - `serve_hub` on a run dir whose basename differs from its `config.toml` `run` raises `ValueError` (§2.4 run identity); `GET /config` returns `run` equal to the dir name.
+  - Push twice with the same bytes → `accepted`, then `duplicate`, one file. Same id, different bytes → `ShardConflict`, file unchanged. 8 threads pushing the same id concurrently → exactly one `accepted`, the rest `duplicate`, one file.
+  - Lost response: `_fault` returning `"drop_after_store"` once makes `push_shard` raise `HubError`; the retry returns `duplicate`.
+  - `fetch_checkpoint` downloads, verifies and caches; a corrupted cached file is re-downloaded; a hub serving a file whose hash doesn't match `latest.json` makes it raise `ChecksumError` and leaves no file in the cache.
+  - `_classify` maps each listed case to the listed exception.
+- Depends on: M8, M9
 
+## Test promises due by M13a (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M12 (tests): checkpoint CLI parity failure: force `parity_check` > 1e-4 (e.g. patch it in a subprocess-free `main([...])` call) and assert exit code 1 and that a pre-existing file at the output path is left unchanged (from R95 / M11)
+
+## Promises due by M13a (from _dev/PROMISES.md)
+Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
+
+- [ ] M12 (user): install `onnx` and `onnxruntime` into the interpreter the test command uses (`/home/keith/ai-projects/docs/venv`, Python 3.14, torch 2.15.0+cpu); torch's TorchScript ONNX exporter itself needs `onnx`, and the M11 grader imports both, so M11 cannot pass without them (from M11)
+- [ ] M12: `hexaz/export.py`: export to a `.tmp_` sibling, run `parity_check` on it, and `os.replace` it into `out_onnx` only if parity passes, so a failed re-export neither overwrites nor deletes an existing good model and `export_dev` leaves no failed file; treat a non-finite parity difference as a failure (from R94, R96 / M11)
