@@ -300,7 +300,7 @@
     },
     "M11": {
       "title": "ONNX export and parity \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -309,17 +309,21 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "codex",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M11.py` before M11 is built: exit 1\n______________ test_manifest_round_trips_size_and_level_metadata _______________\ntmp_path = PosixPath('/tmp/pytest-of-keith/pytest-156/test_manifest_round_trips_size0')\n    def test_manifest_round_trips_size_and_level_metadata(tmp_path):\n>       from hexaz.export import write_manifest\nE       ModuleNotFoundError: No module named 'hexaz.export'\ntests/milestones/test_M11.py:187: ModuleNotFoundError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M11.py::test_dev_fixture_is_repeatable_and_contains_raw_cpu_outputs\nFAILED tests/milestones/test_M11.py::test_manifest_round_trips_size_and_level_metadata\nERROR tests/milestones/test_M11.py::test_onnx_has_fixed_tensor_names_shapes_and_opset[4]\nERROR tests/milestones/test_M11.py::test_onnx_has_fixed_tensor_names_shapes_and_opset[7]\nERROR tests/milestones/test_M11.py::test_parity_reports_max_error_for_both_heads[4-0-0.25]\nERROR tests/milestones/test_M11.py::test_parity_reports_max_error_for_both_heads[7--0.5-0]\nERROR tests/milestones/test_M11.py::test_default_7x7_model_is_under_two_megabytes\n2 failed, 4 passed, 5 errors in 1.16s"
     },
     "M12": {
       "title": "Browser spike \u00b7 impl: claude \u00b7 tests: none",
@@ -499,6 +503,8 @@
     }
   },
   "events": [
+    "2026-12-12 13:48  M11: test validation passed",
+    "2026-12-12 13:43  M11: test-writer (codex) attempt 1",
     "2026-12-12 13:42  M11: the test has no [M11] checks yet - the test-writer goes first",
     "2026-12-12 13:42  run started (M11 to M11)",
     "2026-12-12 13:42  new milestone(s) from SPEC.md: M45",
@@ -576,9 +582,7 @@
     "2026-12-11 14:10  M10a: test approved - the implementer starts",
     "2026-12-11 14:10  M10a: 1 test idea(s) from the review became promises for M10b's test-writer",
     "2026-12-11 14:10  M10a: claude reviews the new test (final say)",
-    "2026-12-11 14:10  M10a: codex first pass recommends APPROVED",
-    "2026-12-11 14:09  M10a: codex reviews the new test (first pass)",
-    "2026-12-11 14:09  M10a: test validation passed"
+    "2026-12-11 14:10  M10a: codex first pass recommends APPROVED"
   ],
   "first_pass_turn": 1
 }

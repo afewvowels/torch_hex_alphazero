@@ -1,5 +1,5 @@
-# BRIEF for M10b
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M10b's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M11
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M11's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -162,9 +162,9 @@ All milestones:
 - M8: Self-play and shards (done)
 - M9: Trainer with exactly-once ingest and resume · impl: codex · tests: codex (done)
 - M10a: Held-out solver positions and solver accuracy · impl: junior · tests: junior (done)
-- M10b: Local launcher and benchmark script · impl: claude · tests: claude (this one)
+- M10b: Local launcher and benchmark script · impl: claude · tests: claude (done)
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
-- M11: ONNX export and parity · impl: claude · tests: junior (later)
+- M11: ONNX export and parity · impl: claude · tests: junior (this one)
 - M12: Browser spike · impl: claude · tests: none (later)
 - M13a: Farm hub and HTTP client (later)
 - M13b: Remote worker over the hub (later)
@@ -180,29 +180,35 @@ All milestones:
 - M20b: Pick and qualify the shipped levels · impl: keith · tests: none (later)
 - M21: Ship-ready 7x7 build · impl: junior · tests: junior (later)
 - M22: Deploy and live verification · impl: keith · tests: none (later)
+- M45: Grader edit: run the M4a fixture test in temp copies (later)
 
-### M10b: Local launcher and benchmark script · impl: claude · tests: claude
-- Build:
-  - `scripts/run_local.py --config configs/<x>.toml [--workers K] [--minutes M] [--device cpu|cuda]`, with importable pieces:
-    - `build_commands(config_path, run_dir, workers, device) -> list[list[str]]`: index 0 is the trainer (`[sys.executable, "-m", "hexaz.train", run_dir, "--init", config_path, "--device", device]`), then K workers (`[sys.executable, "-m", "hexaz.selfplay", run_dir, "--worker", f"local{i}", "--seed", str(i)]`).
-    - `supervise(cmds, run_dir, minutes, poll=1.0, grace=60, ready_timeout=120) -> int`, in this order:
-      1. **Acquire the lock exclusively before touching anything else:** `os.open(lock, O_CREAT | O_EXCL | O_WRONLY)` and write `{"pid": os.getpid()}`. If the file exists: read it; if its pid is alive (`os.kill(pid, 0)`), return 2 having changed nothing; if dead (or unreadable), remove it and retry the `O_EXCL` create **once** (if that fails too, return 2). Two simultaneous launchers can therefore never both hold the lock.
-      2. Delete a leftover `STOP`.
-      3. Start the trainer (`cmds[0]`) with stdout/stderr to `logs/0.log`.
-      4. **Readiness:** poll until `latest.json` exists (the trainer has written `config.toml` and published step 0). If the trainer exits first, or `ready_timeout` passes, stop it as in step 6 and return 1. Only then start the workers (`logs/<i>.log`).
-      5. If starting any child raises (e.g. `OSError`), treat it like a child failure: create `STOP`, stop the ones already started as in step 6, return 1.
-      6. Run until the timer runs out, `KeyboardInterrupt`, or any child exits non-zero; then create `STOP`, wait up to `grace` seconds, kill survivors.
-      7. Remove the lock (in a `finally`, only if it still holds our pid). Return 0 on a timer/interrupt stop with all children exiting 0, else 1 (and name the failed child).
-  - `scripts/bench_selfplay.py --config configs/hex7_short.toml [--games 4] [--leaf-batch 1,8,16]`: games per hour per core with an untrained net at `sims_selfplay`, printed and appended to `docs/BENCH.md` with the machine name and CPU. Its logic is in `bench(cfg, games, leaf_batches) -> list[dict]`.
-- Acceptance checks (children are fake: small `python -c` programs that loop until `STOP` exists, or exit 1 at once; the fake trainer writes `latest.json` after a configurable delay, and each fake worker appends its start time to a file):
-  - Readiness: with the fake trainer delaying `latest.json` by 1 s, no worker start time is earlier than `latest.json`'s mtime. A fake trainer that exits 1 before writing it → return 1, no worker ever started. `ready_timeout=1` with a trainer that never writes it → return 1, trainer stopped.
-  - Spawn failure: a worker command whose executable doesn't exist → return 1, `STOP` created, the trainer exits, lock removed.
-  - Simultaneous acquisition: two `supervise` calls started together from two threads (via a `threading.Barrier`) on the same run → exactly one returns 2 and starts nothing; the trainer was started exactly once (count the fake trainer's start-file lines).
-  - Real clean-directory launch: `build_commands` + `supervise` on an empty temp run dir with `configs/hex4_tiny.toml` copied to `<tmp>/smoke.toml` (sims 4, games_per_shard 1), 1 worker, `minutes=0.5`: returns 0, and `games/` holds at least one shard (workers didn't exit early on a missing config).
-  - Timer stop: with `minutes=0.02` all children see `STOP` and exit, return code 0, lock removed.
-  - Child failure: one fake child exits 1 → `STOP` is created, the others exit, return code 1.
-  - A child that ignores `STOP` is killed after `grace` (use `grace=1`).
-  - A stale `STOP` from a previous run is removed at start (children don't exit immediately); a stale lock with a dead pid is replaced; a second `supervise` while the first runs returns 2 without starting anything.
-  - `build_commands` gives the exact lists above. `bench` on `hex4_tiny` with `games=1`, `leaf_batches=[1, 4]` returns one dict per leaf batch with a positive `games_per_hour_per_core`.
-- Depends on: M9
+### M11: ONNX export and parity · impl: claude · tests: junior
+- Build: `hexaz/export.py`.
+  - `export_onnx(net, n, out_path)`: `net.eval()`, dummy input `zeros(1, 4, n, n)`, `torch.onnx.export` with `input_names=["board"]`, `output_names=["policy_logits", "value"]`, fixed batch 1, `opset_version=17`. Use the TorchScript-based exporter (`dynamo=False`) if the installed torch accepts that argument (check with `inspect.signature`), so the graph names stay exactly as given. Write to a temp file, then `os.replace`.
+  - `parity_check(net, onnx_path, n, count=50, seed=0) -> float`: encodes `count` random positions (both colours, both rule modes, swap-available ones included), runs PyTorch and `onnxruntime` (CPU), returns the max absolute difference over both outputs.
+  - `write_manifest(out_dir, sizes, ort_version)`: writes `manifest.json` per §2.6 atomically (sorted keys, indent 1).
+  - `export_dev(n, seed, out_onnx, fixture_json)`: `torch.manual_seed(seed)`, `make_net(validate_config({"run": "dev"}))` (the default net), `export_onnx`, `parity_check` (> 1e-4 → `RuntimeError`), then writes the browser parity fixture (sorted keys, indent 1): `{"model_file": <basename>, "model_sha256", "n", "cases": [{"name", "swap_rule", "moves", "logits": [n*n+1 raw floats], "value": float}]}`. `logits`/`value` are the **raw** outputs of `onnxruntime` (CPU) on that ONNX file for `HexState.from_moves(n, swap_rule, moves).encode()` — before masking, softmax or any canonical-to-real mapping. Cases (fixed, no randomness): `empty_off` (no moves, rule off), `black_mid` (rule off, 6 moves, Black to move), `white_mid` (rule off, 5 moves, White to move), `white_swap_turn` (rule on, one off-diagonal move, White to move, swap available), `after_swap` (rule on, that move then `SWAP`). The move lists are written as literals in `export.py`.
+  - CLI: `python -m hexaz.export runs/<run>/ckpt/ckpt_XXXXXXX.pt <out>.onnx` (loads with `load_net`, uses the checkpoint's `board_size`, runs `parity_check`, and fails if it's > 1e-4); and `python -m hexaz.export dev --n N --seed S --out web/models/hex<N>_dev.onnx --fixture web/spike/fixture_<N>.json` (calls `export_dev`).
+  - Pin note: record the installed `torch`, `onnx` and `onnxruntime` versions in STATUS.md and pin them (`==`) in `requirements.txt` once export works.
+- Acceptance checks:
+  - `export_dev(4, 0, ...)` twice (temp paths) gives the same `cases` (equal within 1e-6); its `model_sha256` matches the file; every case's `logits` has length 17; re-running each case through `onnxruntime` in the test matches within 1e-6; `white_swap_turn` has swap available and an off-diagonal opening.
+  - The exported model's input is named `board` with shape `[1, 4, n, n]`, and its outputs `policy_logits` `[1, n*n+1]` and `value` `[1, 1]` (checked with `onnx.load`).
+  - `parity_check` < 1e-4 for an untrained default net at n = 7 and a `hex4_tiny` net at n = 4.
+  - The default 7x7 ONNX file is under 2 MB.
+  - `write_manifest` output round-trips through `json.load` and has the §2.6 shape.
+- Depends on: M7
 
+## Test promises due by M11 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M10c (tests): The rate parser at line 989 drops a leading minus, so `-12345.6` would read as `12345.6`. It can't cause a wrong result today because the injected rates are positive (nit). (from the M10b test review)
+- [ ] M10c (tests): The lock checks could load `run_local` after installing the `os.open` hook, so a script that imports `open` straight from `os` is still caught. (from the M10b test review)
+- [ ] M10c (tests): `bench` absolute rate. With a controlled clock, assert `games_per_hour_per_core == games / seconds * 3600`, that torch has 1 thread during play, and that search receives `sims_selfplay` for two different configured values (from R90 / M10b)
+
+## Promises due by M11 (from _dev/PROMISES.md)
+Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
+
+- [ ] M10c: revisit the cost of HexState.legal_actions and HexState.copy when measuring throughput (from R30 / M2)
+- [ ] M10c: score the trainer's committed step-zero checkpoint as the untrained baseline so the comparison uses the same initialization as the trained run (from R77 / M9)
+- [ ] M10c: measure local worker scaling under the launcher's default CPU worker count and bound worker intra-op threads if oversubscription reduces throughput (from R92 / M10b)
+- [ ] M10c (user/Claude, grader edit): the `M10b (user, grader edit)` line above was ticked, but `tests/milestones/test_M4a.py::test_script_twice_is_byte_identical_and_matches_committed` still calls `_run_script(REPO)`. Make the edit that line describes: use fresh temp trees, use a copied generator for the foreign-cwd run, compare against the committed bytes, and check that the checkout fixture bytes and `mtime_ns` are unchanged (from R91 / M10b)
