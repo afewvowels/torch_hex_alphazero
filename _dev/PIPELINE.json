@@ -33,7 +33,8 @@
     "M20",
     "M20b",
     "M21",
-    "M22"
+    "M22",
+    "M45"
   ],
   "milestones": {
     "M0": {
@@ -299,14 +300,26 @@
     },
     "M11": {
       "title": "ONNX export and parity \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "742fe5ba7d7277f63f2576081520002224092047",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M12": {
       "title": "Browser spike \u00b7 impl: claude \u00b7 tests: none",
@@ -472,9 +485,23 @@
       "base_commit": "",
       "lane_notes": [],
       "verdict_misses": 0
+    },
+    "M45": {
+      "title": "Grader edit: run the M4a fixture test in temp copies (issue #45 \u00b7 tests: none)",
+      "phase": "implement",
+      "attempts": 0,
+      "review_rounds": 0,
+      "escalations": 0,
+      "last_ftest": "",
+      "base_commit": "",
+      "lane_notes": [],
+      "verdict_misses": 0
     }
   },
   "events": [
+    "2026-12-12 13:42  M11: the test has no [M11] checks yet - the test-writer goes first",
+    "2026-12-12 13:42  run started (M11 to M11)",
+    "2026-12-12 13:42  new milestone(s) from SPEC.md: M45",
     "2026-12-11 21:35  M10b: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 14 KB (history in _dev/archive/)",
     "2026-12-11 21:35  M10b: VERDICT APPROVED",
     "2026-12-11 21:35  M10b: kept 1 open first-pass item(s) in REVIEW.md",
@@ -551,10 +578,7 @@
     "2026-12-11 14:10  M10a: claude reviews the new test (final say)",
     "2026-12-11 14:10  M10a: codex first pass recommends APPROVED",
     "2026-12-11 14:09  M10a: codex reviews the new test (first pass)",
-    "2026-12-11 14:09  M10a: test validation passed",
-    "2026-12-11 13:51  M10a: test-writer (junior) attempt 2",
-    "2026-12-11 13:51  M10a: test review: CHANGES",
-    "2026-12-11 13:50  M10a: claude reviews the new test (final say)"
+    "2026-12-11 14:09  M10a: test validation passed"
   ],
   "first_pass_turn": 1
 }

@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-11 21:35
+**Updated:** 2026-12-12 13:42
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -23,7 +23,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M10a Held-out solver positions and solver acc | done | 2 | 1 | 0 | RESULT: M10a PASSED (364 passed, 1 skipped; node 36 passed) |
 | M10b Local launcher and benchmark script · im | done | 1 | 1 | 0 | RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed) |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
-| M11 ONNX export and parity · impl: claude ·  | implement | 0 | 0 | 0 |  |
+| M11 ONNX export and parity · impl: claude ·  | write_test | 0 | 0 | 0 |  |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
 | M13a Farm hub and HTTP client (protocol) · im | implement | 0 | 0 | 0 |  |
 | M13b Remote worker over the hub (retries and  | implement | 0 | 0 | 0 |  |
@@ -39,8 +39,12 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M20b Pick and qualify the shipped levels · im | implement | 0 | 0 | 0 |  |
 | M21 Ship-ready 7x7 build · impl: junior · te | implement | 0 | 0 | 0 |  |
 | M22 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
+| M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 13:42  M11: the test has no [M11] checks yet - the test-writer goes first
+- 2026-12-12 13:42  run started (M11 to M11)
+- 2026-12-12 13:42  new milestone(s) from SPEC.md: M45
 - 2026-12-11 21:35  M10b: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 14 KB (history in _dev/archive/)
 - 2026-12-11 21:35  M10b: VERDICT APPROVED
 - 2026-12-11 21:35  M10b: kept 1 open first-pass item(s) in REVIEW.md
@@ -125,6 +129,3 @@ The test still needs changes before it can grade the implementer. Two of last ro
 - 2026-12-11 14:10  M10a: codex first pass recommends APPROVED
 - 2026-12-11 14:09  M10a: codex reviews the new test (first pass)
 - 2026-12-11 14:09  M10a: test validation passed
-- 2026-12-11 13:51  M10a: test-writer (junior) attempt 2
-- 2026-12-11 13:51  M10a: test review: CHANGES
-- 2026-12-11 13:50  M10a: claude reviews the new test (final say)
