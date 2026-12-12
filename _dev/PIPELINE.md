@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-12 16:58
+**Updated:** 2026-12-12 16:59
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -26,7 +26,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M11 ONNX export and parity · impl: claude ·  | done | 2 | 1 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
 | M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13b Remote worker over the hub (retries and  | implement | 0 | 0 | 0 |  |
+| M13b Remote worker over the hub (retries and  | write_test | 0 | 0 | 0 |  |
 | M13c Farm launcher · impl: claude · tests: cl | implement | 0 | 0 | 0 |  |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 16:59  M13b: the test has no [M13b] checks yet - the test-writer goes first
+- 2026-12-12 16:59  run started (M13b to M13b)
 - 2026-12-12 16:58  M13a: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 16 KB (history in _dev/archive/)
 - 2026-12-12 16:58  M13a: VERDICT APPROVED
 - 2026-12-12 16:50  M13a: codex first pass recommends CHANGES
@@ -122,10 +124,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 17:36  M10b: codex reviews the new test (first pass)
 - 2026-12-11 17:36  M10b: its test was written but never approved - reviewing it before the build starts
 - 2026-12-11 17:36  run started (M10b to M10b)
-- 2026-12-11 17:36  M10b: --retry: counters reset, starting again with the junior
-- 2026-12-11 16:24  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-ns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
-
-The test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.
-
-**What. Needs you; resume with --retry.

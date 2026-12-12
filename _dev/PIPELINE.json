@@ -369,14 +369,26 @@
     },
     "M13b": {
       "title": "Remote worker over the hub (retries and pinning) \u00b7 impl: codex \u00b7 tests: codex",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "14f0651784f7399f46ceba42dbfafc86563389e1",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M13c": {
       "title": "Farm launcher \u00b7 impl: claude \u00b7 tests: claude",
@@ -523,6 +535,8 @@
     }
   },
   "events": [
+    "2026-12-12 16:59  M13b: the test has no [M13b] checks yet - the test-writer goes first",
+    "2026-12-12 16:59  run started (M13b to M13b)",
     "2026-12-12 16:58  M13a: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 16 KB (history in _dev/archive/)",
     "2026-12-12 16:58  M13a: VERDICT APPROVED",
     "2026-12-12 16:50  M13a: codex first pass recommends CHANGES",
@@ -600,9 +614,7 @@
     "2026-12-11 17:37  M10b: codex first pass recommends CHANGES",
     "2026-12-11 17:36  M10b: codex reviews the new test (first pass)",
     "2026-12-11 17:36  M10b: its test was written but never approved - reviewing it before the build starts",
-    "2026-12-11 17:36  run started (M10b to M10b)",
-    "2026-12-11 17:36  M10b: --retry: counters reset, starting again with the junior",
-    "2026-12-11 16:24  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\nns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.\n\n**What. Needs you; resume with --retry."
+    "2026-12-11 17:36  run started (M10b to M10b)"
   ],
   "first_pass_turn": 1
 }
