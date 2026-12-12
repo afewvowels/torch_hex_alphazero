@@ -340,7 +340,7 @@
     },
     "M13a": {
       "title": "Farm hub and HTTP client (protocol) \u00b7 impl: codex \u00b7 tests: codex",
-      "phase": "fix_review",
+      "phase": "review",
       "attempts": 2,
       "review_rounds": 1,
       "escalations": 0,
@@ -349,9 +349,9 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "fix_review",
+        "phase": "review",
         "counters": {
-          "attempts": 1,
+          "attempts": 2,
           "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 1,
