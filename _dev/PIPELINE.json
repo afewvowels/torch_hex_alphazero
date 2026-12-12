@@ -398,7 +398,7 @@
     },
     "M13c": {
       "title": "Farm launcher \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review_test",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -407,7 +407,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "write_test",
         "counters": {
           "attempts": 0,
           "test_attempts": 1,
@@ -424,7 +424,8 @@
       "test_esc_tries": 1,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M13c.py` before M13c is built: exit 1\nE            +  where False = exists()\nE            +    where exists = (PosixPath('/tmp/pytest-of-keith/pytest-286/test_only_one_remote_worker_pe0/home/hexfarm/lab-0') / 'worker.lock').exists\ntests/milestones/test_M13c.py:561: AssertionError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M13c.py::test_farm_example_ini_has_hub_and_linux_host_sections\nFAILED tests/milestones/test_M13c.py::test_farmctl_check_reads_hosts_from_ini_and_honors_only\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command0]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command1]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command2]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command3]\nFAILED tests/milestones/test_M13c.py::test_local_start_stop_start_with_two_workers\nFAILED tests/milestones/test_M13c.py::test_force_stop_kills_only_processes_that_are_this_worker\nFAILED tests/milestones/test_M13c.py::test_force_stop_escalates_to_kill_when_term_is_ignored\nFAILED tests/milestones/test_M13c.py::test_only_one_remote_worker_per_worker_dir_and_restart_after_exit\n10 failed, 4 passed in 3.92s"
+      "test_feedback": "The test reviewer asked for changes (this list is final):\n does with empty ssh output isn't fixed. The new matching-run `stop` test is the passing control.\n   - Repeat start (lines 337\u2013345): sampling PIDs can miss a duplicate that launches and then loses the lock. Make `<home>/repo/.venv/bin/python` a bash shim that appends one line per call to a launch log, then `exec`s `sys.executable \"$@\"`. Assert the second `start_script` adds no lines. Also assert each `worker.log` still starts with its `run=\u2026 worker=\u2026` line (a relaunch would truncate it through `>`).\n3. **No-retry and real lock: keep both.**\n   - Replace the closed port with a local HTTP server that answers 500 on `/config` and counts requests. Assert exit code 1 and exactly one `/config` request. Keep the closed-port case too.\n   - Lock: while the owner is alive, `fcntl.flock(fd, LOCK_EX | LOCK_NB)` on `worker.lock` must raise `BlockingIOError`. After `owner.kill()` and `wait()`, it must succeed (release it before starting the next worker).\n4. **Side effects and waits:**\n   - `readline()` at line 480 has no deadline: keep. Read it in a thread or with `select`, timeout around 15 s, and fail with a clear message.\n   - Cleanup by substring (lines 147\u2013157): nit, not blocking. The substring is the test's own unique `tmp_path`, so it can't match another test's processes. Optionally use `start_new_session=True` in `_bash` and `killpg` the tracked groups instead.\n   - Also required (my addition): `_fake_farm_tree` runs `farmctl.py` with `cwd=tree`, and `_bash` runs with the default cwd. Unless `hexaz` is installed, nothing there can import `hexaz`. Set `PYTHONPATH=<ROOT>` in both environments so a correct implementation doesn't fail on imports.\n5. **Optional items:**\n   - Status format: keep as a must-fix, because it's a fairness problem. Exact-token `\"yes\"`/`\"no\"` checks reject a reasonable format like `alive=yes`. Instead, find the line that contains the worker name, check yes/no with a word-boundary regex, and also check that the line contains that worker's last log line (SPEC requires it, and nothing checks it now).\n   - Swapped-pair decoy: nit. A process with `--run a-4 --worker hexfarm` (pid file in `a-4`) catches a matcher that only checks the tokens appear somewhere, without checking adjacency. Cheap, worth adding.\n   - The escalation test stays `slow`: nit. It's SPEC behavior, but not an acceptance check, and it costs about 10 s.\n\n**My own checks:**\n- Coverage: the INI parse, refusing a wrong run, local start\u2013stop\u2013start, force-stop safety and the three promises are all covered. `check`/`deploy` to a real host is a manual check.\n- Fairness: the rest only uses names SPEC fixes.\n- Safety: it only writes under `tmp_path`.\n- Speed: fine.\n\n**Later (M13d test-writer):** a successful `farmctl start`/`status` through the CLI, once SPEC fixes where the launcher reads the token. Status output must include the hub `/status` plus each worker's name, alive flag and last log line, and the launcher must report a worker that exits at startup.\n\nVERDICT: CHANGES\n\n",
+      "test_asked": " does with empty ssh output isn't fixed. The new matching-run `stop` test is the passing control.\n   - Repeat start (lines 337\u2013345): sampling PIDs can miss a duplicate that launches and then loses the lock. Make `<home>/repo/.venv/bin/python` a bash shim that appends one line per call to a launch log, then `exec`s `sys.executable \"$@\"`. Assert the second `start_script` adds no lines. Also assert each `worker.log` still starts with its `run=\u2026 worker=\u2026` line (a relaunch would truncate it through `>`).\n3. **No-retry and real lock: keep both.**\n   - Replace the closed port with a local HTTP server that answers 500 on `/config` and counts requests. Assert exit code 1 and exactly one `/config` request. Keep the closed-port case too.\n   - Lock: while the owner is alive, `fcntl.flock(fd, LOCK_EX | LOCK_NB)` on `worker.lock` must raise `BlockingIOError`. After `owner.kill()` and `wait()`, it must succeed (release it before starting the next worker).\n4. **Side effects and waits:**\n   - `readline()` at line 480 has no deadline: keep. Read it in a thread or with `select`, timeout around 15 s, and fail with a clear message.\n   - Cleanup by substring (lines 147\u2013157): nit, not blocking. The substring is the test's own unique `tmp_path`, so it can't match another test's processes. Optionally use `start_new_session=True` in `_bash` and `killpg` the tracked groups instead.\n   - Also required (my addition): `_fake_farm_tree` runs `farmctl.py` with `cwd=tree`, and `_bash` runs with the default cwd. Unless `hexaz` is installed, nothing there can import `hexaz`. Set `PYTHONPATH=<ROOT>` in both environments so a correct implementation doesn't fail on imports.\n5. **Optional items:**\n   - Status format: keep as a must-fix, because it's a fairness problem. Exact-token `\"yes\"`/`\"no\"` checks reject a reasonable format like `alive=yes`. Instead, find the line that contains the worker name, check yes/no with a word-boundary regex, and also check that the line contains that worker's last log line (SPEC requires it, and nothing checks it now).\n   - Swapped-pair decoy: nit. A process with `--run a-4 --worker hexfarm` (pid file in `a-4`) catches a matcher that only checks the tokens appear somewhere, without checking adjacency. Cheap, worth adding.\n   - The escalation test stays `slow`: nit. It's SPEC behavior, but not an acceptance check, and it costs about 10 s.\n\n**My own checks:**\n- Coverage: the INI parse, refusing a wrong run, local start\u2013stop\u2013start, force-stop safety and the three promises are all covered. `check`/`deploy` to a real host is a manual check.\n- Fairness: the rest only uses names SPEC fixes.\n- Safety: it only writes under `tmp_path`.\n- Speed: fine.\n\n**Later (M13d test-writer):** a successful `farmctl start`/`status` through the CLI, once SPEC fixes where the launcher reads the token. Status output must include the hub `/status` plus each worker's name, alive flag and last log line, and the launcher must report a worker that exits at startup.\n\nVERDICT: CHANGES\n\n"
     },
     "M13d": {
       "title": "Farm interrupt/restart proof \u00b7 impl: keith \u00b7 tests: claude",
@@ -560,6 +561,10 @@
     }
   },
   "events": [
+    "2026-12-12 17:40  M13c: test review: CHANGES",
+    "2026-12-12 17:39  M13c: claude reviews the new test (final say)",
+    "2026-12-12 17:39  M13c: codex first pass recommends CHANGES",
+    "2026-12-12 17:38  M13c: codex reviews the new test (first pass)",
     "2026-12-12 17:38  M13c: test validation passed",
     "2026-12-12 17:30  M13c: test-writer (claude) attempt 1",
     "2026-12-12 17:30  M13c: SPEC says claude writes this test",
@@ -635,11 +640,7 @@
     "2026-12-11 20:47  M10b: its test was written but never approved - reviewing it before the build starts",
     "2026-12-11 20:47  run started (M10b to M10b)",
     "2026-12-11 20:47  M10b: --retry: counters reset, starting again with the junior",
-    "2026-12-11 17:46  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n, flag `== 0` and exactly one stop per child.\n- **Bench numbers compared as numbers: done.** The parser handles grouped digits and exponents. Both rates are checked within 2% in stdout and in `BENCH.md`, and the machine-name and CPU-name chec. Needs you; resume with --retry.",
-    "2026-12-11 17:46  M10b: test review: CHANGES",
-    "2026-12-11 17:45  M10b: claude reviews the new test (final say)",
-    "2026-12-11 17:45  M10b: codex first pass recommends CHANGES",
-    "2026-12-11 17:44  M10b: codex reviews the new test (first pass)"
+    "2026-12-11 17:46  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n, flag `== 0` and exactly one stop per child.\n- **Bench numbers compared as numbers: done.** The parser handles grouped digits and exponents. Both rates are checked within 2% in stdout and in `BENCH.md`, and the machine-name and CPU-name chec. Needs you; resume with --retry."
   ],
   "first_pass_turn": 1
 }

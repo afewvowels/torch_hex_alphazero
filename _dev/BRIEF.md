@@ -198,12 +198,6 @@ All milestones:
   - By hand: `farmctl check` and `deploy` to one real host.
 - Depends on: M13b
 
-## Test promises due by M13c (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M13c (tests): continue after 409: inject a 409 on the first push only, let the same `worker_main` make a second shard, and assert the second shard is uploaded, the existing hub file is unchanged and the rejected bytes stay in `outbox/rejected/` (from R111 / M13b)
-- [ ] M13c (tests): checksum retry keeps the old evaluator. During the backoff after the `ChecksumError`, assert that the active evaluator is still the old one and that no game starts on the failed checkpoint (from R112 / M13b)
-
 ## Promises due by M13c (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
