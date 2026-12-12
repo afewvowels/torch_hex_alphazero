@@ -204,11 +204,6 @@ All milestones:
   - `_classify` maps each listed case to the listed exception.
 - Depends on: M8, M9
 
-## Test promises due by M13a (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M12 (tests): checkpoint CLI parity failure: force `parity_check` > 1e-4 (e.g. patch it in a subprocess-free `main([...])` call) and assert exit code 1 and that a pre-existing file at the output path is left unchanged (from R95 / M11)
-
 ## Promises due by M13a (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
