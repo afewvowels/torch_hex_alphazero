@@ -1,8 +1,8 @@
 {
   "mod": "torch_hex_alphazero",
   "started": "2026-12-10 16:11",
-  "status": "running",
-  "note": "",
+  "status": "paused",
+  "note": "M13c: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n`_kill_groups` kills the tracked groups.\n- **Status check:** finds the worker's line by name, checks yes/no as whole words outside the log text, and requires the worker's last log line.\n- **Swapped run/worker decoy (`a-4`)** is added. The esc. Needs you; resume with --retry.",
   "order": [
     "M0",
     "M1",
@@ -273,18 +273,6 @@
       "test_asked": "",
       "owner": "",
       "esc_fixes": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 2,
-          "test_esc_tries": 1,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_ready": true
     },
     "M10c": {
@@ -308,18 +296,6 @@
       "base_commit": "742fe5ba7d7277f63f2576081520002224092047",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 2,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -348,18 +324,6 @@
       "base_commit": "b81c576e9cea87dc48ebd95b5bebdc1def64309e",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 2,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 1,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -377,18 +341,6 @@
       "base_commit": "14f0651784f7399f46ceba42dbfafc86563389e1",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -406,22 +358,10 @@
       "base_commit": "a7df597db3cafc2242ed9783f6bc508119b19fdd",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "write_test",
-        "counters": {
-          "attempts": 0,
-          "test_attempts": 2,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_escalated": true,
       "test_by_tag": true,
-      "test_attempts": 2,
-      "test_esc_tries": 2,
+      "test_attempts": 3,
+      "test_esc_tries": 3,
       "test_author": "claude",
       "agent_errors": 0,
       "test_feedback": "The test reviewer asked for changes (this list is final):\n`_kill_groups` kills the tracked groups.\n- **Status check:** finds the worker's line by name, checks yes/no as whole words outside the log text, and requires the worker's last log line.\n- **Swapped run/worker decoy (`a-4`)** is added. The escalation test is still marked `slow`.\n\n**Codex's three points: I'm keeping all three. Each is either a timing race or a hang in a check that's already in the test.**\n1. **Fix the restart count race (line 454).** `start_script` starts the workers with `nohup \u2026 &`, so bash can return before a worker runs the shim's `printf`. A correct implementation could then fail on the count of 4. Move `assert len(_launches(launch_log)) == 4` to after the \"new shards after the restart\" wait (lines 455\u2013458). By then both new workers have pushed, so both shim lines exist. The 2 at line 408 is already checked after a shard wait, so it's fine.\n2. **Make `_bash` timeouts unable to hang (lines 119\u2013122).** On timeout it kills only bash, then calls `communicate()` with no deadline. A wrong implementation whose background worker keeps the stdout or stderr pipe open (for example, no `> worker.log 2>&1`) would hang the whole run instead of failing. On `TimeoutExpired`:\n   - call `os.killpg(proc.pid, SIGKILL)`, ignoring `OSError`;\n   - then call `proc.communicate(timeout=5)`, and if that also times out, close the pipes;\n   - then re-raise.\n3. **Replace the escalation test's fixed sleep with a readiness signal (line 547).** `time.sleep(1.0)` assumes the decoy has installed `SIG_IGN` within 1 s. On a loaded runner, `SIGTERM` can arrive first: the decoy dies from TERM and the `-SIGKILL` and \u22659 s checks both fail.\n   - With `ignore_term=True`, have the decoy create a ready file (path passed in) after `signal.signal(...)`. Put that path in the `-c` body, not in the argv after `-m`, so the cmdline still matches.\n   - Wait for the file with `_wait_for(..., 10, \"decoy to ignore SIGTERM\")`.\n   - Keep the `slow` marker.\n\n**Nothing else in the test is plainly wrong.** I checked:\n- **Expected values:** the 2 and 4 launch counts, `-SIGTERM` for the force-stopped decoy, `-SIGKILL` and \u22659 s for escalation, and the exact `skip <w>: pid <pid> is not this worker` text fixed by SPEC.\n- **Shim vs. SPEC's symlink:** the shim `exec`s python, so it keeps the same pid. `$!`, `worker.pid` and `/proc/<pid>/cmdline` stay consistent with the symlink SPEC describes.\n- **Coverage, fairness, safety, speed:** unchanged since the last round, and all fine. Every SPEC acceptance check is covered except `check` and `deploy` to a real host, which SPEC lists as a manual check.\n\n**Later (M13d test-writer):** a successful `farmctl start` and `status` through the CLI, once SPEC fixes where the launcher reads the token. That test should check:\n- the launcher confirms the hub's `/status` before it starts workers;\n- the `status` output combines the hub `/status` with each worker's name, alive flag and last log line;\n- a worker that exits at startup is reported.\n\nVERDICT: CHANGES\n\n",
@@ -561,6 +501,7 @@
     }
   },
   "events": [
+    "2026-12-12 17:45  PAUSED: M13c: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n`_kill_groups` kills the tracked groups.\n- **Status check:** finds the worker's line by name, checks yes/no as whole words outside the log text, and requires the worker's last log line.\n- **Swapped run/worker decoy (`a-4`)** is added. The esc. Needs you; resume with --retry.",
     "2026-12-12 17:45  M13c: test review: CHANGES",
     "2026-12-12 17:45  M13c: claude reviews the new test (final say)",
     "2026-12-12 17:45  M13c: codex first pass recommends CHANGES",
@@ -639,8 +580,7 @@
     "2026-12-11 21:04  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it",
     "2026-12-11 20:50  M10b: test-writer (claude) attempt 2",
     "2026-12-11 20:50  M10b: SPEC says claude writes this test",
-    "2026-12-11 20:50  M10b: test review: CHANGES",
-    "2026-12-11 20:49  M10b: claude reviews the new test (final say)"
+    "2026-12-11 20:50  M10b: test review: CHANGES"
   ],
   "first_pass_turn": 1
 }

@@ -2,7 +2,10 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
+**Status:** paused: M13c: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+`_kill_groups` kills the tracked groups.
+- **Status check:** finds the worker's line by name, checks yes/no as whole words outside the log text, and requires the worker's last log line.
+- **Swapped run/worker decoy (`a-4`)** is added. The esc. Needs you; resume with --retry.  
 **Updated:** 2026-12-12 17:45
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
@@ -42,6 +45,10 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 17:45  PAUSED: M13c: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+`_kill_groups` kills the tracked groups.
+- **Status check:** finds the worker's line by name, checks yes/no as whole words outside the log text, and requires the worker's last log line.
+- **Swapped run/worker decoy (`a-4`)** is added. The esc. Needs you; resume with --retry.
 - 2026-12-12 17:45  M13c: test review: CHANGES
 - 2026-12-12 17:45  M13c: claude reviews the new test (final say)
 - 2026-12-12 17:45  M13c: codex first pass recommends CHANGES
@@ -121,4 +128,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 20:50  M10b: test-writer (claude) attempt 2
 - 2026-12-11 20:50  M10b: SPEC says claude writes this test
 - 2026-12-11 20:50  M10b: test review: CHANGES
-- 2026-12-11 20:49  M10b: claude reviews the new test (final say)
