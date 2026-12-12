@@ -33,24 +33,7 @@
 - The M12 user-owned ONNX install remains open. Direct imports fail in the shared docs venv, and its site-packages directory is outside the writable workspace. Pytest still uses the existing dependency bridge.
 - The required command exited 1 after pytest reported 488 passed, 5 skipped, 13 failed and 12 warnings in 266 seconds. The failures were at IPv4 socket creation (`PermissionError: [Errno 1] Operation not permitted`) in four M13a and nine M13b grader cases. All eight M13b cases that did not require IPv4 passed. The focused regression run reported 85 passed and 1 skipped. The standalone `node --test` passed all five test files. **RESULT: M13b FAILED.**
 
-### M13a review round
-
-- Closed R99–R105 in REVIEW.md. The hub checks authentication first and drains well-framed rejected POST bodies in chunks of at most 64 KiB before replying. It skips archive parsing and publication for those requests. The archive read is capped at 64 MiB per upload.
-- New hub tokens are published atomically with mode 0600 via `runio.publish_no_replace(..., mode=0o600)`. On the default wildcard bind, the startup URL uses the machine hostname. The existing M13c promise remains open for the launcher and remote token files.
-- Added regression coverage for drained error replies, a delayed 4 MiB wrong-token upload over loopback, a body read timeout, and nonzero status counts. The M13a grader is unchanged. Focused farm HTTP and run storage tests passed 24 with one skip because this sandbox denies IPv4 sockets.
-- The user-owned ONNX installation remains open, as the reviewer confirmed in R98. Direct import still fails in the docs venv, which is outside the writable workspace. The existing test bridge still supplies the packages during pytest.
-- Required command exited 1 after pytest reported 476 passed, 5 skipped, 4 failed, and 12 warnings in 215 seconds. All four failures were `PermissionError: [Errno 1] Operation not permitted` at IPv4 socket creation in the unchanged M13a grader. The standalone `node --test` passed all five test files. **RESULT: M13a FAILED.**
-
-### M13a attempt 1
-
-- `hexaz/farm.py` serves authenticated status, config, latest, checkpoint and shard endpoints. The client maps transport and HTTP failures, verifies downloads before publishing them to the cache, and supports idempotent shard retries. The CLI creates or reuses `token.txt`. The private helpers are `_classify`, `_shard_meta`, and `_hub_handler`.
-- `tests/test_farm_http.py` covers the client and handler using in-memory HTTP messages, including concurrent uploads, partial requests, lost responses, conflicts, checkpoint integrity and CLI token reuse. The existing local transport tests and milestone grader were preserved.
-- `hexaz/export.py` stages both export paths in a temporary sibling via `_export_verified`, checks parity before replacing the destination, and treats non-finite parity differences as failures. Closed R94 and R96 and ticked the export promise.
-- The M12 user-owned ONNX install remains open. Direct imports in the docs venv still fail and its site-packages directory is outside the writable workspace. The existing test bridge continues to supply the packages.
-- The targeted farm unit run passed all 10 tests. The required command finished with 473 passed, 4 skipped and 4 failed in 224 seconds. All four failures were `PermissionError: [Errno 1] Operation not permitted` when the unchanged M13a grader attempted to create an IPv4 socket. Three dependent grader tests skipped after the happy path failed. The standalone Node command passed all 5 test files. **RESULT: M13a FAILED.**
-
 ## UNSURE
 
 - M13b: The spec gives retry rules for the worker loop but does not specify an initial config-fetch retry. The CLI reports a startup error and exits if it cannot fetch a valid config. Once configured, the existing retry loop handles transient hub failures.
-- M13a: No new protocol questions. The reviewer confirmed the `/status` sources from attempt 1.
 

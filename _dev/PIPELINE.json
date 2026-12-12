@@ -369,7 +369,7 @@
     },
     "M13b": {
       "title": "Remote worker over the hub (retries and pinning) \u00b7 impl: codex \u00b7 tests: codex",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -541,6 +541,8 @@
     }
   },
   "events": [
+    "2026-12-12 17:29  M13b: _dev compacted for the next milestone: REVIEW + STATUS 22 KB -> 11 KB (history in _dev/archive/)",
+    "2026-12-12 17:29  M13b: VERDICT APPROVED",
     "2026-12-12 17:20  M13b: codex first pass recommends CHANGES",
     "2026-12-12 17:16  M13b: review round 1 by codex or gemini then claude",
     "2026-12-12 17:16  M13b: codex exited 0; orchestrator ftest -> RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed)",
@@ -618,9 +620,7 @@
     "2026-12-11 17:43  M10b: test-writer (claude) attempt 3",
     "2026-12-11 17:43  M10b: test review: CHANGES",
     "2026-12-11 17:42  M10b: claude reviews the new test (final say)",
-    "2026-12-11 17:42  M10b: codex first pass recommends CHANGES",
-    "2026-12-11 17:41  M10b: codex reviews the new test (first pass)",
-    "2026-12-11 17:41  M10b: test validation passed"
+    "2026-12-11 17:42  M10b: codex first pass recommends CHANGES"
   ],
   "first_pass_turn": 1
 }
