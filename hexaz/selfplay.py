@@ -11,8 +11,8 @@ the winner, else -1 (so z alternates every ply, the piece swap included).
 float32, mask uint8, z float32, and a 0-d str `meta` holding JSON), written
 atomically through `runio.atomic_write_bytes`.
 
-`worker_main` drives a local worker against a transport (`LocalTransport`
-here; M13b adds the hub form): it first re-pushes anything left in the
+`worker_main` drives a worker against a local or HTTP transport: it first
+re-pushes anything left in the
 outbox, then loops — wait for a checkpoint (poll every 10 s, checking STOP),
 fetch and load it when its step differs from the loaded one (pinned for the
 whole game), play games (`swap_rule = rng.random() < cfg["swap_mix"]`), and
@@ -36,6 +36,8 @@ Error routing (BRIEF M8, checked in this order):
 
 CLI (local form): `python -m hexaz.selfplay runs/<run> --worker NAME
 [--shards K] [--device cpu] [--seed S]`.
+CLI (remote form): `python -m hexaz.selfplay --hub URL --run RUN
+--token-file F --worker NAME --home DIR [--device cpu] [--seed S]`.
 """
 
 from __future__ import annotations
@@ -44,6 +46,7 @@ import argparse
 import io
 import json
 import logging
+import os
 import re
 import sys
 import time
@@ -54,9 +57,10 @@ from pathlib import Path
 import numpy as np
 
 from hexaz import runio
-from hexaz.config import load_config
+from hexaz.config import RUN_NAME_RE, load_config, validate_config
 from hexaz.farm import (
     ChecksumError,
+    HubClient,
     HubError,
     HubForbidden,
     HubRejected,
@@ -417,16 +421,21 @@ def worker_main(
         return
 
 
-# --- CLI (local form) ----------------------------------------------------------
+# --- CLI ---------------------------------------------------------------------
 
 
 def main(argv=None):
-    """`python -m hexaz.selfplay runs/<run> --worker NAME [--shards K] ...`."""
+    """Run a local or remote self-play worker."""
     parser = argparse.ArgumentParser(
         prog="python -m hexaz.selfplay",
-        description="Local self-play worker (BRIEF M8, local form).",
+        description="Local or remote self-play worker.",
     )
-    parser.add_argument("run_dir", help="the runs/<run> directory")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("run_dir", nargs="?", help="the local runs/<run> directory")
+    mode.add_argument("--hub", help="remote hub URL")
+    parser.add_argument("--run", help="remote run name")
+    parser.add_argument("--token-file", type=Path, help="file containing the hub token")
+    parser.add_argument("--home", type=Path, help="remote worker home directory")
     parser.add_argument("--worker", required=True, help=f"worker name, matching {WORKER_NAME_RE}")
     parser.add_argument("--shards", type=int, default=None, help="stop after this many shards")
     parser.add_argument("--device", default="cpu", help="torch device for the net (default cpu)")
@@ -435,23 +444,48 @@ def main(argv=None):
     if re.fullmatch(WORKER_NAME_RE, args.worker) is None:
         parser.error(f"--worker must match {WORKER_NAME_RE}, got {args.worker!r}")
 
-    run_dir = Path(args.run_dir)
-    config_path = run_dir / "config.toml"
-    stop_path = run_dir / "STOP"
-    # Wait until the run's config exists, polling every second and checking
-    # STOP (the launcher may create the run dir after starting the worker).
-    while not config_path.exists():
-        if stop_path.exists():
-            _log.info("STOP present before the run config appeared; exiting")
-            return 0
-        time.sleep(_CONFIG_POLL)
-    cfg = load_config(config_path)
-    if cfg["run"] != run_dir.name:
-        print(
-            f"run identity: config.toml run {cfg['run']!r} != directory {run_dir.name!r}",
-            file=sys.stderr,
-        )
-        return 1
+    pid_path = None
+    if args.hub is not None:
+        if args.run is None or args.token_file is None or args.home is None:
+            parser.error("--hub requires --run, --token-file and --home")
+        if re.fullmatch(RUN_NAME_RE, args.run) is None:
+            parser.error(f"--run must match {RUN_NAME_RE}, got {args.run!r}")
+        print(f"run={args.run} worker={args.worker} hub={args.hub}", flush=True)
+        run_dir = args.home / args.run
+        worker_dir = run_dir / args.worker
+        try:
+            token = args.token_file.read_text(encoding="utf-8").strip()
+            transport = HubClient(args.hub, token, worker_dir / "cache")
+            response = transport.config()
+            if response["run"] != args.run:
+                raise ValueError(f"hub run {response['run']!r} differs from --run {args.run!r}")
+            cfg = validate_config(response["config"])
+            if cfg["run"] != args.run:
+                raise ValueError(f"hub config run {cfg['run']!r} differs from --run {args.run!r}")
+        except (OSError, HubError, HubRejected, KeyError, TypeError, ValueError) as exc:
+            print(f"remote worker startup: {exc}", file=sys.stderr)
+            return 1
+        pid_path = worker_dir / "worker.pid"
+    else:
+        if any(value is not None for value in (args.run, args.token_file, args.home)):
+            parser.error("--run, --token-file and --home require --hub")
+        run_dir = Path(args.run_dir)
+        config_path = run_dir / "config.toml"
+        # The local launcher may create the run dir after starting the worker.
+        while not config_path.exists():
+            if (run_dir / "STOP").exists():
+                _log.info("STOP present before the run config appeared; exiting")
+                return 0
+            time.sleep(_CONFIG_POLL)
+        cfg = load_config(config_path)
+        if cfg["run"] != run_dir.name:
+            print(
+                f"run identity: config.toml run {cfg['run']!r} != directory {run_dir.name!r}",
+                file=sys.stderr,
+            )
+            return 1
+        transport = LocalTransport(run_dir)
+        worker_dir = run_dir / "workers" / args.worker
     # One CPU worker = one core (R92, measured in M11): with PyTorch's default
     # intra-op threads, K workers on K cores oversubscribe and run >10x slower.
     import torch
@@ -459,19 +493,26 @@ def main(argv=None):
     threads_before = torch.get_num_threads()
     if _uses_cpu(args.device):
         torch.set_num_threads(WORKER_CPU_THREADS)
+    pid_written = False
     try:
+        if pid_path is not None:
+            pid_path.parent.mkdir(parents=True, exist_ok=True)
+            runio.atomic_write_bytes(pid_path, f"{os.getpid()}\n".encode("ascii"))
+            pid_written = True
         worker_main(
-            LocalTransport(run_dir),
+            transport,
             run_dir,
             args.worker,
             cfg,
             device=args.device,
             max_shards=args.shards,
-            outbox=run_dir / "workers" / args.worker / "outbox",
+            outbox=worker_dir / "outbox",
             seed=args.seed,
-            stop_path=stop_path,
+            stop_path=run_dir / "STOP",
         )
     finally:
+        if pid_written:
+            pid_path.unlink(missing_ok=True)
         torch.set_num_threads(threads_before)
     return 0
 

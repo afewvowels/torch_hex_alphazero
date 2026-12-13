@@ -27,10 +27,13 @@ launcher, which then stops them cleanly through STOP.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
+import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -105,16 +108,22 @@ def _pid_alive(pid):
 
 def _acquire_lock(lock):
     """SPEC step 1. True if acquired; False means return 2."""
-    if _create_lock(lock):
-        return True
-    pid = _lock_pid(lock)
-    if pid is not None and _pid_alive(pid):
-        return False
+    # The run directory provides a stable inode while stale lock files are replaced.
+    fd = os.open(lock.parent, os.O_RDONLY | os.O_DIRECTORY)
     try:
-        os.unlink(lock)
-    except FileNotFoundError:
-        pass
-    return _create_lock(lock)  # retried exactly once
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        if _create_lock(lock):
+            return True
+        pid = _lock_pid(lock)
+        if pid is not None and _pid_alive(pid):
+            return False
+        try:
+            os.unlink(lock)
+        except FileNotFoundError:
+            pass
+        return _create_lock(lock)  # retried exactly once
+    finally:
+        os.close(fd)
 
 
 def _release_lock(lock):
@@ -141,6 +150,28 @@ def _start(cmd, log_path):
     with open(log_path, "ab") as log:
         return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=True)
+
+
+def _start_tracked(procs, i, cmd, log_path):
+    """Defer the main thread's SIGINT handler until the child is tracked."""
+    previous = signal.getsignal(signal.SIGINT)
+    if threading.current_thread() is not threading.main_thread() or not callable(previous):
+        procs[i] = _start(cmd, log_path)
+        return
+
+    pending = None
+
+    def defer(signum, frame):
+        nonlocal pending
+        pending = (signum, frame)
+
+    try:
+        signal.signal(signal.SIGINT, defer)
+        procs[i] = _start(cmd, log_path)
+    finally:
+        signal.signal(signal.SIGINT, previous)
+        if pending is not None:
+            previous(*pending)
 
 
 def _touch_stop(stop):
@@ -213,7 +244,10 @@ def _supervise_locked(cmds, run, minutes, poll, grace, ready_timeout):
     # Step 3/5: the trainer.
     try:
         logs.mkdir(parents=True, exist_ok=True)
-        procs[0] = _start(cmds[0], logs / "0.log")
+        _start_tracked(procs, 0, cmds[0], logs / "0.log")
+    except KeyboardInterrupt:
+        _stop_all(procs, stop, grace)
+        return 0 if _report(procs, cmds) else 1
     except OSError as exc:
         print(f"run_local: child 0 (trainer) failed to start: {exc}", file=sys.stderr, flush=True)
         _touch_stop(stop)
@@ -243,7 +277,7 @@ def _supervise_locked(cmds, run, minutes, poll, grace, ready_timeout):
     if not interrupted:
         for i in range(1, len(cmds)):
             try:
-                procs[i] = _start(cmds[i], logs / f"{i}.log")
+                _start_tracked(procs, i, cmds[i], logs / f"{i}.log")
             except OSError as exc:
                 print(f"run_local: child {i} ({_role(i)}) failed to start: {exc}: "
                       f"{' '.join(cmds[i])}", file=sys.stderr, flush=True)

@@ -13,9 +13,8 @@ torch.save into a BytesIO and writes it through `runio.atomic_write_bytes`
 net from the stored config, loads the weights, sets eval() and returns
 (net, ckpt_dict).
 
-Checkpoints are first-party files written by save_checkpoint, so load_net reads
-them with weights_only=False (the same mode the milestone grader reads them
-with); nothing here unpickles untrusted data.
+Checkpoint data contains tensors and primitive values. load_net uses PyTorch's
+restricted weights-only loader, including for checkpoints fetched from a hub.
 """
 
 from __future__ import annotations
@@ -133,7 +132,7 @@ def load_net(path, device="cpu"):
     to `device` and set to eval(). The raw checkpoint dict is returned too, so
     callers (M9's trainer resume) can read step/ledger/optimizer from it.
     """
-    ckpt = torch.load(path, map_location=device, weights_only=False)
+    ckpt = torch.load(path, map_location=device, weights_only=True)
     cfg = ckpt["config"]
     net = HexNet(blocks=cfg["blocks"], channels=cfg["channels"])
     net.load_state_dict(ckpt["model"])
