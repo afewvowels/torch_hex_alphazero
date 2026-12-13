@@ -27,7 +27,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M12 Browser spike · impl: claude · tests: no | done | 1 | 1 | 0 | RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M13b Remote worker over the hub (retries and  | done | 1 | 1 | 0 | RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13c Farm launcher · impl: claude · tests: cl | review | 1 | 1 | 0 | RESULT: M13c PASSED (575 passed, 1 skipped, 14 warnings; node 53 passed) |
+| M13c Farm launcher · impl: claude · tests: cl | fix_review | 1 | 1 | 0 | RESULT: M13c PASSED (575 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
 | M15 7x7 training runs · impl: keith · tests: | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-13 12:43  M13c: VERDICT CHANGES
 - 2026-12-13 12:43  M13c: kept 3 open first-pass item(s) in REVIEW.md
 - 2026-12-13 12:33  M13c: codex first pass recommends CHANGES
 - 2026-12-13 12:28  M13c: review round 1 by codex or gemini then claude
@@ -124,4 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-12 13:48  M11: claude reviews the new test
 - 2026-12-12 13:48  M11: test validation passed
 - 2026-12-12 13:43  M11: test-writer (codex) attempt 1
-- 2026-12-12 13:42  M11: the test has no [M11] checks yet - the test-writer goes first

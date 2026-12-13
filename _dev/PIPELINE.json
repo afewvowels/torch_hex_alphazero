@@ -351,7 +351,7 @@
     },
     "M13c": {
       "title": "Farm launcher \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review",
+      "phase": "fix_review",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -370,12 +370,12 @@
       "owner": "",
       "esc_fixes": 0,
       "step_started": {
-        "phase": "review",
+        "phase": "fix_review",
         "counters": {
           "attempts": 1,
           "test_attempts": 2,
           "test_esc_tries": 1,
-          "review_rounds": 0,
+          "review_rounds": 1,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
@@ -517,6 +517,7 @@
     }
   },
   "events": [
+    "2026-12-13 12:43  M13c: VERDICT CHANGES",
     "2026-12-13 12:43  M13c: kept 3 open first-pass item(s) in REVIEW.md",
     "2026-12-13 12:33  M13c: codex first pass recommends CHANGES",
     "2026-12-13 12:28  M13c: review round 1 by codex or gemini then claude",
@@ -595,8 +596,7 @@
     "2026-12-12 13:49  M11: test approved - the implementer starts",
     "2026-12-12 13:48  M11: claude reviews the new test",
     "2026-12-12 13:48  M11: test validation passed",
-    "2026-12-12 13:43  M11: test-writer (codex) attempt 1",
-    "2026-12-12 13:42  M11: the test has no [M11] checks yet - the test-writer goes first"
+    "2026-12-12 13:43  M11: test-writer (codex) attempt 1"
   ],
   "first_pass_turn": 1
 }
