@@ -1,0 +1,47 @@
+{
+ "ort_version": "1.31.1",
+ "sizes": {
+  "11": [
+   {
+    "eval": {},
+    "file": "hex11_dev.onnx",
+    "level": "dev",
+    "name": "Dev",
+    "sims": 64,
+    "swap_modes": [
+     "off",
+     "on"
+    ],
+    "temperature": 0.0
+   }
+  ],
+  "7": [
+   {
+    "eval": {},
+    "file": "hex7_dev.onnx",
+    "level": "dev",
+    "name": "Dev",
+    "sims": 64,
+    "swap_modes": [
+     "off",
+     "on"
+    ],
+    "temperature": 0.0
+   }
+  ],
+  "9": [
+   {
+    "eval": {},
+    "file": "hex9_dev.onnx",
+    "level": "dev",
+    "name": "Dev",
+    "sims": 64,
+    "swap_modes": [
+     "off",
+     "on"
+    ],
+    "temperature": 0.0
+   }
+  ]
+ }
+}

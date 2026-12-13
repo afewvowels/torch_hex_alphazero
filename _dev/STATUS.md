@@ -18,22 +18,50 @@
 | M10b Local launcher and benchmark script | attempt 1: complete, awaiting orchestrator run | `scripts/run_local.py`, `scripts/bench_selfplay.py`, R79 fix in `hexaz/train.py`, R83 fix in `scripts/make_heldout.py`, `tests/test_run_local.py`. Test command run by me: 405 passed, 1 skipped (pre-existing env skip), node 36/36; grader `test_M10b.py` 32/32. See "M10b attempt 1". |
 | M10c Learning proof and throughput numbers | done by keith (742fe5b) | `docs/BENCH.md` |
 | M11 ONNX export and parity | attempt 2: complete, awaiting orchestrator run | Attempt 1 failed only because the docs venv has no `onnx`/`onnxruntime`. Attempt 2: `tests/conftest.py` links those packages in from the project's own `.venv` when the interpreter lacks them. `hexaz/export.py` is unchanged and passed on its first real run. Pins added to `requirements.txt`. See "M11 attempt 2". |
-| M12 | not started | |
-| M13a Farm hub and HTTP client | review fixes complete, awaiting orchestrator run | R99–R105 closed. Required run had 476 passed, 5 skipped and 4 failures at IPv4 socket creation. Node passed separately. |
-| M13b Remote worker over the hub | attempt 1 implemented, awaiting orchestrator run | 488 pytest passed, 5 skipped, 13 loopback failures in the sandbox. Node passed separately. |
-| M13c … M22 | not started | |
+| M12 Browser spike | attempt 1: code complete; **hand steps pending (user)** | The worker, spike page, vendoring and asset scripts, `docs/SPIKE.md` (tables TBD), and the R94/R96 export fix are done. Not done in this session (no network, no `python -m hexaz.export` permission, no browser): vendoring ORT, generating the dev models/fixtures/manifest, and every laptop/phone measurement. Tracked as an `M15 (user)` PROMISES line. Test command: 467 passed, 1 skipped; node 53/53; exit 0. See "M12 attempt 1". |
+| M13a … M22 | not started | |
+
+## M12 attempt 1
+- **Due promise (R94, R96), done and ticked.** `hexaz/export.py` has a new helper, `_export_checked(net, n, out_onnx)`.
+  - It exports to a `.tmp_` sibling, runs `parity_check` on that file, and `os.replace`s it into place only if parity passes.
+  - On any failure (diff > 1e-4, a non-finite diff, or an exception) it removes the tmp file and leaves an existing `out_onnx` untouched.
+  - `export_dev` and `export_checkpoint` both go through it, so a failed `export_dev` leaves no model and writes no fixture.
+  - `parity_check` now returns `math.inf` as soon as any difference is non-finite. Python's `max` hid NaN.
+  - Tests in `tests/test_export.py`:
+    - the checkpoint CLI via `main([...])`, with parity forced to 1e-3, NaN and inf: exit 1, the pre-existing file's bytes unchanged, no tmp left;
+    - a passing CLI run replaces the file;
+    - a failed `export_dev` leaves nothing behind;
+    - a real ONNX round trip with NaN weights gives `inf`.
+
+    The first of these also covers the `M12 (tests)` line (R95). I left that line for the test-writer to tick.
+- **`web/worker.js`** (first version, §2.6):
+  - `loadOrt()` dynamically imports `./vendor/ort/1.32.0/ort.wasm.min.mjs` (the version is written literally), sets `wasmPaths` to that folder resolved from `import.meta.url`, and sets `numThreads = 1`.
+  - All logic is in `createWorkerHandler({post, createSession, makeTensor, now})`. The bootstrap runs only inside a real `WorkerGlobalScope`, so node can import the file.
+  - It handles `load`, `search`, `cancel` and the spike-only `infer` (raw `policy_logits` and value, no masking).
+  - It implements the §2.6 worker rules: superseded loads are released and answered `"superseded"`; `no model`; `size mismatch`; a new search stops the running one; there is no progress after a stopped result; each search captures its session; and a retired session is released only when its in-flight count reaches 0.
+  - Evaluator: encode → `[1,4,n,n]` tensor → softmax over the legal canonical logits → `decodePolicy`. MCTS uses `cPuct` 1.5. The move comes from `selectAction(visits, temperature, mulberry32(seed))`. A stopped result has `action: null`.
+- **`web/spike/index.html` + `spike.js`:**
+  - Controls: size (7/9/11), visits (16/32/64/200/400), cold load (a fresh Worker each time, timed from `new Worker` to `loaded`), a move on the empty board and on the `black_mid` position, and a benchmark (64/200/400).
+  - **Compare** checks each `infer` reply against `fixture_<N>.json`: every logit and the value within 1e-4, PASS/FAIL per case with the max diff, and FAIL if `model_file` isn't the loaded file.
+  - The model is loaded directly from `../models/hex<N>_dev.onnx`, and every URL is relative.
+  - The page collects markdown rows for SPIKE.md.
+- **`scripts/vendor_ort.py`:** fetches the npm tarball for `web/vendor/ort/VERSION`, checks the sha512 integrity and the package name and version, copies only `ort.wasm.min.mjs`, `ort-wasm-simd-threaded.{mjs,wasm}` and `LICENSE`, and checks the literal pin in `worker.js`. `--tarball` allows an offline run.
+- **`scripts/make_spike_assets.py`:** runs exactly the SPEC `python -m hexaz.export dev ...` command for 7, 9 and 11, then writes `web/models/manifest.json` (one `dev` level per size, sims 64, temperature 0, `swap_modes` off+on, `eval` {}).
+- `docs/SPIKE.md`: the pin, setup, how to serve from a subpath, the page's controls, the MAC-count arithmetic, and the acceptance and timing tables. All results are TBD and it ends `max_sims_7 = TBD`, because nothing was measured.
+- New tests:
+  - `web/test/worker.test.js`: 11 tests with a fake session, including the session-retirement case.
+  - `web/test/spike.test.js`: 6 tests. The fixture check notes when the assets aren't generated yet and checks them once they are.
+  - `tests/test_spike_scripts.py`: 10 tests, using a fake tarball and generating assets at n = 4 and 5 into tmp.
+- New names (not in §2.2/§2.6): `hexaz.export._export_checked`; in `web/worker.js` `ORT_VERSION`, `loadOrt`, `policyFromLogits`, `C_PUCT`; in `web/spike/spike.js` `TOLERANCE`, `BENCH_SIMS`, `midGameMoves`, `modelFile`, `compareCase`, `fixtureMatchesModel`, `markdownRow`; and the scripts `scripts/vendor_ort.py` and `scripts/make_spike_assets.py`.
+- API lookup: `docs.py` reports `numpy` NOT FOUND because the system python3 has no numpy (the same as torch in earlier sessions). `np.append` and `np.isfinite` are exercised by the passing parity tests under the docs venv.
+- **Last test run** (full command): **467 passed, 1 skipped (pre-existing env skip), 212 s; node 53/53 pass; exit 0. RESULT: M12 PASSED** (automated tests only; the hand acceptance checks are still pending).
 
 ## Changes per milestone
 
-### M13b attempt 1
-
-- `hexaz/selfplay.py` validates the hub's run and config before creating worker state. The remote CLI uses the per-worker outbox and checkpoint cache, the per-run STOP path, and the shared CPU thread limit. It publishes `worker.pid` atomically and removes it on normal exit or an exception from the worker loop. The existing worker loop handles retries and pins the checkpoint for each game.
-- Verified the M13b carry-overs against the code and grader. R63, R86/R87 and R89 were already ticked in PROMISES.md but their fixes were absent. `hexaz/model.py` now uses `weights_only=True`. `scripts/run_local.py` serializes lock acquisition with an advisory lock on the run directory and defers the main thread's SIGINT handler until the new child is tracked. The R65/R72 STOP-aware retry tests and R70 checkpoint refresh were already present.
-- Added in-memory HTTP tests in `tests/test_farm_http.py` for remote config validation, successful shard publication, first-line logging, checkpoint cache placement, PID cleanup, and a fatal upload rejection that preserves the pending shard. The milestone grader was not edited.
-- The M12 user-owned ONNX install remains open. Direct imports fail in the shared docs venv, and its site-packages directory is outside the writable workspace. Pytest still uses the existing dependency bridge.
-- The required command exited 1 after pytest reported 488 passed, 5 skipped, 13 failed and 12 warnings in 266 seconds. The failures were at IPv4 socket creation (`PermissionError: [Errno 1] Operation not permitted`) in four M13a and nine M13b grader cases. All eight M13b cases that did not require IPv4 passed. The focused regression run reported 85 passed and 1 skipped. The standalone `node --test` passed all five test files. **RESULT: M13b FAILED.**
-
 ## UNSURE
-
-- M13b: The spec gives retry rules for the worker loop but does not specify an initial config-fetch retry. The CLI reports a startup error and exits if it cannot fetch a valid config. Once configured, the existing retry loop handles transient hub failures.
+- M12: **the hand acceptance checks are not done.** This session had no network (curl/npm need approval), couldn't run `python -m hexaz.export` (only `pytest` and `node --test` were allowed) and had no browser or phone. So `web/vendor/ort/1.32.0/`, the `*_dev.onnx` models, the fixtures and `manifest.json` don't exist yet. Every SPIKE.md result is TBD and `max_sims_7 = TBD`. To finish: `scripts/vendor_ort.py`, then `scripts/make_spike_assets.py`, then the steps in `docs/SPIKE.md` (PROMISES `M15 (user)` line). I didn't mark it BLOCKED, because that status is reserved for "7x7 misses the phone budget at 16 visits".
+- M12: the ORT pin, **1.32.0**, is chosen to match the Python `onnxruntime==1.32.0`. I couldn't check that onnxruntime-web 1.32.0 exists on npm, or that its `dist/` still has `ort.wasm.min.mjs` and `ort-wasm-simd-threaded.{mjs,wasm}` (the layout since 1.19). `vendor_ort.py` fails loudly if they're missing. If it does, change the version in `VERSION` and in the two literal paths in `worker.js` together; a node test keeps the three in sync.
+- M12: a stopped search's `result` has `action: null` (the SPEC doesn't say what a stopped result's action is, and the client drops stopped results anyway).
+- M12: the dev manifest entries use `sims: 64` and `temperature: 0` as placeholders. The spike never reads the manifest.
+- M12: the `M12 (user)` promise (install onnx/onnxruntime into `docs/venv`) is still open, so the `tests/conftest.py` bridge stays (R93 REPLY).
 

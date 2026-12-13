@@ -1,388 +1,132 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
-## 2026-12-12 17:29 M13b-r1-claude: RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed)
+## 2026-12-12 16:08 M12-r1-claude: RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed)
 ```
   ...
-# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+# Subtest: policyFromLogits rejects a wrong-length policy
+ok 44 - policyFromLogits rejects a wrong-length policy
   ---
-  duration_ms: 0.788335
+  duration_ms: 0.468377
   ...
-# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
-ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
+# Subtest: worker.js imports the ORT version written in web/vendor/ort/VERSION, literally
+ok 45 - worker.js imports the ORT version written in web/vendor/ort/VERSION, literally
   ---
-  duration_ms: 1.252536
+  duration_ms: 1.186885
   ...
-# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
-ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
+# Subtest: load replies loaded with n; search without a model or at the wrong size errors
+ok 46 - load replies loaded with n; search without a model or at the wrong size errors
   ---
-  duration_ms: 1.405966
+  duration_ms: 1.009837
   ...
-# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
-ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
+# Subtest: search runs MCTS on the net evaluator and picks the argmax at temperature 0
+ok 47 - search runs MCTS on the net evaluator and picks the argmax at temperature 0
   ---
-  duration_ms: 2.547948
+  duration_ms: 16.874459
   ...
-# Subtest: search: shouldStop before the first sim stops with zero visits
-ok 31 - search: shouldStop before the first sim stops with zero visits
+# Subtest: infer returns the raw session outputs for fromMoves(...).encode()
+ok 48 - infer returns the raw session outputs for fromMoves(...).encode()
   ---
-  duration_ms: 0.368594
+  duration_ms: 0.54792
   ...
-# Subtest: search: onProgress fires at the default interval of 16
-ok 32 - search: onProgress fires at the default interval of 16
+# Subtest: an older load that finishes after a newer one is superseded and released
+ok 49 - an older load that finishes after a newer one is superseded and released
   ---
-  duration_ms: 8.023081
+  duration_ms: 60.123516
   ...
-# Subtest: selectAction: ties go to the lowest index; bad inputs throw
-ok 33 - selectAction: ties go to the lowest index; bad inputs throw
+# Subtest: a new search stops the running one; a stopped search posts no progress after its result
+ok 50 - a new search stops the running one; a stopped search posts no progress after its result
   ---
-  duration_ms: 0.527385
+  duration_ms: 68.39478
   ...
-# Subtest: selectAction: sampling never lands on a zero-visit action
-ok 34 - selectAction: sampling never lands on a zero-visit action
+# Subtest: cancel stops only the named search
+ok 51 - cancel stops only the named search
   ---
-  duration_ms: 5.97363
+  duration_ms: 14.79244
   ...
-# Subtest: search: with the swap rule the SWAP edge is descended and backed up
-ok 35 - search: with the swap rule the SWAP edge is descended and backed up
+# Subtest: a newer load stops the search on the old session and releases it only after its run settles
+ok 52 - a newer load stops the search on the old session and releases it only after its run settles
   ---
-  duration_ms: 0.892683
+  duration_ms: 67.759996
   ...
-# Subtest: web/package.json is a private ES module package with no dependencies
-ok 36 - web/package.json is a private ES module package with no dependencies
+# Subtest: unknown request types are reported
+ok 53 - unknown request types are reported
   ---
-  duration_ms: 6.552971
+  duration_ms: 1.063063
   ...
-1..36
-# tests 36
+1..53
+# tests 53
 # suites 0
-# pass 36
+# pass 53
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 235.668906
+# duration_ms 531.57038
 ```
 
-## 2026-12-12 17:16 M13b-a1-codex: RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed)
+## 2026-12-12 15:35 M12-a1-claude: RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed)
 ```
   ...
-# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
+# Subtest: policyFromLogits rejects a wrong-length policy
+ok 44 - policyFromLogits rejects a wrong-length policy
   ---
-  duration_ms: 0.985726
+  duration_ms: 0.361352
   ...
-# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
-ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
+# Subtest: worker.js imports the ORT version written in web/vendor/ort/VERSION, literally
+ok 45 - worker.js imports the ORT version written in web/vendor/ort/VERSION, literally
   ---
-  duration_ms: 1.456516
+  duration_ms: 1.116211
   ...
-# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
-ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
+# Subtest: load replies loaded with n; search without a model or at the wrong size errors
+ok 46 - load replies loaded with n; search without a model or at the wrong size errors
   ---
-  duration_ms: 1.845028
+  duration_ms: 1.003375
   ...
-# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
-ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
+# Subtest: search runs MCTS on the net evaluator and picks the argmax at temperature 0
+ok 47 - search runs MCTS on the net evaluator and picks the argmax at temperature 0
   ---
-  duration_ms: 1.768654
+  duration_ms: 15.877279
   ...
-# Subtest: search: shouldStop before the first sim stops with zero visits
-ok 31 - search: shouldStop before the first sim stops with zero visits
+# Subtest: infer returns the raw session outputs for fromMoves(...).encode()
+ok 48 - infer returns the raw session outputs for fromMoves(...).encode()
   ---
-  duration_ms: 0.312785
+  duration_ms: 0.531299
   ...
-# Subtest: search: onProgress fires at the default interval of 16
-ok 32 - search: onProgress fires at the default interval of 16
+# Subtest: an older load that finishes after a newer one is superseded and released
+ok 49 - an older load that finishes after a newer one is superseded and released
   ---
-  duration_ms: 8.543417
+  duration_ms: 60.010433
   ...
-# Subtest: selectAction: ties go to the lowest index; bad inputs throw
-ok 33 - selectAction: ties go to the lowest index; bad inputs throw
+# Subtest: a new search stops the running one; a stopped search posts no progress after its result
+ok 50 - a new search stops the running one; a stopped search posts no progress after its result
   ---
-  duration_ms: 0.421982
+  duration_ms: 67.258029
   ...
-# Subtest: selectAction: sampling never lands on a zero-visit action
-ok 34 - selectAction: sampling never lands on a zero-visit action
+# Subtest: cancel stops only the named search
+ok 51 - cancel stops only the named search
   ---
-  duration_ms: 5.558304
+  duration_ms: 16.376117
   ...
-# Subtest: search: with the swap rule the SWAP edge is descended and backed up
-ok 35 - search: with the swap rule the SWAP edge is descended and backed up
+# Subtest: a newer load stops the search on the old session and releases it only after its run settles
+ok 52 - a newer load stops the search on the old session and releases it only after its run settles
   ---
-  duration_ms: 0.872009
+  duration_ms: 66.993869
   ...
-# Subtest: web/package.json is a private ES module package with no dependencies
-ok 36 - web/package.json is a private ES module package with no dependencies
+# Subtest: unknown request types are reported
+ok 53 - unknown request types are reported
   ---
-  duration_ms: 6.565152
+  duration_ms: 1.046588
   ...
-1..36
-# tests 36
+1..53
+# tests 53
 # suites 0
-# pass 36
+# pass 53
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 248.473545
-```
-
-## 2026-12-12 16:58 M13a-r2-claude: RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed)
-```
-  ...
-# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-  ---
-  duration_ms: 1.034079
-  ...
-# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
-ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
-  ---
-  duration_ms: 2.285118
-  ...
-# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
-ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
-  ---
-  duration_ms: 2.124303
-  ...
-# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
-ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
-  ---
-  duration_ms: 2.142766
-  ...
-# Subtest: search: shouldStop before the first sim stops with zero visits
-ok 31 - search: shouldStop before the first sim stops with zero visits
-  ---
-  duration_ms: 1.69664
-  ...
-# Subtest: search: onProgress fires at the default interval of 16
-ok 32 - search: onProgress fires at the default interval of 16
-  ---
-  duration_ms: 10.64256
-  ...
-# Subtest: selectAction: ties go to the lowest index; bad inputs throw
-ok 33 - selectAction: ties go to the lowest index; bad inputs throw
-  ---
-  duration_ms: 0.486567
-  ...
-# Subtest: selectAction: sampling never lands on a zero-visit action
-ok 34 - selectAction: sampling never lands on a zero-visit action
-  ---
-  duration_ms: 7.510792
-  ...
-# Subtest: search: with the swap rule the SWAP edge is descended and backed up
-ok 35 - search: with the swap rule the SWAP edge is descended and backed up
-  ---
-  duration_ms: 0.945934
-  ...
-# Subtest: web/package.json is a private ES module package with no dependencies
-ok 36 - web/package.json is a private ES module package with no dependencies
-  ---
-  duration_ms: 7.75643
-  ...
-1..36
-# tests 36
-# suites 0
-# pass 36
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 277.369347
-```
-
-## 2026-12-12 16:45 M13a-a2-codex-fix: RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed)
-```
-  ...
-# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-  ---
-  duration_ms: 0.865111
-  ...
-# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
-ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
-  ---
-  duration_ms: 1.31779
-  ...
-# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
-ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
-  ---
-  duration_ms: 1.954127
-  ...
-# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
-ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
-  ---
-  duration_ms: 1.704083
-  ...
-# Subtest: search: shouldStop before the first sim stops with zero visits
-ok 31 - search: shouldStop before the first sim stops with zero visits
-  ---
-  duration_ms: 1.589675
-  ...
-# Subtest: search: onProgress fires at the default interval of 16
-ok 32 - search: onProgress fires at the default interval of 16
-  ---
-  duration_ms: 9.711909
-  ...
-# Subtest: selectAction: ties go to the lowest index; bad inputs throw
-ok 33 - selectAction: ties go to the lowest index; bad inputs throw
-  ---
-  duration_ms: 0.446348
-  ...
-# Subtest: selectAction: sampling never lands on a zero-visit action
-ok 34 - selectAction: sampling never lands on a zero-visit action
-  ---
-  duration_ms: 5.362001
-  ...
-# Subtest: search: with the swap rule the SWAP edge is descended and backed up
-ok 35 - search: with the swap rule the SWAP edge is descended and backed up
-  ---
-  duration_ms: 0.869651
-  ...
-# Subtest: web/package.json is a private ES module package with no dependencies
-ok 36 - web/package.json is a private ES module package with no dependencies
-  ---
-  duration_ms: 6.305093
-  ...
-1..36
-# tests 36
-# suites 0
-# pass 36
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 240.042605
-```
-
-## 2026-12-12 16:36 M13a-r1-claude: RESULT: M13a PASSED (480 passed, 1 skipped, 12 warnings; node 36 passed)
-```
-  ...
-# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-  ---
-  duration_ms: 0.963143
-  ...
-# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
-ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
-  ---
-  duration_ms: 1.319167
-  ...
-# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
-ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
-  ---
-  duration_ms: 1.653967
-  ...
-# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
-ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
-  ---
-  duration_ms: 1.696313
-  ...
-# Subtest: search: shouldStop before the first sim stops with zero visits
-ok 31 - search: shouldStop before the first sim stops with zero visits
-  ---
-  duration_ms: 1.229546
-  ...
-# Subtest: search: onProgress fires at the default interval of 16
-ok 32 - search: onProgress fires at the default interval of 16
-  ---
-  duration_ms: 9.029205
-  ...
-# Subtest: selectAction: ties go to the lowest index; bad inputs throw
-ok 33 - selectAction: ties go to the lowest index; bad inputs throw
-  ---
-  duration_ms: 0.463129
-  ...
-# Subtest: selectAction: sampling never lands on a zero-visit action
-ok 34 - selectAction: sampling never lands on a zero-visit action
-  ---
-  duration_ms: 5.641391
-  ...
-# Subtest: search: with the swap rule the SWAP edge is descended and backed up
-ok 35 - search: with the swap rule the SWAP edge is descended and backed up
-  ---
-  duration_ms: 0.866359
-  ...
-# Subtest: web/package.json is a private ES module package with no dependencies
-ok 36 - web/package.json is a private ES module package with no dependencies
-  ---
-  duration_ms: 6.692018
-  ...
-1..36
-# tests 36
-# suites 0
-# pass 36
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 249.449527
-```
-
-## 2026-12-12 16:24 M13a-a1-codex: RESULT: M13a PASSED (480 passed, 1 skipped, 12 warnings; node 36 passed)
-```
-  ...
-# Subtest: stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-ok 27 - stubEvaluate: 3x3 swap-available and post-swap, hand-computed
-  ---
-  duration_ms: 0.767261
-  ...
-# Subtest: mulberry32: deterministic per seed, draws in [0, 1)
-ok 28 - mulberry32: deterministic per seed, draws in [0, 1)
-  ---
-  duration_ms: 1.298598
-  ...
-# Subtest: search: empty 2x2 at 1 and 2 sims, hand-traced
-ok 29 - search: empty 2x2 at 1 and 2 sims, hand-traced
-  ---
-  duration_ms: 1.346631
-  ...
-# Subtest: search: terminal root throws, zero sims is empty, state is not mutated
-ok 30 - search: terminal root throws, zero sims is empty, state is not mutated
-  ---
-  duration_ms: 1.927996
-  ...
-# Subtest: search: shouldStop before the first sim stops with zero visits
-ok 31 - search: shouldStop before the first sim stops with zero visits
-  ---
-  duration_ms: 1.678856
-  ...
-# Subtest: search: onProgress fires at the default interval of 16
-ok 32 - search: onProgress fires at the default interval of 16
-  ---
-  duration_ms: 10.360589
-  ...
-# Subtest: selectAction: ties go to the lowest index; bad inputs throw
-ok 33 - selectAction: ties go to the lowest index; bad inputs throw
-  ---
-  duration_ms: 0.453429
-  ...
-# Subtest: selectAction: sampling never lands on a zero-visit action
-ok 34 - selectAction: sampling never lands on a zero-visit action
-  ---
-  duration_ms: 5.971305
-  ...
-# Subtest: search: with the swap rule the SWAP edge is descended and backed up
-ok 35 - search: with the swap rule the SWAP edge is descended and backed up
-  ---
-  duration_ms: 0.873948
-  ...
-# Subtest: web/package.json is a private ES module package with no dependencies
-ok 36 - web/package.json is a private ES module package with no dependencies
-  ---
-  duration_ms: 6.175479
-  ...
-1..36
-# tests 36
-# suites 0
-# pass 36
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 231.5552
+# duration_ms 540.849081
 ```
 
 ## 2026-12-12 15:20 M11-r1-claude: RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed)
