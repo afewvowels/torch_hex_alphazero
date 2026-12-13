@@ -1,5 +1,5 @@
-# BRIEF for M12
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M12's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M13c
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M13c's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -165,10 +165,10 @@ All milestones:
 - M10b: Local launcher and benchmark script · impl: claude · tests: claude (done)
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
 - M11: ONNX export and parity · impl: claude · tests: junior (done)
-- M12: Browser spike · impl: claude · tests: none (this one)
-- M13a: Farm hub and HTTP client (later)
-- M13b: Remote worker over the hub (later)
-- M13c: Farm launcher · impl: claude · tests: claude (later)
+- M12: Browser spike · impl: claude · tests: none (done)
+- M13a: Farm hub and HTTP client (done)
+- M13b: Remote worker over the hub (done)
+- M13c: Farm launcher · impl: claude · tests: claude (this one)
 - M13d: Farm interrupt/restart proof · impl: keith · tests: claude (later)
 - M14: Arena and fixed baseline · impl: junior · tests: junior (later)
 - M15: 7x7 training runs · impl: keith · tests: none (later)
@@ -182,29 +182,23 @@ All milestones:
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 - M45: Grader edit: run the M4a fixture test in temp copies (later)
 
-### M12: Browser spike · impl: claude · tests: none
+### M13c: Farm launcher · impl: claude · tests: claude
 - Build:
-  - Choose and pin an onnxruntime-web release; vendor only the files the single-thread WASM path needs into `web/vendor/ort/<VERSION>/`, and write the exact version to `web/vendor/ort/VERSION`.
-  - First version of `web/worker.js` (module worker): imports ORT from `./vendor/ort/<VERSION>/` (the version string written literally in the import path), sets `ort.env.wasm.wasmPaths` to that folder (resolved from `import.meta.url`) and `numThreads = 1`, handles `load` and `search` from §2.6 using `HexState.fromMoves`, `MCTS` from `mcts.js`, and a net evaluator (encode → `board` tensor → mask illegal canonical logits → softmax → `decodePolicy`). `createWorkerHandler(deps)` holds the logic so node tests can import the file without a worker global.
-  - **Spike-only inference request** (worker, removed in M21 with the spike): main → worker `{type:"infer", id, n, swapRule, moves}`; worker → main `{type:"inferred", id, logits, value}`, where `logits` is a plain array of the session's raw `policy_logits` (length `n*n+1`) and `value` the raw scalar, for `HexState.fromMoves(n, swapRule, moves).encode()` — no masking, softmax or `decodePolicy`.
-  - Generate the dev models and their fixtures with exactly: `python -m hexaz.export dev --n 7 --seed 0 --out web/models/hex7_dev.onnx --fixture web/spike/fixture_7.json` (and the same for n = 9 and 11 with `hex9_dev`/`fixture_9`, `hex11_dev`/`fixture_11`). Write `web/models/manifest.json` with a single `dev` level per size.
-  - `web/spike/index.html` + `spike.js`: pick a size and visit count, load `../models/hex<N>_dev.onnx` **directly** (not through the manifest, so later manifest changes can't break the spike) through the worker, make a move on an empty board and on a mid-game position, and show the cold-load time, the whole-move time and the chosen move. A **Compare** button loads `fixture_<N>.json`, sends one `infer` per case, and compares element by element: every logit and the value, raw, within 1e-4; it shows PASS/FAIL per case with the max difference, and FAIL if the fixture's `model_file` isn't the loaded file.
-  - Serve `web/` from a subpath (e.g. `python -m http.server` one level up, open `/web/spike/`) and, if possible, a Vercel preview deploy of the repo.
-- Acceptance checks (by hand, recorded in `docs/SPIKE.md`):
-  - A legal move is made through the real Worker + WASM path on a laptop browser and on a representative phone.
-  - Compare shows PASS for every case of `fixture_7.json` (including `white_swap_turn` and `after_swap`) on laptop and phone, and for 9 and 11 on the laptop.
-  - A table of cold load and whole-move time at 64, 200 and 400 visits for 7x7, 9x9 and 11x11 on laptop and phone, against the budgets (cold load < 5 s on a phone, AI move < 2 s).
-  - A recommendation: shipped visit count per level for 7x7, and whether 9x9/11x11 would fit the budget later (answers Q3's feasibility question).
-  - `docs/SPIKE.md` ends with a line `max_sims_7 = <k>`: the largest measured 7x7 visit count whose phone whole-move time is under 2 s. Levels may only ship with `sims <= max_sims_7` (enforced by M20's script).
-  - **If 7x7 misses the phone budget even at 64 visits:** measure 32 and 16 visits as well; if 16 still misses, also time a smaller net (`blocks 4, channels 48`), record it, mark M12 BLOCKED in STATUS.md and stop for the user's decision (smaller net for M15, or a longer move budget). Farm-scale training (M15) doesn't start until M12 is done.
-- Depends on: M6, M11
+  - `scripts/farmctl.py`, adapted from `python_ctf_league/farm.py` (keep its `keys`, `check`, `deploy`, `run` commands and the `--only` / `--group` options; drop the league commands). `deploy` puts the code and a venv (§2.1 setup) in `<home>/repo/` on each host. `farm.example.ini` with a `[hub]` section (`url`, `run`, `home`, default `~/hexaz-farm`) and per-host `host`, `user`, `os`, `role`, `workers` (default = cores - 1). Linux hosts are required; Windows support is kept only if it carries over unchanged (otherwise say so in `docs/FARM.md`).
+  - Each remote action is a bash script built by a pure function and run as `ssh user@host bash -s` with the script on stdin, so the same script runs locally with `bash -s`:
+    - `start_script(home, run, hub_url, token, workers, host) -> str`: creates `<home>/<run>/`, writes `token.txt` (mode 600) from the script, removes `<home>/<run>/STOP`, and for each `i` in `range(workers)` with worker `<host>-<i>`: if `<home>/<run>/<host>-<i>/worker.pid` names a live pid whose `/proc/<pid>/cmdline` contains `--worker <host>-<i>`, skip; otherwise remove the stale pid file and start `nohup <home>/repo/.venv/bin/python -m hexaz.selfplay --hub <url> --run <run> --token-file <home>/<run>/token.txt --worker <host>-<i> --home <home> > <home>/<run>/<host>-<i>/worker.log 2>&1 &`.
+    - `stop_script(home, run, force) -> str`: creates `<home>/<run>/STOP`; with `force`, for each `<home>/<run>/<w>/worker.pid` it signals the pid (`kill -TERM`, then `kill -KILL` after 10 s if still alive) **only if** `/proc/<pid>/cmdline` (NUL-separated) contains `-m`, `hexaz.selfplay`, `--run`, `<run>`, `--worker`, `<w>` as consecutive pairs; otherwise it prints `skip <w>: pid <pid> is not this worker` and removes the stale pid file without signalling.
+    - `status_script(home, run) -> str`: one line per worker of that run: name, alive yes/no, last log line.
+  - Commands: `start <run>`, `stop <run> [--force]`, `status <run>` (hub `/status` plus each host's `status_script` output). `<run>` must equal `[hub] run` (else exit 1). The token never goes in the repo.
+  - `docs/FARM.md`: how to start the hub and trainer on the GPU box, start/stop the workers, and resume after a crash.
+- Acceptance checks:
+  - `farmctl` parses `farm.example.ini`; a `<run>` different from `[hub] run` is refused.
+  - Local start–stop–start (no SSH): a hub thread on `127.0.0.1` with a tiny run; `bash -s` runs `start_script` with a temp `home` and `workers=2` (the test makes `<home>/repo/.venv/bin/python` a symlink to `sys.executable`): two workers run and push shards; running `start_script` again starts no extra worker; `stop_script` makes both exit; a pid file pointing at a dead pid doesn't block the next `start_script`, which also clears the old `STOP`; `stop_script` for a different run leaves these workers running.
+  - Force-stop safety: a `worker.pid` pointing at a live unrelated process (`sleep 60` started by the test) → `stop_script(..., force=True)` leaves it alive, prints the `skip` line and removes the pid file; a process that ignores `STOP` but whose cmdline matches this worker (`<sys.executable> -c "import time; time.sleep(60)" -m hexaz.selfplay --run <run> --worker <w>`; the extra words land in its `argv`) is killed by `force`.
+  - By hand: `farmctl check` and `deploy` to one real host.
+- Depends on: M13b
 
-## Test promises due by M12 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M12 (tests): checkpoint CLI parity failure: force `parity_check` > 1e-4 (e.g. patch it in a subprocess-free `main([...])` call) and assert exit code 1 and that a pre-existing file at the output path is left unchanged (from R95 / M11)
-
-## Promises due by M12 (from _dev/PROMISES.md)
+## Promises due by M13c (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
 - [ ] M12 (user): install `onnx` and `onnxruntime` into the interpreter the test command uses (`/home/keith/ai-projects/docs/venv`, Python 3.14, torch 2.15.0+cpu); torch's TorchScript ONNX exporter itself needs `onnx`, and the M11 grader imports both, so M11 cannot pass without them (from M11)

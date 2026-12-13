@@ -376,6 +376,75 @@ def test_worker_main_stop_during_push_retry_keeps_shard_in_outbox(tmp_path):
     assert not (outbox / "rejected").exists()
 
 
+class _StopDuringBackoff(_StopOnFirstRetry):
+    """R72: like _StopOnFirstRetry, but STOP is written by a timer thread
+    ~0.3 s AFTER the failure, i.e. once the retry backoff has begun. A worker
+    that checks STOP once and then sleeps the whole `retry_wait` blind fails."""
+
+    DELAY = 0.3
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.timers = []
+
+    def _attempt(self, endpoint):
+        self.calls[endpoint] += 1
+        if self.endpoint == endpoint and self.calls[endpoint] == 1:
+            assert not self.stop_path.exists()
+            timer = threading.Timer(
+                self.DELAY, self.stop_path.write_text, args=("stop",), kwargs={"encoding": "utf-8"}
+            )
+            timer.start()
+            self.timers.append(timer)
+            raise HubError("transient hub trouble")
+
+
+def _timed_worker(transport, run_dir, outbox, stop_path, retry_wait=8):
+    started = time.monotonic()
+    _run_worker_bounded(
+        worker_main, transport, run_dir, "w1", _cfg(run="t_wm"),
+        outbox=outbox, seed=0, stop_path=stop_path, retry_wait=retry_wait,
+    )
+    elapsed = time.monotonic() - started
+    for timer in transport.timers:
+        timer.join(timeout=5)
+    assert stop_path.exists(), "the timer never wrote STOP"
+    # Well before the 8 s backoff: STOP is seen within a few wait slices.
+    assert elapsed < 3, f"worker took {elapsed:.2f}s; it slept through STOP"
+    assert elapsed >= _StopDuringBackoff.DELAY * 0.5
+    return elapsed
+
+
+def test_worker_main_stop_written_mid_latest_backoff_returns_early(tmp_path):
+    run_dir = _run_tree(tmp_path)
+    stop_path = run_dir / "STOP"
+    transport = _StopDuringBackoff(stop_path, "latest")
+    _timed_worker(transport, run_dir, run_dir / "workers" / "w1" / "outbox", stop_path)
+    assert transport.calls["latest"] == 1, transport.calls
+
+
+def test_worker_main_stop_written_mid_fetch_backoff_returns_early(tmp_path):
+    run_dir = _run_tree(tmp_path)
+    stop_path = run_dir / "STOP"
+    info = {"step": 1, "file": "ckpt_0000001.pt", "sha256": "0" * 64, "board_size": 3}
+    transport = _StopDuringBackoff(stop_path, "fetch", latest_info=info)
+    _timed_worker(transport, run_dir, run_dir / "workers" / "w1" / "outbox", stop_path)
+    assert transport.calls["fetch"] == 1, transport.calls
+
+
+def test_worker_main_stop_written_mid_push_backoff_keeps_shard(tmp_path):
+    run_dir = _run_tree(tmp_path)
+    outbox = run_dir / "workers" / "w1" / "outbox"
+    shard_id = "w1_" + "cd" * 16
+    (outbox / f"{shard_id}.npz").write_bytes(b"pending shard")
+    stop_path = run_dir / "STOP"
+    transport = _StopDuringBackoff(stop_path, "push")
+    _timed_worker(transport, run_dir, outbox, stop_path)
+    assert transport.calls["push"] == 1, transport.calls
+    assert (outbox / f"{shard_id}.npz").read_bytes() == b"pending shard"
+    assert not (outbox / "rejected").exists()
+
+
 def test_worker_main_stop_during_checkpoint_poll_interrupts_the_wait(tmp_path):
     # R65 also covers the initial 10 s checkpoint poll: STOP created shortly
     # after the worker starts must end it long before the poll would finish.

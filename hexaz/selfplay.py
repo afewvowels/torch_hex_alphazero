@@ -43,6 +43,7 @@ CLI (remote form): `python -m hexaz.selfplay --hub URL --run RUN
 from __future__ import annotations
 
 import argparse
+import fcntl
 import io
 import json
 import logging
@@ -445,6 +446,7 @@ def main(argv=None):
         parser.error(f"--worker must match {WORKER_NAME_RE}, got {args.worker!r}")
 
     pid_path = None
+    lock_fd = None
     if args.hub is not None:
         if args.run is None or args.token_file is None or args.home is None:
             parser.error("--hub requires --run, --token-file and --home")
@@ -463,8 +465,32 @@ def main(argv=None):
             if cfg["run"] != args.run:
                 raise ValueError(f"hub config run {cfg['run']!r} differs from --run {args.run!r}")
         except (OSError, HubError, HubRejected, KeyError, TypeError, ValueError) as exc:
+            # No retry (R114): a worker that can't get its config at startup
+            # exits 1, and the launcher reports it as failed.
             print(f"remote worker startup: {exc}", file=sys.stderr)
             return 1
+        # One remote worker per <home>/<run>/<worker> (R109/R110/R113): hold a
+        # non-blocking exclusive flock on worker.lock for the life of the
+        # process (the kernel drops it even on SIGKILL), and only then write
+        # worker.pid. A second start loses, exits 1 and touches nothing else.
+        lock_path = worker_dir / "worker.lock"
+        try:
+            worker_dir.mkdir(parents=True, exist_ok=True)
+            lock_fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+        except OSError as exc:
+            print(f"remote worker startup: {exc}", file=sys.stderr)
+            return 1
+        try:
+            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            os.close(lock_fd)
+            print(
+                f"remote worker startup: {lock_path} is held by another worker "
+                f"({exc.strerror}); exiting",
+                file=sys.stderr,
+            )
+            return 1
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
         pid_path = worker_dir / "worker.pid"
     else:
         if any(value is not None for value in (args.run, args.token_file, args.home)):
@@ -513,6 +539,8 @@ def main(argv=None):
     finally:
         if pid_written:
             pid_path.unlink(missing_ok=True)
+        if lock_fd is not None:
+            os.close(lock_fd)  # releases the flock
         torch.set_num_threads(threads_before)
     return 0
 
