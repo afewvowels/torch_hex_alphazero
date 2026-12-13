@@ -2,26 +2,44 @@
 
 _Reviews of finished milestones are in `_dev/archive/REVIEW-history.md`._
 
-## Claude — 2026-12-12 — after M13b
+## Claude — 2026-12-12 — after M12
 
-Read the SPEC/BRIEF for M13b, STATUS, Codex's first pass, the grader and the diff (`hexaz/selfplay.py`, `hexaz/model.py`, `scripts/run_local.py`, `tests/test_farm_http.py`). There is no `_dev/DECISIONS.md`.
+What I read: `web/worker.js`, `web/spike/index.html`, `web/spike/spike.js`, `scripts/vendor_ort.py`, `scripts/make_spike_assets.py`, the `hexaz/export.py` diff, `docs/SPIKE.md`, `web/vendor/ort/VERSION`, the new tests (`tests/test_export.py` additions, `tests/test_spike_scripts.py`, `web/test/worker.test.js`, `web/test/spike.test.js`), the relevant parts of `web/mcts.js` and `web/hex.js`, STATUS, BRIEF and PROMISES. I checked them against SPEC M12, §2.6 and §2.1. There is no `_dev/DECISIONS.md`.
 
-What I checked and found correct:
-- **Remote CLI (`selfplay.main`).** It prints the first line `run= worker= hub=` before anything else. It reads the token, calls `HubClient.config()` and checks the hub's `run` against `--run` before it creates anything. It checks `validate_config(...)["run"]` again, and any failure exits 1 without creating `DIR/RUN/NAME`. It uses `outbox = DIR/RUN/NAME/outbox`, cache `DIR/RUN/NAME/cache` and `stop_path = DIR/RUN/STOP`, as §2.5 says. `worker.pid` is published atomically and removed in `finally`, including when `HubForbidden` propagates. CPU workers get one torch thread (PROMISES R92 is done). `worker_main` is unchanged and already does the M8 retry, pinning and quarantine routing: 409 → `rejected/` and continue; 403 is fatal and leaves the shard in the outbox; incomplete/outage → retry the same file; a checksum failure keeps the current evaluator until a fetch succeeds (R70).
-- **Carry-over promises.** R63 `weights_only=True`: the `.pt` payload is tensors, dicts, lists and primitives, so the restricted unpickler accepts it, and the grader's real-checkpoint test proves it. R86/R87: `flock` on the run directory's fd serializes the create/stale-check/unlink/create sequence. The directory inode is stable, and the grader's orchestrated race test covers it. R89: `_start_tracked` defers SIGINT only on the main thread, replays it after `procs[i]` is set, and both start sites already handle `KeyboardInterrupt`. All four are correctly ticked.
-- **R98 / the M12 (user) ONNX install.** As in the two M13a rounds, this is the user's install into a shared venv the implementer can't write to, and pytest gets the packages through the existing conftest bridge. It stays open in PROMISES for the user and doesn't block the implementer. Keith: please run `/home/keith/ai-projects/docs/venv/bin/pip install onnx onnxruntime` (the versions pinned in `requirements.txt`) and tick that line.
+What's right:
+- `worker.js` matches the M12 build list. It uses a literal `./vendor/ort/1.32.0/` import, sets `wasmPaths` from `import.meta.url` and sets `numThreads = 1`. The evaluator does encode → `[1,4,n,n]` `board` tensor → softmax over the legal canonical logits → `decodePolicy`. `infer` returns the raw logits and value with no masking. All the logic is in `createWorkerHandler(deps)`, and the bootstrap only runs inside a real `WorkerGlobalScope`.
+- I traced the §2.6 worker rules, and they all hold:
+  - A superseded load is released and answered `"superseded"`.
+  - A search fails with `no model` when nothing is loaded and with `size mismatch` when the size differs.
+  - A new search stops the running one.
+  - A stopped search posts no progress after its result: `onProgress` checks `token.stop`, and `MCTS.search` checks `shouldStop` before each simulation.
+  - Each search keeps the session it started with.
+  - A retired session is released only when its in-flight count is 0. `run()` refuses a released entry, and the `catch` reports that as a stopped result.
+  - The search yields to the event loop through `MCTS.search`'s `setTimeout(0)` every 16 simulations.
+- The ORT outputs are `value.data[0]` for the `[1,1]` value and `policy_logits.data` for the `[1, n*n+1]` logits. Both match `export_onnx`'s output names and shapes.
+- `spike.js` loads `../models/hex<N>_dev.onnx` directly with only relative URLs. Compare checks every logit and the value within 1e-4, treats NaN as a fail, and fails on a `model_file` or `n` mismatch. The fixture keys it reads (`cases`, `name`, `swap_rule`, `moves`, `logits`, `value`, `model_file`, `n`) match what `export_dev` writes.
+- `_export_checked` closes R94/R96 properly. It exports to a tmp file, runs parity, and replaces the target only on a pass. Every failure, including `BaseException`, removes the tmp file. The NaN case returns `inf`.
+- `make_spike_assets.py` runs exactly the SPEC command through `sys.executable` and writes the manifest last. `vendor_ort.py` checks the sha512 integrity and the package name and version, refuses a package that is missing a file, and checks the worker's literal pin. A node test keeps `VERSION` and `worker.js` in sync.
 
-On Codex's items:
-- **R109:** real, but deferred to M13c with my reply on the item. M13b never starts two workers with the same name. The M13c launcher is what can, and it owns the `worker.pid` contract.
-- **R110 (test, for Claude):** valid, but it belongs with the R109 fix. Deferred to M13c in the same PROMISES line.
-- **R111 (test, for Claude):** valid. The grader's 409 case would pass a worker that exits after quarantining. The code is right (`_push` returns `None` and the loop continues), so it doesn't block. Added to PROMISES (M13c tests).
-- **R112 (test, for Claude):** valid in principle. The code keeps `evaluator` untouched until `_fetch` returns, so it's correct, but the check is weak. Added to PROMISES (M13c tests).
+Gemini's items: I agree with R98 and R99 as nits. On R98, today's behaviour follows the literal §2.6 wording ("A new `search` stops any running search"), so M17 should make that call. R100 (test, for Claude): valid. `test_checkpoint_cli_parity_failure_keeps_the_existing_file` goes through `main([...])` with parity forced to 1e-3, NaN and inf. It asserts exit 1, the old bytes unchanged and no tmp file left. That is exactly R95. M12 has no test-writer (`tests: none`), so I ticked the `M12 (tests)` line.
+
+UNSURE answers:
+- Hand steps not done: accepted. A session with no network, no export permission and no browser can't do them. The `M15 (user)` PROMISES line puts the gate exactly where the SPEC wants it ("Farm-scale training (M15) doesn't start until M12 is done"), and the `M20` line stops a `TBD` from being treated as unbounded. Not marking M12 BLOCKED is right, because that status means a measured phone miss. To be clear, M12's acceptance checks (the SPIKE.md tables, `max_sims_7`) are **not met yet**. This APPROVED covers the code only.
+- ORT pin 1.32.0: fine. If the npm layout differs, `vendor_ort.py` fails loudly, and the SPIKE.md text says what to change.
+- `action: null` on a stopped result: fine. §2.6 clients drop stopped results.
+- Dev manifest `sims: 64`, `temperature: 0`: fine. The spike doesn't read the manifest, and M19/M21 replace it.
+- `M12 (user)` promise still open: I checked, and `docs/venv` still has no `onnx`/`onnxruntime`. It's due by M12, but only the user can do it. The implementer can't, so blocking this milestone on it would never converge. The test command passes through the R93 bridge. I added a carried-over `M15 (user)` line (R103) and left the M12 line open.
 
 New items:
-- **R113 (nit, optional; PROMISES M13c).** `selfplay.main` has no ownership guard per worker (see R109), and SIGTERM (Python's default handler) skips the `finally`, so it leaves a stale `worker.pid`. Both belong in the M13c launcher design: a `flock` on `<worker_dir>/worker.lock` held for the life of the process, then `worker.pid`, and the launcher checks liveness. It's already in PROMISES.
-- **R114 (nit, optional), the implementer's UNSURE item.** Exiting 1 when the startup `/config` fetch fails is acceptable. SPEC defines retries only inside `worker_main`, and a worker that can't get its config shouldn't guess one. The launcher (M13c) has to start the hub and confirm `/status` before it starts workers, and report a worker that dies at startup. Added to PROMISES for M13c. Retrying `/config` with the STOP-aware backoff would also be fine, but it isn't required.
-- **R115 (nit, optional).** `selfplay.main`: when `HubForbidden` ends a remote worker, the user gets a bare traceback. A one-line stderr message (`hub refused the token (403); check <home>/<run>/token.txt`) followed by `return 1` would read better in `worker.log`. Keep the exit code non-zero.
+- **R101 (nit, optional).** `docs/SPIKE.md` "Running the spike" and `spike.js::coldLoad`: a fresh Worker isn't a cold load once the browser has cached the ORT `.mjs`/`.wasm` and the model. The second **Cold load** click, and every cold load inside **Benchmark this size**, is therefore a warm-cache number, and such numbers would understate the phone budget figure (< 5 s). Add a line to SPIKE.md: record cold loads only from an empty cache (a private window or cleared site data), and label later rows as warm. Optionally, have `record()` tag every load after the first in a page session as `load (warm cache)`. I added an `M15 (user)` PROMISES line so the measurements follow this rule even if the doc isn't changed.
+- **R102 (nit, optional).** The smaller-net contingency in SPEC M12 (time `blocks 4, channels 48` if 7x7 misses at 16 visits) has no tool. `export_dev` always builds the default net, and the spike page only loads `hex<N>_dev.onnx`. By SPIKE.md's own arithmetic (about 22 M MACs per 7x7 forward pass, so about 0.4 G MACs for 16 visits) this branch is unlikely. If it's ever needed, add `--blocks/--channels` to the `dev` CLI and a separate file name such as `hex7_dev_small.onnx`.
+- **R103 (process, non-blocking).** `M12 (user)`: install `onnx`/`onnxruntime` into `docs/venv`. It's open and due, but it's a user action. It's carried to `M15 (user)` in PROMISES (see the UNSURE answer above). Once it's done, remove `_bridge_onnx` (R93).
 
-I ran the full test command myself (docs venv): 505 passed, 1 skipped, 12 warnings in 233 s; node 36 pass, 0 fail.
+I ran the full test command myself (docs venv): 467 passed, 1 skipped, 14 warnings in 213 s; node 53 passed, 0 failed.
 
-Verdict: APPROVED (R113–R115 are nits; R109–R112 are deferred to M13c in PROMISES).
+Verdict: APPROVED. Nothing in the code blocks. The hand acceptance checks are still open, and they gate M15 through the `M15 (user)` lines in PROMISES.
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R98 (nit, optional).** `web/worker.js::onSearch`: `stopRunning()` is called at the top of `onSearch` before `sessionFor(msg)`. If a valid search is running and a malformed `search` arrives with a mismatched `n` (or before a model is loaded), the running search is stopped before posting `"size mismatch"` / `"no model"`. Moving `stopRunning()` after `if (entry === null) return;` (e.g. in M17) avoids cancelling an active search on a rejected request.  _(from Gemini's first pass)_
+- **R99 (nit, optional).** `web/spike/spike.js::compare`: `div.innerHTML = \`${name}: ...\`` interpolates `c.name` as HTML instead of setting `textContent`. Harmless for the fixed `DEV_CASES`, and `web/spike/` is removed in M21.  _(from Gemini's first pass)_
+

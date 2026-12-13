@@ -1,5 +1,5 @@
-# BRIEF for M13b
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M13b's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M12
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M12's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -165,9 +165,9 @@ All milestones:
 - M10b: Local launcher and benchmark script · impl: claude · tests: claude (done)
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
 - M11: ONNX export and parity · impl: claude · tests: junior (done)
-- M12: Browser spike · impl: claude · tests: none (later)
-- M13a: Farm hub and HTTP client (done)
-- M13b: Remote worker over the hub (this one)
+- M12: Browser spike · impl: claude · tests: none (this one)
+- M13a: Farm hub and HTTP client (later)
+- M13b: Remote worker over the hub (later)
 - M13c: Farm launcher · impl: claude · tests: claude (later)
 - M13d: Farm interrupt/restart proof · impl: keith · tests: claude (later)
 - M14: Arena and fixed baseline · impl: junior · tests: junior (later)
@@ -182,19 +182,29 @@ All milestones:
 - M22: Deploy and live verification · impl: keith · tests: none (later)
 - M45: Grader edit: run the M4a fixture test in temp copies (later)
 
-### M13b: Remote worker over the hub (retries and pinning) · impl: codex · tests: codex
+### M12: Browser spike · impl: claude · tests: none
 - Build:
-  - `hexaz.selfplay` remote CLI form: `python -m hexaz.selfplay --hub URL --run RUN --token-file F --worker NAME --home DIR [--device cpu] [--seed S]`. It calls `HubClient.config()`, exits non-zero with a clear message if the returned `run` differs from `--run`, validates the config with `validate_config`, and calls `worker_main` with `outbox = DIR/RUN/NAME/outbox`, cache `DIR/RUN/NAME/cache`, `stop_path = DIR/RUN/STOP` (§2.5 remote layout). It writes `DIR/RUN/NAME/worker.pid` at start and removes it on exit, and prints `run=<run> worker=<name> hub=<url>` as its first log line.
-- Acceptance checks (hub thread on `127.0.0.1`, `StubEvaluator`-sized config, `retry_wait=0.1`):
-  - `worker_main` through `HubClient` with `max_shards=1` lands one shard in the hub's `games/` and leaves an empty outbox.
-  - Hub stopped: the shard stays in the outbox; once the hub is back it is pushed and the outbox is empty. A `ChecksumError` on fetch is retried and doesn't change the loaded checkpoint.
-  - A 409 on push moves the shard to `outbox/rejected/`. A 403 on `latest` (wrong token from the start) makes `worker_main` raise `HubForbidden`. A 403 on **push** (token changed on the hub after the worker fetched its checkpoint) also raises `HubForbidden`, and the shard is still in `outbox` (not in `rejected/`).
-  - Incomplete upload with the worker alive: `_fault` returns `"incomplete"` for the first push → the shard stays in `outbox`, the worker retries after `retry_wait`, and the same shard id ends up in `games/` with an empty outbox.
-  - A worker never switches checkpoint mid-game: publish a new `latest.json` during a game and check that every position of that game came from the old step (`meta.ckpt_steps`).
-  - Remote CLI (a subprocess with `sys.executable`): a mismatched `--run` exits non-zero without creating an outbox; with the right run it produces a shard, writes then removes `worker.pid`, and stops when `DIR/RUN/STOP` appears; a `STOP` for another run does not stop it.
-- Depends on: M13a
+  - Choose and pin an onnxruntime-web release; vendor only the files the single-thread WASM path needs into `web/vendor/ort/<VERSION>/`, and write the exact version to `web/vendor/ort/VERSION`.
+  - First version of `web/worker.js` (module worker): imports ORT from `./vendor/ort/<VERSION>/` (the version string written literally in the import path), sets `ort.env.wasm.wasmPaths` to that folder (resolved from `import.meta.url`) and `numThreads = 1`, handles `load` and `search` from §2.6 using `HexState.fromMoves`, `MCTS` from `mcts.js`, and a net evaluator (encode → `board` tensor → mask illegal canonical logits → softmax → `decodePolicy`). `createWorkerHandler(deps)` holds the logic so node tests can import the file without a worker global.
+  - **Spike-only inference request** (worker, removed in M21 with the spike): main → worker `{type:"infer", id, n, swapRule, moves}`; worker → main `{type:"inferred", id, logits, value}`, where `logits` is a plain array of the session's raw `policy_logits` (length `n*n+1`) and `value` the raw scalar, for `HexState.fromMoves(n, swapRule, moves).encode()` — no masking, softmax or `decodePolicy`.
+  - Generate the dev models and their fixtures with exactly: `python -m hexaz.export dev --n 7 --seed 0 --out web/models/hex7_dev.onnx --fixture web/spike/fixture_7.json` (and the same for n = 9 and 11 with `hex9_dev`/`fixture_9`, `hex11_dev`/`fixture_11`). Write `web/models/manifest.json` with a single `dev` level per size.
+  - `web/spike/index.html` + `spike.js`: pick a size and visit count, load `../models/hex<N>_dev.onnx` **directly** (not through the manifest, so later manifest changes can't break the spike) through the worker, make a move on an empty board and on a mid-game position, and show the cold-load time, the whole-move time and the chosen move. A **Compare** button loads `fixture_<N>.json`, sends one `infer` per case, and compares element by element: every logit and the value, raw, within 1e-4; it shows PASS/FAIL per case with the max difference, and FAIL if the fixture's `model_file` isn't the loaded file.
+  - Serve `web/` from a subpath (e.g. `python -m http.server` one level up, open `/web/spike/`) and, if possible, a Vercel preview deploy of the repo.
+- Acceptance checks (by hand, recorded in `docs/SPIKE.md`):
+  - A legal move is made through the real Worker + WASM path on a laptop browser and on a representative phone.
+  - Compare shows PASS for every case of `fixture_7.json` (including `white_swap_turn` and `after_swap`) on laptop and phone, and for 9 and 11 on the laptop.
+  - A table of cold load and whole-move time at 64, 200 and 400 visits for 7x7, 9x9 and 11x11 on laptop and phone, against the budgets (cold load < 5 s on a phone, AI move < 2 s).
+  - A recommendation: shipped visit count per level for 7x7, and whether 9x9/11x11 would fit the budget later (answers Q3's feasibility question).
+  - `docs/SPIKE.md` ends with a line `max_sims_7 = <k>`: the largest measured 7x7 visit count whose phone whole-move time is under 2 s. Levels may only ship with `sims <= max_sims_7` (enforced by M20's script).
+  - **If 7x7 misses the phone budget even at 64 visits:** measure 32 and 16 visits as well; if 16 still misses, also time a smaller net (`blocks 4, channels 48`), record it, mark M12 BLOCKED in STATUS.md and stop for the user's decision (smaller net for M15, or a longer move budget). Farm-scale training (M15) doesn't start until M12 is done.
+- Depends on: M6, M11
 
-## Promises due by M13b (from _dev/PROMISES.md)
+## Test promises due by M12 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M12 (tests): checkpoint CLI parity failure: force `parity_check` > 1e-4 (e.g. patch it in a subprocess-free `main([...])` call) and assert exit code 1 and that a pre-existing file at the output path is left unchanged (from R95 / M11)
+
+## Promises due by M12 (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
 - [ ] M12 (user): install `onnx` and `onnxruntime` into the interpreter the test command uses (`/home/keith/ai-projects/docs/venv`, Python 3.14, torch 2.15.0+cpu); torch's TorchScript ONNX exporter itself needs `onnx`, and the M11 grader imports both, so M11 cannot pass without them (from M11)

@@ -2,8 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
-**Status:** running  
-**Updated:** 2026-12-12 17:29
+**Status:** idle  
+**Updated:** 2026-12-12 16:08
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -24,9 +24,9 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M10b Local launcher and benchmark script · im | done | 1 | 1 | 0 | RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed) |
 | M10c Learning proof and throughput numbers ·  | implement | 0 | 0 | 0 |  |
 | M11 ONNX export and parity · impl: claude ·  | done | 2 | 1 | 0 | RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M12 Browser spike · impl: claude · tests: no | implement | 0 | 0 | 0 |  |
-| M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13b Remote worker over the hub (retries and  | done | 1 | 1 | 0 | RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed) |
+| M12 Browser spike · impl: claude · tests: no | done | 1 | 1 | 0 | RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed) |
+| M13a Farm hub and HTTP client (protocol) · im | implement | 0 | 0 | 0 |  |
+| M13b Remote worker over the hub (retries and  | implement | 0 | 0 | 0 |  |
 | M13c Farm launcher · impl: claude · tests: cl | implement | 0 | 0 | 0 |  |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
@@ -42,36 +42,16 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
-- 2026-12-12 17:29  M13b: _dev compacted for the next milestone: REVIEW + STATUS 22 KB -> 11 KB (history in _dev/archive/)
-- 2026-12-12 17:29  M13b: VERDICT APPROVED
-- 2026-12-12 17:20  M13b: codex first pass recommends CHANGES
-- 2026-12-12 17:16  M13b: review round 1 by codex or gemini then claude
-- 2026-12-12 17:16  M13b: codex exited 0; orchestrator ftest -> RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed)
-- 2026-12-12 17:05  M13b: codex attempt 1/3
-- 2026-12-12 17:05  M13b: test approved - the implementer starts
-- 2026-12-12 17:03  M13b: claude reviews the new test
-- 2026-12-12 17:03  M13b: test validation passed
-- 2026-12-12 16:59  M13b: test-writer (codex) attempt 1
-- 2026-12-12 16:59  M13b: the test has no [M13b] checks yet - the test-writer goes first
-- 2026-12-12 16:59  run started (M13b to M13b)
-- 2026-12-12 16:58  M13a: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 16 KB (history in _dev/archive/)
-- 2026-12-12 16:58  M13a: VERDICT APPROVED
-- 2026-12-12 16:50  M13a: codex first pass recommends CHANGES
-- 2026-12-12 16:45  M13a: review round 2 by codex or gemini then claude
-- 2026-12-12 16:45  M13a: codex exited 0; orchestrator ftest -> RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed)
-- 2026-12-12 16:36  M13a: codex attempt 2/3 (fixing review items)
-- 2026-12-12 16:36  M13a: VERDICT CHANGES
-- 2026-12-12 16:36  M13a: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-12 16:28  M13a: codex first pass recommends CHANGES
-- 2026-12-12 16:24  M13a: review round 1 by codex or gemini then claude
-- 2026-12-12 16:24  M13a: codex exited 0; orchestrator ftest -> RESULT: M13a PASSED (480 passed, 1 skipped, 12 warnings; node 36 passed)
-- 2026-12-12 16:13  M13a: codex attempt 1/3
-- 2026-12-12 16:13  M13a: test approved - the implementer starts
-- 2026-12-12 16:11  M13a: claude reviews the new test
-- 2026-12-12 16:11  M13a: test validation passed
-- 2026-12-12 16:09  M13a: test-writer (codex) attempt 1
-- 2026-12-12 16:09  M13a: the test has no [M13a] checks yet - the test-writer goes first
-- 2026-12-12 16:09  run started (M13a to M13a)
+- 2026-12-12 16:08  finished the requested range (M12 to M12)
+- 2026-12-12 16:08  M12: _dev compacted for the next milestone: REVIEW + STATUS 34 KB -> 18 KB (history in _dev/archive/)
+- 2026-12-12 16:08  M12: VERDICT APPROVED
+- 2026-12-12 16:08  M12: kept 2 open first-pass item(s) in REVIEW.md
+- 2026-12-12 16:00  M12: gemini first pass recommends APPROVED
+- 2026-12-12 15:55  M12: codex (first pass) stopped before answering (exit -1)
+- 2026-12-12 15:35  M12: review round 1 by codex or gemini then claude
+- 2026-12-12 15:35  M12: claude exited 0; orchestrator ftest -> RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed)
+- 2026-12-12 15:21  M12: claude attempt 1/3
+- 2026-12-12 15:21  run started (M12 to M12)
 - 2026-12-12 15:20  M11: _dev compacted for the next milestone: REVIEW + STATUS 31 KB -> 21 KB (history in _dev/archive/)
 - 2026-12-12 15:20  M11: VERDICT APPROVED
 - 2026-12-12 15:20  M11: kept 2 open first-pass item(s) in REVIEW.md
@@ -124,3 +104,28 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 17:43  M10b: test review: CHANGES
 - 2026-12-11 17:42  M10b: claude reviews the new test (final say)
 - 2026-12-11 17:42  M10b: codex first pass recommends CHANGES
+- 2026-12-11 17:41  M10b: codex reviews the new test (first pass)
+- 2026-12-11 17:41  M10b: test validation passed
+- 2026-12-11 17:38  M10b: test-writer (claude) attempt 2
+- 2026-12-11 17:38  M10b: SPEC says claude writes this test
+- 2026-12-11 17:38  M10b: test review: CHANGES
+- 2026-12-11 17:37  M10b: claude reviews the new test (final say)
+- 2026-12-11 17:37  M10b: codex first pass recommends CHANGES
+- 2026-12-11 17:36  M10b: codex reviews the new test (first pass)
+- 2026-12-11 17:36  M10b: its test was written but never approved - reviewing it before the build starts
+- 2026-12-11 17:36  run started (M10b to M10b)
+- 2026-12-11 17:36  M10b: --retry: counters reset, starting again with the junior
+- 2026-12-11 16:24  PAUSED: M10b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+ns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
+
+The test still needs changes before it can grade the implementer. Two of last round's items aren't done, and two checks can fail a correct launcher.
+
+**What. Needs you; resume with --retry.
+- 2026-12-11 16:24  M10b: test review: CHANGES
+- 2026-12-11 16:23  M10b: claude reviews the new test (final say)
+- 2026-12-11 16:23  M10b: codex first pass recommends CHANGES
+- 2026-12-11 16:22  M10b: codex reviews the new test (first pass)
+- 2026-12-11 16:22  M10b: test validation passed
+- 2026-12-11 16:22  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
+- 2026-12-11 16:19  M10b: test-writer (claude) attempt 2
+- 2026-12-11 16:19  M10b: test review: CHANGES
