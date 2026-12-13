@@ -517,6 +517,7 @@
     }
   },
   "events": [
+    "2026-12-13 13:15  M13c: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-13 13:04  M13c: codex first pass recommends CHANGES",
     "2026-12-13 12:58  M13c: review round 2 by codex or gemini then claude",
     "2026-12-13 12:58  M13c: claude exited 0; orchestrator ftest -> RESULT: M13c PASSED (585 passed, 1 skipped, 14 warnings; node 53 passed)",
@@ -595,8 +596,7 @@
     "2026-12-12 14:47  M11: review round 1 by codex or gemini then claude",
     "2026-12-12 14:47  M11: claude exited 0; orchestrator ftest -> RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed)",
     "2026-12-12 14:37  M11: claude attempt 2/3",
-    "2026-12-12 14:37  M11: claude exited 0; orchestrator ftest -> RESULT: M11 FAILED (1 failed, 443 passed, 4 skipped, 2 warnings, 5 errors)",
-    "2026-12-12 13:49  M11: claude attempt 1/3"
+    "2026-12-12 14:37  M11: claude exited 0; orchestrator ftest -> RESULT: M11 FAILED (1 failed, 443 passed, 4 skipped, 2 warnings, 5 errors)"
   ],
   "first_pass_turn": 1
 }

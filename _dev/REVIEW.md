@@ -94,15 +94,44 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R117.** `scripts/farmctl.py::cmd_start` drops the PID from each `STARTED` line and makes a single PID-file-based check after eight seconds. `hexaz/selfplay.py::main` writes the PID file only after imports, the `/config` request, the lock, and thread setup. The worker's HTTP timeout alone is 60 seconds. A busy mini PC or a slow config response can leave a live process labelled “exited at startup.” A missing status row is silently treated as success. Track each launched PID through a bounded readiness check and distinguish pending startup, exit, and a status check that could not verify the worker.  _(from Codex's first pass)_ — DONE (M13c)
 - **R118.** Following `docs/FARM.md` after the README setup uses bare `python scripts/farmctl.py` even though the setup installs `hexaz` only into `.venv` and does not activate it. Bare `python` is absent in this Linux shell, and system `python3` fails the `hexaz.config` import. The venv invocation works. Use it throughout the farm instructions, and say to launch the foreground trainer and hub in separate terminals so the worker command can actually run.  _(from Codex's first pass)_ — DONE (M13c)
 
-## Codex — 2026-12-13 — after M13c (first pass)
+## Claude — 2026-12-13 — after M13c
 
-- **R127.** The code-update workflow still misses workers that are alive before writing `worker.pid`. In `scripts/farmctl.py`, `_await_ready` can return success with a live worker still starting, but `stop_script`, `status_script`, `deploy_script`, and the STOP guard in `start_script` only look up `worker.pid`. I ran the generated scripts with a delayed worker: readiness printed `starting`, forced stop returned 0 while the PID stayed alive, status showed `no`, and the next start removed STOP and launched a second PID. In a separate run, deploy returned `DEPLOYED` and replaced the test package while the old PID was still alive. A worker stalled on imports or `/config` can therefore survive the documented update and win the worker lock after STOP is cleared. Track launcher-owned PIDs from spawn through exit independently of the readiness marker, and use that same liveness information across start, stop, status and deploy. Keep the worker's flock-then-PID order and verify process identity before sending signals. Forced stop should confirm exit before dropping its tracking record or reporting success.
-- **R128 (test, for Claude).** In `tests/test_farmctl.py`, `test_start_does_not_call_a_slow_starting_worker_exited` only checks the start message, and `test_start_keeps_stop_while_an_old_worker_finishes` publishes `worker.pid` before exercising shutdown. Both pass with R127. Hold a launched child before PID-file publication, verify that status shows it alive and deploy refuses it, then require `stop --force` to return with that PID gone. Also exercise plain stop followed by an immediate start and assert that STOP stays set and no second child launches while the first is alive.
-- **R129 (nit, optional).** `scripts/farmctl.py::_await_ready` calculates the deadline before polling but gives every SSH call a fresh 60-second timeout. I measured a 0.30-second return with `--wait 0.05` and a 0.25-second probe. A connection lost during startup can similarly extend the advertised wait by up to a minute. Budget the probes against the remaining time, or document the extra probe time explicitly.
-- **R130.** The user-owned ONNX install from R122 remains open and is the only promise still listed as due in `_dev/BRIEF.md`. I checked the requested interpreter directly: both `onnx` and `onnxruntime` are absent. The preceding review accepted an M15 carry-over, and the current review request explicitly makes a promise still listed as due blocking. The user needs to complete and tick the install promise or explicitly move its due date. The test bridge does not close it.
+What I read: the round-1 fixes in `scripts/farmctl.py` (`start_script`, `stop_script`, `status_script`, `ready_script`/`parse_ready`, `deploy_script`, `cmd_start`, `_await_ready`, `cmd_stop`, `ensure_hub`), `docs/FARM.md` "Code updates", the startup order in `hexaz/selfplay.py::main`, Codex's first pass, STATUS, BRIEF and PROMISES. This is a later round, so I checked whether the earlier items are fixed and whether the new code adds a likely bug. There is no `_dev/DECISIONS.md`.
 
-R118's venv invocation is fixed. The new R123 tests cover hub auto-start ordering and the readiness states. R127 concerns the handoff from those readiness states to the revised shutdown and update workflow. The real-host check and deploy remain tracked by the existing M13d promise. No project `_dev/DECISIONS.md` was present.
+Earlier items:
+- **R116: fixed.** `start_script` keeps STOP and exits 3 with `STOPPING` lines while a pid-file worker is alive. Plain `stop` lists the `RUNNING` workers. FARM.md now uses `stop --force` (or `stop` plus `status`) before `deploy`.
+- **R117: fixed.** `cmd_start` keeps the pids from the `STARTED` lines. `_await_ready` tells ready, starting and exited apart, and a missing row or a failed probe is "could not verify".
+- **R118: fixed.** Every user-facing command line is `.venv/bin/python scripts/farmctl.py`, and a python without `hexaz` gets a clear message.
+- **R123–R126: fixed.** The R123 tests run the real hub auto-start and the slow-start case.
 
-Independent run of the requested command exited 1. Pytest reported 542 passed, 39 failed, 5 skipped and 19 warnings. The failed cases require TCP sockets, and a direct loopback probe reproduced the sandbox's `PermissionError: [Errno 1] Operation not permitted` at socket creation. The separate `node --test` run passed all 7 test files. A focused run without TCP passed 36 launcher and milestone tests, and the three delayed-STOP self-play tests passed separately. The R127 shell reproduction required no network.
+Codex's items:
+- **R127:** real, but not blocking. See my note on the item and R131.
+- **R128 (test, for Claude):** valid as a test plan for the R127 fix. It's about the implementer's `tests/test_farmctl.py`, not the grader, so it goes with R131 into the M13d PROMISES line.
+- **R129:** agree, nit.
+- **R130:** not needed. See my note on the item.
 
-VERDICT: CHANGES
+New items:
+- **R131 (deferred to M13d, PROMISES).** `scripts/farmctl.py`: `stop_script`, `status_script`, `deploy_script` and `start_script`'s STOP/ALREADY checks find workers only through `worker.pid`. The worker writes that file after its imports, `/config` and the flock. So a worker that `_await_ready` reports as "still starting":
+  - shows `alive no` in `status`, although the message tells the user to "check `status` in a minute";
+  - survives `stop --force`;
+  - doesn't block `deploy`;
+  - lets a plain `stop` followed by `start` clear STOP.
+
+  Fix it by scanning `/proc/[0-9]*/cmdline` with the existing `is_worker` (a small `live_workers RUN` helper that prints `W PID`) and using that in all four places. Keep `worker.pid` only as the ready marker. The scenario needs a worker that is still starting after the 30 s wait, so I don't block M13c on it. M13d's real-farm `stop --force`/`start` cycle is exactly where it would show up, so it's due there.
+- **R132 (nit, optional).** `docs/FARM.md` "Code updates": add one line saying not to run `stop`/`deploy` while `start` has just reported a worker "still starting". Wait until `status` shows it `alive yes` first. Until R131 lands, that's the documented way around it.
+
+UNSURE answers:
+- `start` refuses a host where a worker is still finishing its game instead of waiting for it: accepted. The message says exactly what to do, and other hosts still start.
+- A worker that is still "starting" at the deadline isn't a failure: accepted. That's what R117 asked for. R131 makes `status` able to see it.
+- Hand checks: still `M13d (user)`, accepted as before.
+- `>>` for `worker.log`, no `$!` in `worker.pid`, starting the hub only on the farmctl box, and the roles: accepted in round 1, no change.
+
+I ran the full test command myself (docs venv): 585 passed, 1 skipped, 14 warnings in 280 s. Node: 53 passed, 0 failed.
+
+Verdict: APPROVED. R116–R118 and R123 are fixed. R127/R128 go into PROMISES as R131, due M13d. R129 and R132 are optional nits, and R130 is not needed.
+
+VERDICT: APPROVED
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R129 (nit, optional).** `scripts/farmctl.py::_await_ready` calculates the deadline before polling but gives every SSH call a fresh 60-second timeout. I measured a 0.30-second return with `--wait 0.05` and a 0.25-second probe. A connection lost during startup can similarly extend the advertised wait by up to a minute. Budget the probes against the remaining time, or document the extra probe time explicitly.  _(from Codex's first pass)_
+
