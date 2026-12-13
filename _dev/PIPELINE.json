@@ -351,7 +351,7 @@
     },
     "M13c": {
       "title": "Farm launcher \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review_test",
+      "phase": "implement",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -366,11 +366,11 @@
       "test_author": "claude",
       "agent_errors": 0,
       "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M13c.py` before M13c is built: exit 1\nFAILED tests/milestones/test_M13c.py::test_farmctl_stop_for_the_hub_run_sends_stop_script_to_every_host\nFAILED tests/milestones/test_M13c.py::test_farmctl_start_fails_and_starts_no_worker_when_the_hub_is_unreachable\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command0-example]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command0-owned]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command1-example]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command1-owned]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command2-example]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command2-owned]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command3-example]\nFAILED tests/milestones/test_M13c.py::test_farmctl_refuses_a_run_other_than_hub_run[command3-owned]\nFAILED tests/milestones/test_M13c.py::test_local_start_stop_start_with_two_workers\nFAILED tests/milestones/test_M13c.py::test_force_stop_kills_only_processes_that_are_this_worker\nFAILED tests/milestones/test_M13c.py::test_force_stop_escalates_to_kill_when_term_is_ignored\nFAILED tests/milestones/test_M13c.py::test_only_one_remote_worker_per_worker_dir_and_restart_after_exit\n19 failed, 5 passed in 5.81s",
-      "test_asked": "mats SPEC doesn't fix.** Keep this as a small change.\n   - Lines 406 and 432 require `worker.log` to start with `run=\u2026 worker=\u2026`. That banner is M13b behaviour, not part of SPEC M13c. Instead, record each worker's first log line after the first start, then assert the log is non-empty and its first line is unchanged after the second start. That still catches a truncated log.\n   - The hub test reads the first stdout line. Instead, read stdout lines for up to 15 s, take the first `http://` URL, and keep the existing checks: no `0.0.0.0`, and `/config` works through it.\n   - Keep the exact `skip <w>: pid <pid> is not this worker` assertion, because SPEC states that text word for word.\n\n**Optional points from Codex**\n- **Drop:** the `keys`, `run` and `deploy` checks against real hosts. SPEC makes these \"By hand\".\n- **Drop:** the `docs/FARM.md` check, because it can only check that the file exists.\n- **Later:\n\nVERDICT: CHANGES",
+      "test_asked": "",
       "owner": "",
       "esc_fixes": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "implement",
         "counters": {
           "attempts": 0,
           "test_attempts": 2,
@@ -380,7 +380,8 @@
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_ready": true
     },
     "M13d": {
       "title": "Farm interrupt/restart proof \u00b7 impl: keith \u00b7 tests: claude",
@@ -516,6 +517,7 @@
     }
   },
   "events": [
+    "2026-12-13 12:10  M13c: test approved - the implementer starts",
     "2026-12-13 12:10  M13c: claude reviews the new test (final say)",
     "2026-12-13 12:10  M13c: codex first pass recommends CHANGES",
     "2026-12-13 12:09  M13c: codex reviews the new test (first pass)",
@@ -594,8 +596,7 @@
     "2026-12-12 13:42  new milestone(s) from SPEC.md: M45",
     "2026-12-11 21:35  M10b: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 14 KB (history in _dev/archive/)",
     "2026-12-11 21:35  M10b: VERDICT APPROVED",
-    "2026-12-11 21:35  M10b: kept 1 open first-pass item(s) in REVIEW.md",
-    "2026-12-11 21:27  M10b: codex first pass recommends CHANGES"
+    "2026-12-11 21:35  M10b: kept 1 open first-pass item(s) in REVIEW.md"
   ],
   "first_pass_turn": 1
 }
