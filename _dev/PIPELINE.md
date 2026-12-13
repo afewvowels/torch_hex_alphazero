@@ -27,7 +27,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M12 Browser spike · impl: claude · tests: no | done | 1 | 1 | 0 | RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M13b Remote worker over the hub (retries and  | done | 1 | 1 | 0 | RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13c Farm launcher · impl: claude · tests: cl | fix_review | 2 | 1 | 0 | RESULT: M13c PASSED (585 passed, 1 skipped, 14 warnings; node 53 passed) |
+| M13c Farm launcher · impl: claude · tests: cl | review | 2 | 1 | 0 | RESULT: M13c PASSED (585 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
 | M15 7x7 training runs · impl: keith · tests: | implement | 0 | 0 | 0 |  |
