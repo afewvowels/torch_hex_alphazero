@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-13 12:58
+**Updated:** 2026-12-13 13:04
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -27,7 +27,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M12 Browser spike · impl: claude · tests: no | done | 1 | 1 | 0 | RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M13b Remote worker over the hub (retries and  | done | 1 | 1 | 0 | RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13c Farm launcher · impl: claude · tests: cl | review | 2 | 1 | 0 | RESULT: M13c PASSED (585 passed, 1 skipped, 14 warnings; node 53 passed) |
+| M13c Farm launcher · impl: claude · tests: cl | review | 2 | 2 | 0 | RESULT: M13c PASSED (585 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
 | M15 7x7 training runs · impl: keith · tests: | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-13 13:04  M13c: codex first pass recommends CHANGES
+- 2026-12-13 12:58  M13c: review round 2 by codex or gemini then claude
 - 2026-12-13 12:58  M13c: claude exited 0; orchestrator ftest -> RESULT: M13c PASSED (585 passed, 1 skipped, 14 warnings; node 53 passed)
 - 2026-12-13 12:43  M13c: claude attempt 2/3 (fixing review items)
 - 2026-12-13 12:43  M13c: VERDICT CHANGES
@@ -123,5 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-12 14:37  M11: claude attempt 2/3
 - 2026-12-12 14:37  M11: claude exited 0; orchestrator ftest -> RESULT: M11 FAILED (1 failed, 443 passed, 4 skipped, 2 warnings, 5 errors)
 - 2026-12-12 13:49  M11: claude attempt 1/3
-- 2026-12-12 13:49  M11: test approved - the implementer starts
-- 2026-12-12 13:48  M11: claude reviews the new test
