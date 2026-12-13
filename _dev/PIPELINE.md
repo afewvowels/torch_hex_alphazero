@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-13 12:09
+**Updated:** 2026-12-13 12:10
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -42,6 +42,9 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-13 12:10  M13c: claude reviews the new test (final say)
+- 2026-12-13 12:10  M13c: codex first pass recommends CHANGES
+- 2026-12-13 12:09  M13c: codex reviews the new test (first pass)
 - 2026-12-13 12:09  M13c: test validation passed
 - 2026-12-13 12:06  M13c: test-writer (claude) attempt 2
 - 2026-12-13 12:06  M13c: SPEC says claude writes this test
@@ -122,6 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-11 21:35  M10b: VERDICT APPROVED
 - 2026-12-11 21:35  M10b: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-11 21:27  M10b: codex first pass recommends CHANGES
-- 2026-12-11 21:23  M10b: review round 1 by codex or gemini then claude
-- 2026-12-11 21:23  M10b: claude exited 0; orchestrator ftest -> RESULT: M10b PASSED (405 passed, 1 skipped; node 36 passed)
-- 2026-12-11 21:07  M10b: claude attempt 1/3

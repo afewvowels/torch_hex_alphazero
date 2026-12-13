@@ -117,8 +117,20 @@ def _bash(script, timeout=40):
     try:
         out, err = proc.communicate(script, timeout=timeout)
     except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.communicate()
+        # Kill the whole group: a background worker that kept our pipes open
+        # must not turn a failure into a hang.
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            for pipe in (proc.stdin, proc.stdout, proc.stderr):
+                try:
+                    pipe.close()
+                except OSError:
+                    pass
         raise
     return subprocess.CompletedProcess(["bash", "-s"], proc.returncode, out, err)
 
@@ -272,30 +284,98 @@ def _host_sections(cp):
     return [s for s in cp.sections() if s != "hub"]
 
 
-def _fake_farm_tree(tmp_path):
-    """A copy of farmctl with farm.ini (= farm.example.ini) and an ssh that only logs."""
+FARM_HOSTS = {  # test-owned farm.ini: 3 distinct targets, 2 of them in group g1
+    "alpha": ("ualpha", "10.77.0.1", "g1"),
+    "bravo": ("ubravo", "10.77.0.2", "g1"),
+    "charlie": ("ucharlie", "10.77.0.3", ""),
+}
+
+
+def _owned_ini(path, hub_url):
+    """farm.ini written by the test. Host sections clone one Linux host section of
+    farm.example.ini (so `role` and any other keys hold values farmctl accepts: the
+    most common role there, last section on a tie), then override host/user/workers/group."""
+    ex = _example_ini()
+    linux = [n for n in _host_sections(ex) if ex.get(n, "os", fallback="").strip().lower() == "linux"]
+    assert linux, "farm.example.ini has no Linux host"
+    roles = [ex.get(n, "role", fallback="").strip() for n in linux]
+    best = max(roles, key=roles.count)
+    template = [n for n in linux if ex.get(n, "role", fallback="").strip() == best][-1]
+    defaults = set(ex.defaults())
+    cp = configparser.ConfigParser()
+    cp["hub"] = {"url": hub_url, "run": RUN, "home": "~/hexaz-farm"}
+    for name, (user, host, group) in FARM_HOSTS.items():
+        sec = {k: v for k, v in ex[template].items() if k not in defaults}
+        sec.update(host=host, user=user, os="linux", workers="2")
+        sec.pop("group", None)
+        if group:
+            sec["group"] = group
+        cp[name] = sec
+    with open(path, "w", encoding="utf-8") as f:
+        cp.write(f)
+
+
+def _closed_port_url():
+    with socket.socket() as sock:
+        sock.bind((HOST, 0))
+        port = sock.getsockname()[1]
+    return f"http://{HOST}:{port}"
+
+
+def _fake_farm_tree(tmp_path, ini="owned", hub_url=None):
+    """A copy of farmctl with farm.ini (test-owned, or = farm.example.ini) and fake
+    ssh/scp that record each call (argv + stdin) in its own directory under calls/."""
     tree = tmp_path / "tree"
     (tree / "scripts").mkdir(parents=True)
     shutil.copy2(ROOT / "scripts" / "farmctl.py", tree / "scripts" / "farmctl.py")
+    hub_url = hub_url or _closed_port_url()
     for where in (tree, tree / "scripts"):
-        shutil.copy2(ROOT / "farm.example.ini", where / "farm.ini")
         shutil.copy2(ROOT / "farm.example.ini", where / "farm.example.ini")
+        if ini == "owned":
+            _owned_ini(where / "farm.ini", hub_url)
+        else:
+            shutil.copy2(ROOT / "farm.example.ini", where / "farm.ini")
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    log = tmp_path / "ssh.log"
+    calls = tmp_path / "calls"
+    calls.mkdir()
     for tool in ("ssh", "scp"):
         fake = bindir / tool
         fake.write_text(
             "#!/bin/bash\n"
-            f'printf "%s\\n" "{tool} $*" >> "{log}"\n'
-            f'cat >> "{tmp_path / "ssh.stdin"}"\n'
+            f'd=$(mktemp -d "{calls}/{tool}.XXXXXXXX")\n'
+            'printf "%s\\0" "$@" > "$d/argv"\n'
+            'cat > "$d/stdin"\n'
             "exit 0\n",
             encoding="utf-8",
         )
         fake.chmod(0o755)
     env = _env()
     env["PATH"] = f"{bindir}{os.pathsep}{env.get('PATH', '')}"
-    return tree, env, log
+    return tree, env, calls
+
+
+def _calls(calls_dir, tool="ssh"):
+    """[(argv list, stdin text)] for every recorded call of `tool`."""
+    out = []
+    for d in sorted(calls_dir.glob(f"{tool}.*")):
+        raw = (d / "argv").read_bytes() if (d / "argv").exists() else b""
+        argv = [a.decode() for a in raw.split(b"\0")[:-1]]
+        stdin = (d / "stdin").read_text(encoding="utf-8") if (d / "stdin").exists() else ""
+        out.append((argv, stdin))
+    return out
+
+
+def _call_target(argv):
+    """Which FARM_HOSTS entry an ssh argv goes to (`user@host`, or `-l user ... host`)."""
+    hits = set()
+    for name, (user, host, _) in FARM_HOSTS.items():
+        if f"{user}@{host}" in argv:
+            hits.add(name)
+        elif host in argv and any(a == "-l" and b == user for a, b in zip(argv, argv[1:])):
+            hits.add(name)
+    assert len(hits) == 1, f"ssh call goes to {sorted(hits) or 'no known host'}: {argv}"
+    return hits.pop()
 
 
 def _farmctl_cli(tree, env, *args, timeout=60):
@@ -320,55 +400,53 @@ def test_farm_example_ini_has_hub_and_linux_host_sections():
     assert any(cp.get(name, "os").strip().lower() == "linux" for name in hosts)
 
 
-def test_farmctl_check_reads_hosts_from_ini_and_honors_only(tmp_path):
-    cp = _example_ini()
-    hosts = _host_sections(cp)
-    targets = {n: f"{cp.get(n, 'user').strip()}@{cp.get(n, 'host').strip()}" for n in hosts}
-    tree, env, log = _fake_farm_tree(tmp_path)
-
-    _farmctl_cli(tree, env, "check")
-    calls = log.read_text(encoding="utf-8") if log.exists() else ""
-    for name, target in targets.items():
-        assert target in calls, f"check never contacted [{name}] ({target}): {calls!r}"
-
-    log.unlink(missing_ok=True)
-    first = hosts[0]
-    _farmctl_cli(tree, env, "check", "--only", first)
-    calls = log.read_text(encoding="utf-8") if log.exists() else ""
-    assert targets[first] in calls
-    for name, target in targets.items():
-        if target != targets[first]:
-            assert target not in calls, f"--only {first} also contacted {name}"
+@pytest.mark.parametrize("args, expected", [
+    ([], {"alpha", "bravo", "charlie"}),
+    (["--only", "bravo"], {"bravo"}),
+    (["--only", "alpha,charlie"], {"alpha", "charlie"}),
+    (["--group", "g1"], {"alpha", "bravo"}),
+], ids=["all", "only-one", "only-two", "group"])
+def test_farmctl_check_contacts_exactly_the_selected_hosts(tmp_path, args, expected):
+    # The exit code isn't checked: the fake ssh prints nothing, so `check` may
+    # fairly report every host as failing.
+    tree, env, calls = _fake_farm_tree(tmp_path)
+    _farmctl_cli(tree, env, "check", *args)
+    contacted = [_call_target(argv) for argv, _ in _calls(calls)]
+    assert set(contacted) == expected, contacted
 
 
-def test_farmctl_stop_for_the_hub_run_sends_stop_script_over_ssh(tmp_path):
+def test_farmctl_stop_for_the_hub_run_sends_stop_script_to_every_host(tmp_path):
     """Control for the refusal test: with the matching run, `stop` exits 0 and runs
-    `bash -s` on the hosts over ssh, with the stop script on stdin."""
-    cp = _example_ini()
-    run = cp.get("hub", "run").strip()
-    targets = {f"{cp.get(n, 'user').strip()}@{cp.get(n, 'host').strip()}" for n in _host_sections(cp)}
-    tree, env, log = _fake_farm_tree(tmp_path)
-    result = _farmctl_cli(tree, env, "stop", run, timeout=30)
+    `bash -s` over ssh on all 3 hosts, with the stop script on stdin."""
+    tree, env, calls = _fake_farm_tree(tmp_path)
+    result = _farmctl_cli(tree, env, "stop", RUN, timeout=30)
     assert result.returncode == 0, (result.stdout, result.stderr)
-    text = log.read_text(encoding="utf-8") if log.exists() else ""
-    calls = [ln for ln in text.splitlines() if ln.startswith("ssh ")]
-    assert calls, "stop contacted no host"
-    assert any(t in call for call in calls for t in targets), calls
-    for call in calls:
-        assert "bash -s" in call, call
-    sent = (tmp_path / "ssh.stdin").read_text(encoding="utf-8")
-    assert "STOP" in sent and run in sent, sent
+    recorded = _calls(calls)
+    assert {_call_target(argv) for argv, _ in recorded} == set(FARM_HOSTS), recorded
+    for argv, stdin in recorded:
+        assert "bash -s" in " ".join(argv), argv
+        assert "STOP" in stdin and RUN in stdin, (argv, stdin)
 
 
+def test_farmctl_start_fails_and_starts_no_worker_when_the_hub_is_unreachable(tmp_path):
+    """The launcher confirms the hub's /status before it starts any worker: with
+    [hub] url on a closed port, `start` fails and no start script reaches a host."""
+    tree, env, calls = _fake_farm_tree(tmp_path, hub_url=_closed_port_url())
+    result = _farmctl_cli(tree, env, "start", RUN, timeout=120)
+    assert result.returncode != 0, (result.stdout, result.stderr)
+    for argv, stdin in _calls(calls) + _calls(calls, "scp"):
+        assert "hexaz.selfplay" not in stdin, ("start script sent", argv)
+        assert not any("hexaz.selfplay" in a for a in argv), ("worker started", argv)
+
+
+@pytest.mark.parametrize("ini", ["example", "owned"])
 @pytest.mark.parametrize("command", [["start"], ["stop"], ["stop", "--force"], ["status"]])
-def test_farmctl_refuses_a_run_other_than_hub_run(tmp_path, command):
-    cp = _example_ini()
-    run = cp.get("hub", "run").strip()
-    tree, env, log = _fake_farm_tree(tmp_path)
-    wrong = run + "x"
-    result = _farmctl_cli(tree, env, command[0], wrong, *command[1:], timeout=30)
+def test_farmctl_refuses_a_run_other_than_hub_run(tmp_path, command, ini):
+    tree, env, calls = _fake_farm_tree(tmp_path, ini=ini)
+    run = RUN if ini == "owned" else _example_ini().get("hub", "run").strip()
+    result = _farmctl_cli(tree, env, command[0], run + "x", *command[1:], timeout=30)
     assert result.returncode == 1, (result.stdout, result.stderr)
-    assert not log.exists() or log.read_text(encoding="utf-8") == "", "contacted a host"
+    assert _calls(calls) == [] and _calls(calls, "scp") == [], "contacted a host"
 
 
 # --------------------------------------------------------------------------- local start / stop / start
@@ -402,8 +480,11 @@ def test_local_start_stop_start_with_two_workers(tmp_path, monkeypatch):
                 (pid,) = _worker_procs(home, RUN, w)
                 pids[w] = pid
                 assert int((wdir[w] / "worker.pid").read_text().strip()) == pid
+            first_line = {}
             for w in workers:
-                assert (wdir[w] / "worker.log").read_text().startswith(f"run={RUN} worker={w}")
+                lines = _log_lines(wdir[w] / "worker.log")
+                assert lines, f"{w}: worker.log is empty"
+                first_line[w] = lines[0]
             launched = _launches(launch_log)
             assert len(launched) == 2, launched
             for w in workers:
@@ -429,7 +510,8 @@ def test_local_start_stop_start_with_two_workers(tmp_path, monkeypatch):
             for w in workers:
                 assert _worker_procs(home, RUN, w) == [pids[w]]
                 assert int((wdir[w] / "worker.pid").read_text().strip()) == pids[w]
-                assert (wdir[w] / "worker.log").read_text().startswith(f"run={RUN} worker={w}")
+                lines = _log_lines(wdir[w] / "worker.log")
+                assert lines and lines[0] == first_line[w], f"{w}: worker.log was truncated"
 
             # 3. stop_script (no force) makes both exit through STOP.
             _bash(ctl.stop_script(str(home), RUN, False))
@@ -451,11 +533,12 @@ def test_local_start_stop_start_with_two_workers(tmp_path, monkeypatch):
                     assert restart.returncode == 0, restart.stderr
                     assert not (home / RUN / "STOP").exists()
                     assert _alive(unrelated.pid)
-                    assert len(_launches(launch_log)) == 4, _launches(launch_log)
                     _wait_for(
                         lambda: all(_shards_by(run_dir, w) - before[w] for w in workers),
                         60, "new shards after the restart",
                     )
+                    # Counted only now: `nohup ... &` may return before the shim logs.
+                    assert len(_launches(launch_log)) == 4, _launches(launch_log)
                     new = {}
                     for w in workers:
                         (pid,) = _worker_procs(home, RUN, w)
@@ -483,14 +566,26 @@ def test_local_start_stop_start_with_two_workers(tmp_path, monkeypatch):
 # --------------------------------------------------------------------------- force-stop safety
 
 
-def _decoy(run, worker, *, ignore_term=False):
+def _decoy(run, worker, *, ignore_term=False, with_m=True):
     body = "import time\n"
     if ignore_term:
         body += "import signal\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
     body += "time.sleep(60)\n"
+    module = ["-m", "hexaz.selfplay"] if with_m else ["hexaz.selfplay"]
     return subprocess.Popen(
-        [sys.executable, "-c", body, "-m", "hexaz.selfplay", "--run", run, "--worker", worker]
+        [sys.executable, "-c", body, *module, "--run", run, "--worker", worker]
     )
+
+
+def _ignores_sigterm(pid):
+    try:
+        text = Path(f"/proc/{pid}/status").read_text()
+    except OSError:
+        return False
+    for line in text.splitlines():
+        if line.startswith("SigIgn:"):
+            return bool(int(line.split()[1], 16) & (1 << (signal.SIGTERM - 1)))
+    return False
 
 
 def test_force_stop_kills_only_processes_that_are_this_worker(tmp_path):
@@ -503,12 +598,13 @@ def test_force_stop_kills_only_processes_that_are_this_worker(tmp_path):
         procs["a-2"] = _decoy(RUN, "a-20")                          # a different worker name
         procs["a-3"] = _decoy(RUN + "_other", "a-3")                # same worker, other run
         procs["a-4"] = _decoy("a-4", RUN)                           # run/worker values swapped
+        procs["a-5"] = _decoy(RUN, "a-5", with_m=False)             # right words, no `-m` pair
         for w, proc in procs.items():
             (home / RUN / w).mkdir(parents=True)
             (home / RUN / w / "worker.pid").write_text(f"{proc.pid}\n")
         # Make sure the decoys' cmdlines are in place before the script reads /proc.
         _wait_for(lambda: all(b"hexaz.selfplay" in (_cmdline(procs[w].pid) or [])
-                              for w in ("a-1", "a-2", "a-3", "a-4")), 10, "decoys to start")
+                              for w in ("a-1", "a-2", "a-3", "a-4", "a-5")), 10, "decoys to start")
 
         _bash(ctl.stop_script(str(home), RUN, False))
         assert (home / RUN / "STOP").exists()
@@ -523,7 +619,7 @@ def test_force_stop_kills_only_processes_that_are_this_worker(tmp_path):
         procs["a-1"].wait(timeout=15)
         assert procs["a-1"].returncode == -signal.SIGTERM
         time.sleep(0.3)
-        for w in ("a-0", "a-2", "a-3", "a-4"):
+        for w in ("a-0", "a-2", "a-3", "a-4", "a-5"):
             proc = procs[w]
             assert proc.poll() is None, f"{w} was signalled"
             assert f"skip {w}: pid {proc.pid} is not this worker" in forced.stdout, forced.stdout
@@ -536,15 +632,15 @@ def test_force_stop_kills_only_processes_that_are_this_worker(tmp_path):
             proc.wait(timeout=5)
 
 
-@pytest.mark.slow
 def test_force_stop_escalates_to_kill_when_term_is_ignored(tmp_path):
+    """~11 s by SPEC's 10 s TERM->KILL timing; not `slow`, so the referee runs it."""
     ctl = _farmctl()
     home = tmp_path / "home"
     proc = _decoy(RUN, "b-0", ignore_term=True)
     try:
         (home / RUN / "b-0").mkdir(parents=True)
         (home / RUN / "b-0" / "worker.pid").write_text(f"{proc.pid}\n")
-        time.sleep(1.0)  # let the SIG_IGN take effect
+        _wait_for(lambda: _ignores_sigterm(proc.pid), 10, "the decoy to ignore SIGTERM")
         started = time.monotonic()
         _bash(ctl.stop_script(str(home), RUN, True), timeout=40)
         proc.wait(timeout=15)
@@ -566,14 +662,31 @@ def test_hub_cli_writes_token_0600_and_prints_reachable_url(tmp_path):
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=_env(),
     )
     lines = Queue()
-    Thread(target=lambda: lines.put(proc.stdout.readline()), daemon=True).start()
+
+    def pump():
+        for line in proc.stdout:
+            lines.put(line)
+        lines.put(None)
+
+    Thread(target=pump, daemon=True).start()
     try:
-        try:
-            url = lines.get(timeout=15).strip()
-        except Empty:
-            pytest.fail("the hub printed no URL line within 15 s")
-        assert url.startswith("http://"), (url, proc.poll())
-        assert "0.0.0.0" not in url
+        url, seen = None, []
+        deadline = time.monotonic() + 15
+        while url is None:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                pytest.fail(f"the hub printed no http:// URL within 15 s: {seen!r}")
+            try:
+                line = lines.get(timeout=left)
+            except Empty:
+                continue
+            if line is None:
+                pytest.fail(f"the hub exited ({proc.poll()}) without a URL: {seen!r}")
+            seen.append(line)
+            match = re.search(r"http://[^\s'\"<>]+", line)
+            if match:
+                url = match.group(0).rstrip(".,;)/")
+        assert "0.0.0.0" not in url, url
         token_path = run_dir / "token.txt"
         assert stat.S_IMODE(token_path.stat().st_mode) == 0o600
         token = token_path.read_text(encoding="utf-8").strip()
