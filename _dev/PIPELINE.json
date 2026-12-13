@@ -351,7 +351,7 @@
     },
     "M13c": {
       "title": "Farm launcher \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review",
+      "phase": "done",
       "attempts": 2,
       "review_rounds": 2,
       "escalations": 0,
@@ -517,6 +517,8 @@
     }
   },
   "events": [
+    "2026-12-13 13:15  M13c: _dev compacted for the next milestone: REVIEW + STATUS 42 KB -> 29 KB (history in _dev/archive/)",
+    "2026-12-13 13:15  M13c: VERDICT APPROVED",
     "2026-12-13 13:15  M13c: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-13 13:04  M13c: codex first pass recommends CHANGES",
     "2026-12-13 12:58  M13c: review round 2 by codex or gemini then claude",
@@ -594,9 +596,7 @@
     "2026-12-12 15:12  M11: gemini first pass recommends APPROVED",
     "2026-12-12 15:07  M11: codex (first pass) stopped before answering (exit -1)",
     "2026-12-12 14:47  M11: review round 1 by codex or gemini then claude",
-    "2026-12-12 14:47  M11: claude exited 0; orchestrator ftest -> RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed)",
-    "2026-12-12 14:37  M11: claude attempt 2/3",
-    "2026-12-12 14:37  M11: claude exited 0; orchestrator ftest -> RESULT: M11 FAILED (1 failed, 443 passed, 4 skipped, 2 warnings, 5 errors)"
+    "2026-12-12 14:47  M11: claude exited 0; orchestrator ftest -> RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed)"
   ],
   "first_pass_turn": 1
 }

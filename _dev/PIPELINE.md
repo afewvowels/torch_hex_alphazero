@@ -27,7 +27,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M12 Browser spike · impl: claude · tests: no | done | 1 | 1 | 0 | RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M13b Remote worker over the hub (retries and  | done | 1 | 1 | 0 | RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13c Farm launcher · impl: claude · tests: cl | review | 2 | 2 | 0 | RESULT: M13c PASSED (585 passed, 1 skipped, 14 warnings; node 53 passed) |
+| M13c Farm launcher · impl: claude · tests: cl | done | 2 | 2 | 0 | RESULT: M13c PASSED (585 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
 | M15 7x7 training runs · impl: keith · tests: | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-13 13:15  M13c: _dev compacted for the next milestone: REVIEW + STATUS 42 KB -> 29 KB (history in _dev/archive/)
+- 2026-12-13 13:15  M13c: VERDICT APPROVED
 - 2026-12-13 13:15  M13c: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-13 13:04  M13c: codex first pass recommends CHANGES
 - 2026-12-13 12:58  M13c: review round 2 by codex or gemini then claude
@@ -123,5 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-12 15:07  M11: codex (first pass) stopped before answering (exit -1)
 - 2026-12-12 14:47  M11: review round 1 by codex or gemini then claude
 - 2026-12-12 14:47  M11: claude exited 0; orchestrator ftest -> RESULT: M11 PASSED (452 passed, 1 skipped, 12 warnings; node 36 passed)
-- 2026-12-12 14:37  M11: claude attempt 2/3
-- 2026-12-12 14:37  M11: claude exited 0; orchestrator ftest -> RESULT: M11 FAILED (1 failed, 443 passed, 4 skipped, 2 warnings, 5 errors)
