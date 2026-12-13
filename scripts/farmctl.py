@@ -4,13 +4,16 @@ Adapted from python_ctf_league/farm.py (its `keys`, `check`, `deploy`, `run`
 commands and the `--only` / `--group` options; the league commands are gone).
 Machines are listed in farm.ini (copy farm.example.ini; farm.ini is git-ignored).
 
-    python scripts/farmctl.py keys               # one time: install your SSH key on each host
-    python scripts/farmctl.py check              # reachable? cores, Python, deployed venv
-    python scripts/farmctl.py deploy             # code + venv into <home>/repo/ on each host
-    python scripts/farmctl.py run "command"      # any command on every host (--serial: one by one)
-    python scripts/farmctl.py start <run>        # hub up (started here if needed), then workers
-    python scripts/farmctl.py stop <run> [--force]
-    python scripts/farmctl.py status <run>       # hub /status + one line per worker
+Run it with the repo's venv python. It imports `hexaz`, which the README setup
+installs only into .venv:
+
+    .venv/bin/python scripts/farmctl.py keys           # one time: install your SSH key on each host
+    .venv/bin/python scripts/farmctl.py check          # reachable? cores, Python, deployed venv
+    .venv/bin/python scripts/farmctl.py deploy         # code + venv into <home>/repo/ on each host
+    .venv/bin/python scripts/farmctl.py run "command"  # any command on every host (--serial: one by one)
+    .venv/bin/python scripts/farmctl.py start <run>    # hub up (started here if needed), then workers
+    .venv/bin/python scripts/farmctl.py stop <run> [--force]
+    .venv/bin/python scripts/farmctl.py status <run>   # hub /status + one line per worker
 
 `--only name1,name2` or `--group name` picks hosts. `<run>` must equal
 farm.ini's `[hub] run`, or the command exits 1 before contacting anything.
@@ -41,7 +44,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from hexaz.config import RUN_NAME_RE
+try:
+    from hexaz.config import RUN_NAME_RE
+except ImportError:  # R118: started with a python that doesn't have the venv
+    print("farmctl: can't import hexaz. Run it with the repo's venv: "
+          ".venv/bin/python scripts/farmctl.py ... (see the README setup)", file=sys.stderr)
+    raise SystemExit(1)
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "farm.ini"
@@ -57,7 +65,8 @@ BUNDLE_ITEMS = ("hexaz", "scripts", "configs", "pyproject.toml", "requirements.t
 SSH_OPTS = ["-o", "ConnectTimeout=8", "-o", "ServerAliveInterval=30",
             "-o", "StrictHostKeyChecking=accept-new"]
 HUB_START_TIMEOUT = 30.0  # seconds to wait for a hub this script started
-STARTUP_WAIT = 8.0  # seconds after `start` before checking that new workers survived
+STARTUP_WAIT = 30.0  # longest time `start` waits for new workers to be ready (R117)
+STARTUP_POLL = 2.0  # seconds between readiness checks
 FORCE_GRACE_TICKS = 50  # stop --force: 50 x 0.2 s = 10 s between TERM and KILL
 
 _print_lock = threading.Lock()
@@ -130,6 +139,11 @@ def start_script(home, run, hub_url, token, workers, host) -> str:
     otherwise the stale pid file is removed and the worker is started with
     nohup (output appended to its worker.log). Prints `STARTED <w> <pid>` or
     `ALREADY <w> <pid>` per worker, or `FAILED: ...` and exits 1.
+
+    If `<home>/<run>/STOP` exists and a worker of this run is still alive
+    (finishing its game after a `stop`, maybe on old code), STOP is kept,
+    nothing starts, each such worker gets a `STOPPING <w> <pid>` line, and the
+    script exits 3 (R116).
     """
     if re.fullmatch(HOST_NAME_RE, str(host)) is None:
         raise ValueError(f"host name must match {HOST_NAME_RE}, got {host!r}")
@@ -145,6 +159,23 @@ mkdir -p "$RD" || {{ echo "FAILED: cannot create $RD"; exit 1; }}
 tmp="$RD/.tmp_token.txt.$$"
 if ! {{ printf '%s\\n' {shlex.quote(str(token))} > "$tmp" && chmod 600 "$tmp" && mv -f "$tmp" "$RD/token.txt"; }}; then
   rm -f "$tmp"; echo "FAILED: cannot write $RD/token.txt"; exit 1
+fi
+if [ -e "$RD/STOP" ]; then
+  busy=0
+  for pf in "$RD"/*/worker.pid; do
+    [ -e "$pf" ] || continue
+    WD=${{pf%/worker.pid}}
+    W=${{WD##*/}}
+    pid=$(read_pid "$pf")
+    if [ -n "$pid" ] && is_worker "$pid" "$RUN" "$W"; then
+      echo "STOPPING $W $pid"
+      busy=1
+    fi
+  done
+  if [ "$busy" = 1 ]; then
+    echo "FAILED: workers from the last stop are still finishing their game; STOP kept"
+    exit 3
+  fi
 fi
 rm -f "$RD/STOP"
 PY="$H/repo/.venv/bin/python"
@@ -174,12 +205,22 @@ def stop_script(home, run, force) -> str:
     only if its cmdline is this run's worker `<w>` (see `is_worker`): TERM, then
     KILL after 10 s if it's still alive. A pid file naming anything else gets
     `skip <w>: pid <pid> is not this worker` and is removed without a signal.
+    Without `force`, prints `RUNNING <w> <pid>` for each worker still alive.
     """
     text = _header(home, run) + """mkdir -p "$RD" && : > "$RD/STOP" || { echo "FAILED: cannot create $RD/STOP"; exit 1; }
 echo "STOP-SENT $RD/STOP"
 """
     if not force:
-        return text
+        # Report the workers that are still finishing their game (R116).
+        return text + """for pf in "$RD"/*/worker.pid; do
+  [ -e "$pf" ] || continue
+  WD=${pf%/worker.pid}
+  W=${WD##*/}
+  pid=$(read_pid "$pf")
+  [ -n "$pid" ] && is_worker "$pid" "$RUN" "$W" && echo "RUNNING $W $pid"
+done
+exit 0
+"""
     return text + f"""sent=()
 for pf in "$RD"/*/worker.pid; do
   [ -e "$pf" ] || continue
@@ -237,6 +278,47 @@ exit 0
 """
 
 
+_READY_FN = r"""
+ready() {
+  local W=$1 pid=$2 state last
+  if is_worker "$pid" "$RUN" "$W"; then
+    if [ "$(read_pid "$RD/$W/worker.pid")" = "$pid" ]; then state=ready; else state=starting; fi
+  else
+    state=exited
+  fi
+  last=$(tail -n 50 "$RD/$W/worker.log" 2>/dev/null | tr -d '\r' | grep -v '^[[:space:]]*$' | tail -n 1 \
+         | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+  printf '%s\t%s\t%s\t%s\n' "$W" "$pid" "$state" "$last"
+}
+"""
+
+
+def ready_script(home, run, launched) -> str:
+    """Readiness of just-launched workers; `launched` = [(worker, pid)] from STARTED lines.
+
+    Prints one tab-separated line per entry: worker, pid, state, last log line.
+    The state is `ready` (alive, and worker.pid holds this pid, so it got
+    /config and won its lock), `starting` (alive, worker.pid not written yet)
+    or `exited` (the launched process is gone). R117.
+    """
+    lines = []
+    for worker, pid in launched:
+        if re.fullmatch(HOST_NAME_RE + r"-\d+", str(worker)) is None or not str(pid).isdigit():
+            raise ValueError(f"bad launched entry {(worker, pid)!r}")
+        lines.append(f"ready {shlex.quote(str(worker))} {int(pid)}\n")
+    return _header(home, run) + _READY_FN + "".join(lines) + "exit 0\n"
+
+
+def parse_ready(output):
+    """ready_script output -> {worker: (pid, state, last log line)}."""
+    rows = {}
+    for line in output.splitlines():
+        parts = line.split("\t", 3)
+        if len(parts) >= 3 and parts[2] in ("ready", "starting", "exited"):
+            rows[parts[0]] = (parts[1], parts[2], parts[3] if len(parts) > 3 else "")
+    return rows
+
+
 def check_script(home) -> str:
     return f"""H={_sh_path(home)}
 echo "HOST=$(hostname)"
@@ -252,15 +334,34 @@ def deploy_script(home, bundle_name, torch_spec, torch_index) -> str:
 
     With `torch_index`, torch (`torch_spec`, e.g. torch==2.15.0) is installed
     from that index first (the CPU wheels by default), so pip doesn't pull the
-    CUDA build onto a CPU-only box.
+    CUDA build onto a CPU-only box. While any worker under `<home>` is still
+    alive it refuses: one `BUSY <run> <w> <pid>` line each, exit 3 (R124).
     """
     torch_line = ""
     if torch_index:
         torch_line = (f".venv/bin/pip install -q {shlex.quote(torch_spec)} "
                       f"--index-url {shlex.quote(torch_index)} || exit 1\n")
-    return f"""set -u
+    return "#!/bin/bash\n" + _PRELUDE + f"""set -u
 H={_sh_path(home)}
 B="$HOME"/{shlex.quote(bundle_name)}
+busy=0
+for pf in "$H"/*/*/worker.pid; do
+  [ -e "$pf" ] || continue
+  WD=${{pf%/worker.pid}}
+  W=${{WD##*/}}
+  R=${{WD%/*}}
+  R=${{R##*/}}
+  pid=$(read_pid "$pf")
+  if [ -n "$pid" ] && is_worker "$pid" "$R" "$W"; then
+    echo "BUSY $R $W $pid"
+    busy=1
+  fi
+done
+if [ "$busy" = 1 ]; then
+  rm -f "$B"
+  echo "FAILED: workers are still running here; stop them first"
+  exit 3
+fi
 mkdir -p "$H/repo" || exit 1
 rm -rf "$H/repo/hexaz" "$H/repo/scripts" "$H/repo/configs"
 tar -xzf "$B" -C "$H/repo" || {{ echo "FAILED: unpack"; exit 1; }}
@@ -478,16 +579,32 @@ def ensure_hub(farm):
             f"the hub isn't answering at {farm.url}, and there is no {run_dir}/config.toml "
             "here to start one. Start the hub on the GPU box (docs/FARM.md) or fix [hub] url."
         )
+    hub_token = run_dir / "token.txt"
+    if farm.token_file.resolve() != hub_token.resolve():
+        # R126: a hub started here reads runs/<run>/token.txt, not [hub] token_file.
+        try:
+            same = hub_token.read_text(encoding="utf-8").strip() == (token or "")
+        except OSError:
+            same = False
+        if not same or not token:
+            _fail(
+                f"the hub isn't answering at {farm.url}, and [hub] token_file ({farm.token_file}) "
+                f"doesn't hold the token in {hub_token} that a hub started here would use. "
+                "Start the hub by hand (docs/FARM.md) or fix token_file."
+            )
     port = urlsplit(farm.url).port or DEFAULT_PORT
     (run_dir / "logs").mkdir(parents=True, exist_ok=True)
     log_path = run_dir / "logs" / "hub.log"
+    pid_path = run_dir / "logs" / "hub.pid"
     print(f"hub: not answering at {farm.url}; starting it here (log: {log_path})", flush=True)
     with open(log_path, "ab") as log:
-        subprocess.Popen(
+        proc = subprocess.Popen(
             [sys.executable, "-m", "hexaz.farm", "hub", str(run_dir), "--port", str(port)],
             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
             start_new_session=True,
         )
+    pid_path.write_text(f"{proc.pid}\n", encoding="utf-8")  # R125: so the user can stop it
+    print(f"hub: pid {proc.pid} (in {pid_path}); stop it with: kill $(cat {pid_path})", flush=True)
     deadline = time.monotonic() + HUB_START_TIMEOUT
     while time.monotonic() < deadline:
         time.sleep(0.5)
@@ -602,6 +719,14 @@ def cmd_deploy(farm, hosts, args):
             rc, out = ssh_script(h, deploy_script(farm.home, BUNDLE_NAME, torch_spec, h.torch_index),
                                  timeout=None)
             ok = rc == 0 and "DEPLOYED" in out
+            busy = [ln.split() for ln in out.splitlines() if ln.startswith("BUSY ")]
+            if busy:
+                for parts in busy:
+                    say(h.name, "worker {2} (pid {3}) of run {1} is still running".format(
+                        *(parts + ["?"] * 4)))
+                say(h.name, "NOT deployed: stop the workers first (`stop <run> --force`, or "
+                            "`stop <run>` and wait until `status` shows alive no)")
+                return False
             say(h.name, f"deployed to {farm.home}/repo" if ok
                 else f"FAILED (exit {rc}): {out[-400:]}")
             return ok
@@ -643,8 +768,17 @@ def cmd_start(farm, hosts, args):
 
     def one(h):
         rc, out = ssh_script(h, start_script(farm.home, farm.run, farm.url, token, h.workers, h.name))
-        started = [ln.split()[1] for ln in out.splitlines() if ln.startswith("STARTED ")]
-        already = [ln.split()[1] for ln in out.splitlines() if ln.startswith("ALREADY ")]
+        rows = [ln.split() for ln in out.splitlines()]
+        started = [(r[1], r[2]) for r in rows if len(r) >= 3 and r[0] == "STARTED"]
+        already = [r[1] for r in rows if len(r) >= 2 and r[0] == "ALREADY"]
+        stopping = [(r[1], r[2]) for r in rows if len(r) >= 3 and r[0] == "STOPPING"]
+        if stopping:  # R116: never clear STOP under a worker that is still shutting down
+            for w, pid in stopping:
+                say(h.name, f"worker {w} (pid {pid}) is still finishing its game from the last "
+                            "stop: it runs the code it started with")
+            say(h.name, "nothing started here. Wait until `status` shows alive no for it "
+                        "(or run `stop <run> --force`), then start again")
+            return False, started
         if rc != 0:
             say(h.name, f"FAILED (exit {rc}): {out[-300:] or 'no answer'}")
             return False, started
@@ -653,23 +787,73 @@ def cmd_start(farm, hosts, args):
 
     results = dict(zip([h.name for h in hosts], parallel(hosts, one)))
     ok = all(r[0] for r in results.values())
-    fresh = {name: set(r[1]) for name, r in results.items() if r[1]}
-    if fresh and args.wait > 0:
-        # A worker that can't reach /config (or loses its worker.lock) exits 1
-        # at once (R114): look again after a moment and report it.
-        time.sleep(args.wait)
-        checked = [h for h in hosts if h.name in fresh]
-        for name, (rc, out) in _status_rows(farm, checked).items():
-            if rc != 0:
-                say(name, f"status FAILED (exit {rc}): {out[-300:]}")
-                ok = False
-                continue
-            for worker, alive, last in parse_status(out):
-                if worker in fresh[name] and not alive:
-                    say(name, f"worker {worker} exited at startup: {last or '(empty log)'}")
-                    ok = False
-    print(f"Watch it with: python scripts/farmctl.py status {farm.run}", flush=True)
+    fresh = {name: r[1] for name, r in results.items() if r[1]}
+    if fresh and not _await_ready(farm, [h for h in hosts if h.name in fresh], fresh, args.wait):
+        ok = False
+    print(f"Watch it with: .venv/bin/python scripts/farmctl.py status {farm.run}", flush=True)
     return 0 if ok else 1
+
+
+def _await_ready(farm, hosts, fresh, wait):
+    """Poll the launched pids until each is ready or exited, at most `wait` s (R117).
+
+    A worker that can't reach /config (or loses its worker.lock) exits 1 at
+    once (R114) and is reported with its last log line. A live process that
+    hasn't written worker.pid yet is still starting (importing torch on a busy
+    box, waiting for /config): that's no failure. A host whose check fails,
+    or a launched worker missing from the answer, is reported as unverified.
+    Returns False if any worker exited or couldn't be verified.
+    """
+    pending = {h.name: dict(fresh[h.name]) for h in hosts}  # host -> {worker: pid}
+    last_state = {}
+    by_name = {h.name: h for h in hosts}
+    deadline = time.monotonic() + max(0.0, wait)
+    ok = True
+    while pending:
+        time.sleep(max(0.0, min(STARTUP_POLL, deadline - time.monotonic())))
+        final = time.monotonic() >= deadline
+
+        def one(name):
+            h = by_name[name]
+            return ssh_script(h, ready_script(farm.home, farm.run, sorted(pending[name].items())),
+                              timeout=60)
+
+        names = list(pending)
+        for name, (rc, out) in zip(names, parallel(names, one)):
+            if rc != 0:
+                if final:
+                    say(name, f"could not verify {len(pending[name])} new worker(s): "
+                              f"check FAILED (exit {rc}): {out[-300:] or 'no answer'}")
+                    ok = False
+                    pending.pop(name)
+                continue
+            rows = parse_ready(out)
+            for w in list(pending[name]):
+                state = rows.get(w)
+                if state is None:
+                    last_state[(name, w)] = "missing"
+                    continue
+                _pid, kind, last = state
+                last_state[(name, w)] = kind
+                if kind == "ready":
+                    del pending[name][w]
+                elif kind == "exited":
+                    say(name, f"worker {w} exited at startup: {last or '(empty log)'}")
+                    ok = False
+                    del pending[name][w]
+            if not pending[name]:
+                del pending[name]
+        if final:
+            break
+    for name, workers in pending.items():
+        for w, pid in sorted(workers.items()):
+            if last_state.get((name, w)) == "starting":
+                say(name, f"worker {w} (pid {pid}) is still starting after {wait:g} s; "
+                          "check `status` in a minute")
+            elif last_state.get((name, w)) == "missing":
+                say(name, f"worker {w} (pid {pid}): could not verify (no answer for it)")
+                ok = False
+    return ok
 
 
 def cmd_stop(farm, hosts, args):
@@ -681,10 +865,19 @@ def cmd_stop(farm, hosts, args):
         if rc != 0:
             say(h.name, f"FAILED (exit {rc}): {out[-300:] or 'no answer'}")
             return False
+        running = 0
         for line in out.splitlines():
             if line.startswith(("skip ", "KILL ")):
                 say(h.name, line)
-        say(h.name, "stopped (forced)" if args.force else "STOP sent; workers finish their game and exit")
+            elif line.startswith("RUNNING "):
+                running += 1
+        if args.force:
+            say(h.name, "stopped (forced)")
+        elif running:
+            say(h.name, f"STOP sent; {running} worker(s) still finishing their game. Before a "
+                        "deploy, wait until `status` shows alive no for all of them")
+        else:
+            say(h.name, "STOP sent; no worker is running")
         return True
 
     ok = all(parallel(hosts, one)) if hosts else True
@@ -737,7 +930,8 @@ def build_parser():
     start = sub.add_parser("start", parents=[common], help="confirm/start the hub, then the workers")
     start.add_argument("run")
     start.add_argument("--wait", type=float, default=STARTUP_WAIT,
-                       help=f"seconds before checking new workers survived startup (default {STARTUP_WAIT:g})")
+                       help="longest time to wait for new workers to get /config and their lock "
+                            f"(default {STARTUP_WAIT:g} s); one still starting then is only reported")
     stop = sub.add_parser("stop", parents=[common], help="STOP the workers (--force: signal them)")
     stop.add_argument("run")
     stop.add_argument("--force", action="store_true")

@@ -21,8 +21,37 @@
 | M12 Browser spike | attempt 1: code complete; **hand steps pending (user)** | The worker, spike page, vendoring and asset scripts, `docs/SPIKE.md` (tables TBD), and the R94/R96 export fix are done. Not done in this session (no network, no `python -m hexaz.export` permission, no browser): vendoring ORT, generating the dev models/fixtures/manifest, and every laptop/phone measurement. Tracked as an `M15 (user)` PROMISES line. Test command: 467 passed, 1 skipped; node 53/53; exit 0. See "M12 attempt 1". |
 | M13a Farm hub and HTTP client | done (merged, #51) | not by me; see the PR |
 | M13b Remote worker over the hub | done (merged, #52) | not by me; see the PR |
-| M13c Farm launcher | attempt 1: complete, awaiting orchestrator run | `scripts/farmctl.py`, `farm.example.ini`, `docs/FARM.md`, the worker flock in `hexaz/selfplay.py`, `HubClient.status()`. Grader `test_M13c.py` 24/24. All due promises done and ticked except `M12 (user)`. Hand checks (`check`/`deploy` on a real host) not done: PROMISES `M13d (user)`. See "M13c attempt 1". |
+| M13c Farm launcher | round 1: review fixes R116–R118, R123 (+ optional R124–R126) done, awaiting orchestrator run | Claude's after-M13c review: CHANGES. All 7 items are fixed and marked DONE (M13c). Test command run by me: 585 passed, 1 skipped; node 53/53; exit 0. Hand checks are still `M13d (user)`. See "M13c round 1" and "M13c attempt 1". |
 | M13d … M22 | not started | |
+
+## M13c round 1 (review fixes)
+All of these are in `scripts/farmctl.py` and `docs/FARM.md`, with tests in `tests/test_farmctl.py`. No grader change.
+- **R116 (old workers left running after a code update):**
+  - `start_script`: if `<home>/<run>/STOP` exists and a `worker.pid` still names a live worker of this run (`is_worker`), it keeps STOP and starts nothing. It prints `STOPPING <w> <pid>` per such worker and exits 3.
+  - `cmd_start` turns that into: "worker <w> (pid <pid>) is still finishing its game from the last stop: it runs the code it started with", plus what to do. It exits 1.
+  - Plain `stop_script` prints `RUNNING <w> <pid>` for each worker still alive. `cmd_stop` reports the count and says to wait for `status` to show alive no before a deploy.
+  - FARM.md "Code updates" now uses `stop --force` (which returns once every worker has exited) or `stop` plus repeated `status`, then deploy, then start.
+- **R124 (optional):** `deploy_script` (now with the `is_worker` prelude) refuses while any `<home>/*/*/worker.pid` names a live worker of that run/worker. It prints `BUSY <run> <w> <pid>`, removes the copied bundle, touches nothing in `repo/`, and exits 3. `cmd_deploy` names each busy worker.
+- **R117 (false "exited at startup"):**
+  - `cmd_start` keeps the `(worker, pid)` from each `STARTED` line. The new `_await_ready` polls the new pure builder `ready_script(home, run, launched)` every `STARTUP_POLL` (2 s) until each launched pid is `ready` or `exited`, for at most `--wait` s.
+  - The states are: `ready` = the pid is alive and `worker.pid` holds it (written after /config and the lock); `starting` = alive, no pid file yet; `exited` = gone.
+  - Only `exited` is reported as "exited at startup", with the last log line. A worker still `starting` at the deadline is reported as "still starting", and that's no failure.
+  - A host whose check fails at the deadline, or a launched worker missing from the answer, is reported as "could not verify" and makes start exit 1.
+  - `--wait` now defaults to 30 s, but start returns as soon as every new worker is ready.
+- **R118:** `.venv/bin/python scripts/farmctl.py` everywhere (FARM.md, the docstring, the `Watch it with:` hint). FARM.md says to run the trainer and the hub each in their own terminal (or tmux/nohup), and farmctl in a third. A python without `hexaz` now gets a clear "Run it with the repo's venv: .venv/bin/python scripts/farmctl.py" message with exit 1, not a traceback.
+- **R125 (optional):** a hub started by `ensure_hub` has its pid written to `runs/<run>/logs/hub.pid`, and farmctl prints it with the `kill $(cat ...)` command. FARM.md is updated.
+- **R126 (optional, from R119):** `ensure_hub` auto-starts a hub only if the token farmctl uses (`[hub] token_file`) equals `runs/<run>/token.txt`. It's the same file by default. Otherwise it exits 1, saying to start the hub by hand or fix `token_file`.
+- **R123 tests**, 10 new tests (38 in the file):
+  - Hub auto-start through the real CLI on a tmp tree with no hub on a free port. The ssh stand-in asks the hub's `/status` with the token in `runs/<run>/token.txt` before each `bash -s`, and every call answered `HUB-OK`. The test checks `hub.pid` names the `hexaz.farm hub` process, then kills the hub and the fake workers.
+  - A slow worker (writes `worker.pid` after 4 s, with `--wait 1`) is "still starting", with exit 0 and no "exited". A worker that is ready within the wait gives no warning.
+  - `_await_ready` with a missing row or a failed ssh gives "could not verify" (False).
+  - `ready_script` states.
+  - R116/R124 end to end: RUNNING, STOPPING/exit 3, STOP kept, nothing launched, deploy BUSY/exit 3 with `repo/` untouched, the CLI message, then a clean restart after the old worker exits.
+  - R118: a `-I` interpreter gets the venv message.
+  - R126: no auto-start.
+- New names: `ready_script`, `parse_ready`, `_await_ready`, `_READY_FN`, `STARTUP_POLL`, the script output lines `STOPPING`/`RUNNING`/`BUSY`, and `runs/<run>/logs/hub.pid`.
+- API lookup: stdlib only (no torch/numpy API added).
+- **Last test run** (full command): **585 passed, 1 skipped (pre-existing env skip), 281 s; node 53/53; exit 0. RESULT: M13c PASSED.**
 
 ## M13c attempt 1
 - **No open review items.** REVIEW.md's newest review (after M12) is APPROVED. R98/R99 are optional nits for M17/M21. There is no DECISIONS.md.
@@ -92,6 +121,8 @@
 ## Changes per milestone
 
 ## UNSURE
+- M13c round 1: `start` refuses a host where a worker from the last `stop` is still finishing its game (R116), instead of waiting for it. A 7×7 game can take a while, and a blocking wait inside `start` would hide that. The message says to wait for `status` or use `stop --force`. Other hosts still start normally.
+- M13c round 1: a worker still "starting" when `--wait` (now 30 s) runs out doesn't make `start` fail (R117 says pending ≠ failed). Only an exited or unverifiable worker gives exit 1.
 - M13c: **hand checks not done.** This session had no SSH and no real host, so `farmctl check` and `deploy` against a real Linux box are still open. They're tracked as a PROMISES `M13d (user)` line. `deploy` in particular (the pip/torch CPU index step) has only been checked as script text, never run.
 - M13c: `start_script` appends (`>>`) to `worker.log` where the SPEC writes `>`. The grader requires a second `start` not to truncate logs, and appending also keeps a crashed worker's traceback across the restart.
 - M13c: `start_script` doesn't write `$!` to `worker.pid`. The worker writes its own pid after it wins the flock (the promise's order). If `start` writes `$!` for a process that then loses the lock, the pid file would point at a dead loser while the owner keeps running.

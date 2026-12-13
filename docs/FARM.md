@@ -36,6 +36,11 @@ pipes to `ssh ... bash -s`.
 
 ## One-time setup
 
+Every command below runs in the repo checkout on the GPU box. Run farmctl with the venv's
+python: `.venv/bin/python scripts/farmctl.py ...`. The README setup installs `hexaz`
+only into `.venv`, and farmctl imports it, so a bare `python`/`python3` fails with
+"can't import hexaz".
+
 1. On the GPU box, do the setup in the README (`python3 -m venv .venv && ...`).
 2. `cp farm.example.ini farm.ini` and fill it in:
    - `[hub] url`: the GPU box's **LAN** address and the hub port (default 8766), e.g.
@@ -45,49 +50,66 @@ pipes to `ssh ... bash -s`.
    - One section per machine: `host`, `user`, `os = linux`, and `role` (`worker`,
      `trainer` or `none`). Also optional `workers` (default: cores - 1, at least 1),
      `group` and `torch_index`.
-3. `python scripts/farmctl.py keys` installs your SSH key on each host (it asks each
-   password once).
-4. `python scripts/farmctl.py check` shows reachability, cores, Python, the worker count
-   that will be used, and whether the code is deployed.
-5. `python scripts/farmctl.py deploy` copies `hexaz/`, `scripts/`, `configs/`,
+3. `.venv/bin/python scripts/farmctl.py keys` installs your SSH key on each host (it asks
+   each password once).
+4. `.venv/bin/python scripts/farmctl.py check` shows reachability, cores, Python, the
+   worker count that will be used, and whether the code is deployed.
+5. `.venv/bin/python scripts/farmctl.py deploy` copies `hexaz/`, `scripts/`, `configs/`,
    `pyproject.toml`, `requirements.txt` and `README.md` to `<home>/repo/` and runs the
    §2.1 setup there. torch comes from the CPU wheel index unless the host sets
    `torch_index` (empty = plain PyPI). The first deploy downloads torch, so allow a few
-   minutes. Hosts need `python3-venv`.
+   minutes. Hosts need `python3-venv`. `deploy` refuses a host where a worker of any run
+   is still alive (it prints `worker <w> (pid <pid>) of run <run> is still running`), so
+   it never replaces code under a running worker.
 
 `--only mini1,mini2` or `--group shelf` limits any command to some hosts.
 
 ## Starting a run
 
-On the GPU box:
+On the GPU box, in the repo checkout. The trainer and the hub run in the foreground until
+stopped, so give each its own terminal (or a `tmux` window, or run it under `nohup ... &`).
+Run the farmctl command in a third terminal.
 
 ```
-# 1. Create the run (once) and start the trainer. It publishes step 0 before training.
+# Terminal 1: create the run (once) and start the trainer. It publishes step 0 before training.
 .venv/bin/python -m hexaz.train runs/hex7_short --init configs/hex7_short.toml --device cuda
 #    (later starts: .venv/bin/python -m hexaz.train runs/hex7_short --device cuda)
 
-# 2. Start the hub (or let `farmctl start` do it). It prints its URL and creates token.txt.
+# Terminal 2: start the hub (or skip this and let `farmctl start` start it in the
+# background). It prints its URL and creates token.txt.
 .venv/bin/python -m hexaz.farm hub runs/hex7_short --port 8766
 
-# 3. Start the workers.
-python scripts/farmctl.py start hex7_short
+# Terminal 3: start the workers.
+.venv/bin/python scripts/farmctl.py start hex7_short
 ```
 
 `farmctl start <run>`:
 1. refuses a `<run>` other than `[hub] run` (exit 1, no host contacted);
 2. asks the hub for `/status` with the token. If the hub doesn't answer and
    `runs/<run>/config.toml` exists here, it starts the hub in the background
-   (`runs/<run>/logs/hub.log`) and waits up to 30 s. If the hub still doesn't answer, it
-   exits 1 **before any worker starts**. It also exits 1 if the hub rejects the token or
-   serves another run;
+   (`runs/<run>/logs/hub.log`, pid in `runs/<run>/logs/hub.pid`) and waits up to 30 s.
+   It does this only if the token farmctl uses is the one in `runs/<run>/token.txt` (the
+   file that hub reads), so a custom `[hub] token_file` with another token means you
+   start the hub by hand. If the hub still doesn't answer, it exits 1 **before any worker
+   starts**. It also exits 1 if the hub rejects the token or serves another run;
 3. on each worker host, writes `<home>/<run>/token.txt`, removes that run's `STOP`, and
    starts each worker `<host>-<i>` that isn't already running. A `worker.pid` is only
    advisory: it counts only if that pid is alive and its command line is this run's
-   worker;
-4. waits `--wait` seconds (default 8) and reports every newly started worker that has
-   already exited, with its last log line. Typical causes are an unreachable hub or bad
-   token (the worker exits 1 if `/config` fails, with no retry) or a second copy (each
-   worker dir is guarded by an `flock` on `worker.lock`). If any worker exited, it exits 1.
+   worker. If `STOP` is there and a worker from the last `stop` is **still finishing its
+   game** (so it still runs the code it started with), that host keeps `STOP`, starts
+   nothing, and reports `worker <w> (pid <pid>) is still finishing its game from the last
+   stop`. `start` then exits 1. Wait until `status` shows `alive no` (or use
+   `stop --force`), then run `start` again;
+4. follows each newly started worker by the pid it was launched with, for up to `--wait`
+   seconds (default 30). A worker is **ready** once it has written its `worker.pid`, which
+   it does after `/config` answered and it won its `worker.lock`. A worker whose process
+   has gone is reported as `worker <w> exited at startup: <last log line>`. Typical causes
+   are an unreachable hub or bad token (the worker exits 1 if `/config` fails, with no
+   retry) or a second copy (each worker dir is guarded by an `flock` on `worker.lock`). A
+   worker that is still alive but not ready yet (on a busy mini PC, importing torch takes a
+   while) is reported as "still starting", which isn't an error. A host or worker that
+   couldn't be checked is reported as "could not verify". `start` exits 1 if any worker
+   exited or couldn't be verified.
 
 Running `start` again is safe. Live workers are left alone, and only missing or dead ones
 are started.
@@ -95,7 +117,7 @@ are started.
 ## Watching
 
 ```
-python scripts/farmctl.py status hex7_short
+.venv/bin/python scripts/farmctl.py status hex7_short
 ```
 
 This prints the hub's `/status` (step, games ingested, shards on disk), then one line per
@@ -105,9 +127,13 @@ progress is in `runs/<run>/train_log.csv`.
 ## Stopping
 
 ```
-python scripts/farmctl.py stop hex7_short           # STOP file: each worker finishes its game, pushes, exits
-python scripts/farmctl.py stop hex7_short --force   # also TERM, then KILL after 10 s
+.venv/bin/python scripts/farmctl.py stop hex7_short          # STOP file: each worker finishes its game, pushes, exits
+.venv/bin/python scripts/farmctl.py stop hex7_short --force  # also TERM, wait up to 10 s, then KILL
 ```
+
+Plain `stop` returns at once and tells you how many workers per host are still finishing
+their game. They are gone once `status` shows `alive no` for every worker. `stop --force`
+returns only after every worker has exited.
 
 `--force` signals only a process whose `/proc/<pid>/cmdline` holds `-m hexaz.selfplay`,
 `--run <run>` and `--worker <w>`. For any other pid in a `worker.pid` (an unrelated process
@@ -117,15 +143,23 @@ deletes the stale file. Stopping one run never touches another run's workers.
 The hub and trainer keep running after `stop`. To stop them:
 - trainer: `touch runs/<run>/STOP`. It saves a checkpoint and exits. Remove `STOP`
   before restarting it.
-- hub: Ctrl-C in its terminal, or `kill` its pid if farmctl started it.
+- hub: Ctrl-C in its terminal. If farmctl started it: `kill $(cat runs/<run>/logs/hub.pid)`.
 
 ## Code updates
 
+The old workers must be gone before `deploy`. Otherwise they would keep playing with the
+old code:
+
 ```
-python scripts/farmctl.py stop <run>
-python scripts/farmctl.py deploy
-python scripts/farmctl.py start <run>
+.venv/bin/python scripts/farmctl.py stop <run> --force   # returns once every worker has exited
+.venv/bin/python scripts/farmctl.py deploy
+.venv/bin/python scripts/farmctl.py start <run>
 ```
+
+To let each worker finish its current game, use plain `stop <run>` and repeat
+`status <run>` until every worker shows `alive no`, then `deploy`. Both `deploy` and
+`start` refuse a host where an old worker is still alive, so you can't skip this step by
+mistake.
 
 ## Resuming after a crash
 
