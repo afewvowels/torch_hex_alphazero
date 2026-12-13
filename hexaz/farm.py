@@ -154,6 +154,10 @@ class HubClient:
     def config(self):
         return json.loads(self._request("/config"))
 
+    def status(self):
+        """GET /status: {"run", "step", "games", "shards"} (used by scripts/farmctl.py)."""
+        return json.loads(self._request("/status"))
+
     def latest(self):
         data = self._request("/latest")
         return None if data is None else json.loads(data)

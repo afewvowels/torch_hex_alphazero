@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_hex_alphazero  
 **Status:** running  
-**Updated:** 2026-12-13 12:10
+**Updated:** 2026-12-13 12:28
 
 To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_hex_alphazero`.
 
@@ -27,7 +27,7 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M12 Browser spike · impl: claude · tests: no | done | 1 | 1 | 0 | RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13a Farm hub and HTTP client (protocol) · im | done | 2 | 2 | 0 | RESULT: M13a PASSED (484 passed, 1 skipped, 12 warnings; node 36 passed) |
 | M13b Remote worker over the hub (retries and  | done | 1 | 1 | 0 | RESULT: M13b PASSED (505 passed, 1 skipped, 12 warnings; node 36 passed) |
-| M13c Farm launcher · impl: claude · tests: cl | implement | 0 | 0 | 0 |  |
+| M13c Farm launcher · impl: claude · tests: cl | implement | 1 | 0 | 0 | RESULT: M13c PASSED (575 passed, 1 skipped, 14 warnings; node 53 passed) |
 | M13d Farm interrupt/restart proof · impl: kei | implement | 0 | 0 | 0 |  |
 | M14 Arena and fixed baseline · impl: junior  | implement | 0 | 0 | 0 |  |
 | M15 7x7 training runs · impl: keith · tests: | implement | 0 | 0 | 0 |  |
@@ -42,6 +42,8 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 | M45 Grader edit: run the M4a fixture test in | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-13 12:28  M13c: claude exited 0; orchestrator ftest -> RESULT: M13c PASSED (575 passed, 1 skipped, 14 warnings; node 53 passed)
+- 2026-12-13 12:11  M13c: claude attempt 1/3
 - 2026-12-13 12:10  M13c: test approved - the implementer starts
 - 2026-12-13 12:10  M13c: claude reviews the new test (final say)
 - 2026-12-13 12:10  M13c: codex first pass recommends CHANGES
@@ -123,5 +125,3 @@ To pause: `touch /home/user/projects/projects/torch_hex_alphazero/_dev/PAUSE`. T
 - 2026-12-12 13:42  run started (M11 to M11)
 - 2026-12-12 13:42  new milestone(s) from SPEC.md: M45
 - 2026-12-11 21:35  M10b: _dev compacted for the next milestone: REVIEW + STATUS 32 KB -> 14 KB (history in _dev/archive/)
-- 2026-12-11 21:35  M10b: VERDICT APPROVED
-- 2026-12-11 21:35  M10b: kept 1 open first-pass item(s) in REVIEW.md

@@ -19,7 +19,40 @@
 | M10c Learning proof and throughput numbers | done by keith (742fe5b) | `docs/BENCH.md` |
 | M11 ONNX export and parity | attempt 2: complete, awaiting orchestrator run | Attempt 1 failed only because the docs venv has no `onnx`/`onnxruntime`. Attempt 2: `tests/conftest.py` links those packages in from the project's own `.venv` when the interpreter lacks them. `hexaz/export.py` is unchanged and passed on its first real run. Pins added to `requirements.txt`. See "M11 attempt 2". |
 | M12 Browser spike | attempt 1: code complete; **hand steps pending (user)** | The worker, spike page, vendoring and asset scripts, `docs/SPIKE.md` (tables TBD), and the R94/R96 export fix are done. Not done in this session (no network, no `python -m hexaz.export` permission, no browser): vendoring ORT, generating the dev models/fixtures/manifest, and every laptop/phone measurement. Tracked as an `M15 (user)` PROMISES line. Test command: 467 passed, 1 skipped; node 53/53; exit 0. See "M12 attempt 1". |
-| M13a … M22 | not started | |
+| M13a Farm hub and HTTP client | done (merged, #51) | not by me; see the PR |
+| M13b Remote worker over the hub | done (merged, #52) | not by me; see the PR |
+| M13c Farm launcher | attempt 1: complete, awaiting orchestrator run | `scripts/farmctl.py`, `farm.example.ini`, `docs/FARM.md`, the worker flock in `hexaz/selfplay.py`, `HubClient.status()`. Grader `test_M13c.py` 24/24. All due promises done and ticked except `M12 (user)`. Hand checks (`check`/`deploy` on a real host) not done: PROMISES `M13d (user)`. See "M13c attempt 1". |
+| M13d … M22 | not started | |
+
+## M13c attempt 1
+- **No open review items.** REVIEW.md's newest review (after M12) is APPROVED. R98/R99 are optional nits for M17/M21. There is no DECISIONS.md.
+- **`scripts/farmctl.py`** (adapted from `python_ctf_league/farm.py`):
+  - Kept `keys`, `check`, `deploy` and `run` (with `--serial`) plus `--only`/`--group`, dropped the league commands, and added `start <run>`, `stop <run> [--force]` and `status <run>`. `--ini` picks another config file. A `<run>` other than `[hub] run` → exit 1 before any host is contacted.
+  - Pure script builders `start_script`, `stop_script`, `status_script` (SPEC signatures), plus `check_script` and `deploy_script`. Each runs as `ssh <opts> user@host bash -s` with the script on stdin, through `ssh_script`.
+  - Scripts share a bash `is_worker PID RUN WORKER`. It reads `/proc/<pid>/cmdline` NUL-separated with `mapfile -d ''` and requires the consecutive pairs `-m hexaz.selfplay`, `--run <run>`, `--worker <w>`. A zombie's cmdline is empty, so it counts as dead. `start_script` uses the same check for "already running" (stricter than the SPEC's "contains `--worker <w>`").
+  - `home` may start with `~`, which becomes `"$HOME"` and expands on the host (`_sh_path`). Everything else is `shlex.quote`d.
+  - `start_script`: `umask 077`. The token goes to a `.tmp_` file via `printf` (a builtin, so it's in no argv), then `chmod 600` and `mv` → `token.txt`. Then `rm -f STOP`, and the script fails clearly if `<home>/repo/.venv/bin/python` is missing. Per worker: skip if live (`ALREADY w pid`), else remove the stale pid file and `nohup ... &` (`STARTED w pid`). `workers=None` → `nproc - 1`, at least 1.
+  - `stop_script(force)`: STOP, then TERM to every matching pid, polling 50 × 0.2 s, then KILL the survivors. Non-matching pid files print `skip <w>: pid <pid> is not this worker` and are removed. The pid files of signalled workers are removed too (the worker's `finally` doesn't run on a signal).
+  - `status_script`: `name<TAB>yes|no<TAB>last non-blank log line`, parsed by `parse_status`.
+  - `start` (R114 launcher part): confirms the hub's `/status` with the token from `runs/<run>/token.txt` (or `[hub] token_file`). If the hub doesn't answer and `runs/<run>/config.toml` exists here, it starts `python -m hexaz.farm hub runs/<run> --port <url port>` detached (log `runs/<run>/logs/hub.log`) and waits 30 s. Otherwise it exits 1 before any worker starts. A 403 or a different run → exit 1. After starting, it waits `--wait` s (default 8), runs `status_script` on the hosts that started workers, and reports `worker <w> exited at startup: <last log line>` with exit 1.
+  - `deploy` tars a whitelist (`hexaz scripts configs pyproject.toml requirements.txt README.md`, no `__pycache__`/`.tmp_*`) to a temp dir, `scp`s it, then runs the §2.1 setup in `<home>/repo`. torch is installed first from `torch_index` (default the CPU wheel index, so mini PCs don't download CUDA builds; empty = PyPI) at the `requirements.txt` pin.
+  - Hosts: roles `worker`/`trainer`/`none`. start/stop/status act on `role = worker`, or `trainer` with `workers > 0`. Only `os = linux` is accepted, and Windows is dropped (FARM.md says why). A `[hub] url` of `0.0.0.0` is refused (R105: workers get a reachable URL). Section names must match `HOST_NAME_RE` so `<host>-<i>` is a valid worker name.
+- **`hexaz/selfplay.py` (M13c impl+tests promise, R109/R110/R113):** after the config is validated, remote mode takes a non-blocking `fcntl.flock(LOCK_EX|LOCK_NB)` on `<worker_dir>/worker.lock` (created 0600), held until exit, and only then writes `worker.pid`. The loser prints why and returns 1 without touching `worker.pid` or `outbox/`. Remote mode also turns on `logging.basicConfig(INFO)`, so `worker.log` (and `status`) show progress lines. Before this it held only the startup print.
+- **`hexaz/farm.py`:** `HubClient.status()` (GET `/status`), used by farmctl.
+- **`farm.example.ini`**, **`docs/FARM.md`** (setup, start, watch, stop, code updates, crash resume, Linux-only note).
+- **Promises:**
+  - R63 `weights_only=True`, R86/R87 (flock'd stale-lock recovery + grader race test), R89 (SIGINT deferral) and R92 (`set_num_threads(1)` in both CLI modes) were already in the code from M13b. I checked each and ticked them.
+  - R72: three new tests in `tests/test_selfplay.py` (`_StopDuringBackoff`). A timer writes STOP 0.3 s after the first failure with `retry_wait=8`. They assert a return in < 3 s, one call at that endpoint, and for push the shard bytes unchanged and no `rejected/`.
+  - R104/R105: the hub token is written 0600 (M13a) and the grader checks the hub URL. The host token is 0600 via `start_script`.
+  - R114: the worker's `/config` failure → exit 1 with no retry (grader), plus the launcher part above.
+  - `M12 (user)` stays open (a user action, already carried to M15).
+- **New tests:** `tests/test_farmctl.py`, 28 tests:
+  - script builders: tilde home, bad args, `workers=None` = nproc-1, the token never in an argv, 0 workers, missing venv;
+  - farm.ini parsing and refusals, trainer/worker host selection, and the bundle having no secrets;
+  - `start` against a real hub thread with an ssh that runs `bash -s` locally. It reports both workers that exit at startup and exits 1, and a hub with another token is refused before any host is touched.
+- New names (not in §2.2): `scripts/farmctl.py` (`start_script`, `stop_script`, `status_script`, `check_script`, `deploy_script`, `load_farm`, `select_hosts`, `worker_hosts`, `parse_status`, `ensure_hub`, `make_bundle`, `Host`, `Farm`, constants), `HubClient.status`, `farm.ini` keys `[hub] token_file` and per-host `workers`, `group`, `torch_index`, and `<worker_dir>/worker.lock`.
+- API lookup: only stdlib (`fcntl.flock`, `configparser`, `tarfile`, `shlex`); no torch/numpy API was added.
+- **Last test run** (full command): **575 passed, 1 skipped (pre-existing env skip), 265 s; node 53/53; exit 0. RESULT: M13c PASSED** (the hand checks are still open, see UNSURE).
 
 ## M12 attempt 1
 - **Due promise (R94, R96), done and ticked.** `hexaz/export.py` has a new helper, `_export_checked(net, n, out_onnx)`.
@@ -59,6 +92,11 @@
 ## Changes per milestone
 
 ## UNSURE
+- M13c: **hand checks not done.** This session had no SSH and no real host, so `farmctl check` and `deploy` against a real Linux box are still open. They're tracked as a PROMISES `M13d (user)` line. `deploy` in particular (the pip/torch CPU index step) has only been checked as script text, never run.
+- M13c: `start_script` appends (`>>`) to `worker.log` where the SPEC writes `>`. The grader requires a second `start` not to truncate logs, and appending also keeps a crashed worker's traceback across the restart.
+- M13c: `start_script` doesn't write `$!` to `worker.pid`. The worker writes its own pid after it wins the flock (the promise's order). If `start` writes `$!` for a process that then loses the lock, the pid file would point at a dead loser while the owner keeps running.
+- M13c: "the launcher starts the hub" is read as follows: `farmctl start` starts it on the machine where farmctl runs (expected to be the GPU box), and only if `runs/<run>/config.toml` exists there. It never starts the trainer (FARM.md gives that command). The hub binds 0.0.0.0 on the `[hub] url` port.
+- M13c: roles are `worker`/`trainer`/`none` (the SPEC names the `role` key but no values). A trainer host runs workers only with an explicit `workers > 0`.
 - M12: **the hand acceptance checks are not done.** This session had no network (curl/npm need approval), couldn't run `python -m hexaz.export` (only `pytest` and `node --test` were allowed) and had no browser or phone. So `web/vendor/ort/1.32.0/`, the `*_dev.onnx` models, the fixtures and `manifest.json` don't exist yet. Every SPIKE.md result is TBD and `max_sims_7 = TBD`. To finish: `scripts/vendor_ort.py`, then `scripts/make_spike_assets.py`, then the steps in `docs/SPIKE.md` (PROMISES `M15 (user)` line). I didn't mark it BLOCKED, because that status is reserved for "7x7 misses the phone budget at 16 visits".
 - M12: the ORT pin, **1.32.0**, is chosen to match the Python `onnxruntime==1.32.0`. I couldn't check that onnxruntime-web 1.32.0 exists on npm, or that its `dist/` still has `ort.wasm.min.mjs` and `ort-wasm-simd-threaded.{mjs,wasm}` (the layout since 1.19). `vendor_ort.py` fails loudly if they're missing. If it does, change the version in `VERSION` and in the two literal paths in `worker.js` together; a node test keeps the three in sync.
 - M12: a stopped search's `result` has `action: null` (the SPEC doesn't say what a stopped result's action is, and the client drops stopped results anyway).

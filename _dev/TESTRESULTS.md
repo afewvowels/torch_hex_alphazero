@@ -1,6 +1,70 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-13 12:28 M13c-a1-claude: RESULT: M13c PASSED (575 passed, 1 skipped, 14 warnings; node 53 passed)
+```
+  ...
+# Subtest: policyFromLogits rejects a wrong-length policy
+ok 44 - policyFromLogits rejects a wrong-length policy
+  ---
+  duration_ms: 0.543486
+  ...
+# Subtest: worker.js imports the ORT version written in web/vendor/ort/VERSION, literally
+ok 45 - worker.js imports the ORT version written in web/vendor/ort/VERSION, literally
+  ---
+  duration_ms: 1.57212
+  ...
+# Subtest: load replies loaded with n; search without a model or at the wrong size errors
+ok 46 - load replies loaded with n; search without a model or at the wrong size errors
+  ---
+  duration_ms: 1.418895
+  ...
+# Subtest: search runs MCTS on the net evaluator and picks the argmax at temperature 0
+ok 47 - search runs MCTS on the net evaluator and picks the argmax at temperature 0
+  ---
+  duration_ms: 16.934107
+  ...
+# Subtest: infer returns the raw session outputs for fromMoves(...).encode()
+ok 48 - infer returns the raw session outputs for fromMoves(...).encode()
+  ---
+  duration_ms: 0.676375
+  ...
+# Subtest: an older load that finishes after a newer one is superseded and released
+ok 49 - an older load that finishes after a newer one is superseded and released
+  ---
+  duration_ms: 57.312638
+  ...
+# Subtest: a new search stops the running one; a stopped search posts no progress after its result
+ok 50 - a new search stops the running one; a stopped search posts no progress after its result
+  ---
+  duration_ms: 67.495144
+  ...
+# Subtest: cancel stops only the named search
+ok 51 - cancel stops only the named search
+  ---
+  duration_ms: 10.91964
+  ...
+# Subtest: a newer load stops the search on the old session and releases it only after its run settles
+ok 52 - a newer load stops the search on the old session and releases it only after its run settles
+  ---
+  duration_ms: 61.249944
+  ...
+# Subtest: unknown request types are reported
+ok 53 - unknown request types are reported
+  ---
+  duration_ms: 1.135291
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 562.257929
+```
+
 ## 2026-12-12 16:08 M12-r1-claude: RESULT: M12 PASSED (467 passed, 1 skipped, 14 warnings; node 53 passed)
 ```
   ...
