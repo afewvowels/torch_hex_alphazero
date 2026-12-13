@@ -351,7 +351,7 @@
     },
     "M13c": {
       "title": "Farm launcher \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review_test",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -365,12 +365,12 @@
       "test_esc_tries": 0,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "",
-      "test_asked": "",
+      "test_feedback": "The test reviewer asked for changes (this list is final):\nmats SPEC doesn't fix.** Keep this as a small change.\n   - Lines 406 and 432 require `worker.log` to start with `run=\u2026 worker=\u2026`. That banner is M13b behaviour, not part of SPEC M13c. Instead, record each worker's first log line after the first start, then assert the log is non-empty and its first line is unchanged after the second start. That still catches a truncated log.\n   - The hub test reads the first stdout line. Instead, read stdout lines for up to 15 s, take the first `http://` URL, and keep the existing checks: no `0.0.0.0`, and `/config` works through it.\n   - Keep the exact `skip <w>: pid <pid> is not this worker` assertion, because SPEC states that text word for word.\n\n**Optional points from Codex**\n- **Drop:** the `keys`, `run` and `deploy` checks against real hosts. SPEC makes these \"By hand\".\n- **Drop:** the `docs/FARM.md` check, because it can only check that the file exists.\n- **Later:** checking that `workers` defaults to cores \u2212 1, bundled with the M13d `start` test above.\n\n**My own checks**\n- **Coverage:** the other acceptance checks are covered. That includes parsing the example INI and refusing a wrong run for all 4 commands. The local start\u2013stop\u2013start test covers both the dead-pid and unrelated-pid stale cases, clearing `STOP`, and stopping a different run. The tests also cover the 0600 token mode on both the hub and the host side, and the worker exiting 1 without retrying when `/config` fails.\n- **Safety:** each test uses its own `tmp_path` or a copied tree, and nothing writes into the repo. The other promises (R63, R65, R72, R92) belong to their own test files or are optional.\n- **Speed:** the run should take about 30\u201345 s in total once the escalation test is included. That's acceptable.\n- **Validation run:** the orchestrator's transcript was empty, so I can't confirm the expected failures from it. Codex's own run of the unbuilt milestone gave 14 failures, 1 pass and 1 deselected, which is consistent with the `slow` problem in point 3.\n\n**Changes the test-writer must make**\n1. Write a test-owned `farm.ini` with 3 distinct hosts and a group, and assert exact target sets for `check`, `--only`, `--group` and `stop` (point 2).\n2. Add the `start` test with an unreachable hub: it exits non-zero and sends no start script (point 1).\n3. Remove `slow` from the escalation test and wait on `SigIgn`; add the decoy without the `-m` pair (point 3).\n4. Make `_bash` kill the process group on timeout and use `communicate(timeout=5)` (point 4).\n5. Replace the banner check with a first-line-unchanged check, and find the hub URL by scanning stdout instead of taking the first line (point 5).\n\n**Later (promise for the M13d tests):** a successful `farmctl start`/`status` through the CLI with fake ssh. It must show the hub's `/status` is checked first, that the `workers` count (and its cores \u2212 1 default) reaches the start script, that a worker exiting at startup is reported, and that `status` shows both the hub and each host.\n\nVERDICT: CHANGES\n\n",
+      "test_asked": "mats SPEC doesn't fix.** Keep this as a small change.\n   - Lines 406 and 432 require `worker.log` to start with `run=\u2026 worker=\u2026`. That banner is M13b behaviour, not part of SPEC M13c. Instead, record each worker's first log line after the first start, then assert the log is non-empty and its first line is unchanged after the second start. That still catches a truncated log.\n   - The hub test reads the first stdout line. Instead, read stdout lines for up to 15 s, take the first `http://` URL, and keep the existing checks: no `0.0.0.0`, and `/config` works through it.\n   - Keep the exact `skip <w>: pid <pid> is not this worker` assertion, because SPEC states that text word for word.\n\n**Optional points from Codex**\n- **Drop:** the `keys`, `run` and `deploy` checks against real hosts. SPEC makes these \"By hand\".\n- **Drop:** the `docs/FARM.md` check, because it can only check that the file exists.\n- **Later:\n\nVERDICT: CHANGES",
       "owner": "",
       "esc_fixes": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "write_test",
         "counters": {
           "attempts": 0,
           "test_attempts": 1,
@@ -516,6 +516,10 @@
     }
   },
   "events": [
+    "2026-12-13 12:06  M13c: test review: CHANGES",
+    "2026-12-13 12:04  M13c: claude reviews the new test (final say)",
+    "2026-12-13 12:04  M13c: codex first pass recommends CHANGES",
+    "2026-12-13 12:04  M13c: codex reviews the new test (first pass)",
     "2026-12-13 12:04  M13c: its test was written but never approved - reviewing it before the build starts",
     "2026-12-13 12:04  run started (M13c to M13c)",
     "2026-12-13 12:04  M13c: --retry: counters reset, starting again with the junior",
@@ -591,11 +595,7 @@
     "2026-12-11 21:07  M10b: claude attempt 1/3",
     "2026-12-11 21:06  M10b: test approved - the implementer starts",
     "2026-12-11 21:06  M10b: 2 test idea(s) from the review became promises for M10c's test-writer",
-    "2026-12-11 21:05  M10b: claude reviews the new test (final say)",
-    "2026-12-11 21:05  M10b: codex first pass recommends CHANGES",
-    "2026-12-11 21:04  M10b: codex reviews the new test (first pass)",
-    "2026-12-11 21:04  M10b: test validation passed",
-    "2026-12-11 21:04  M10b: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it"
+    "2026-12-11 21:05  M10b: claude reviews the new test (final say)"
   ],
   "first_pass_turn": 1
 }

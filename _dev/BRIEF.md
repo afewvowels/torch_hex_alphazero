@@ -165,7 +165,7 @@ All milestones:
 - M10b: Local launcher and benchmark script · impl: claude · tests: claude (done)
 - M10c: Learning proof and throughput numbers · impl: keith · tests: none (later)
 - M11: ONNX export and parity · impl: claude · tests: junior (done)
-- M12: Browser spike · impl: claude · tests: none (later)
+- M12: Browser spike · impl: claude · tests: none (done)
 - M13a: Farm hub and HTTP client (done)
 - M13b: Remote worker over the hub (done)
 - M13c: Farm launcher · impl: claude · tests: claude (this one)
@@ -201,6 +201,11 @@ All milestones:
 ## Promises due by M13c (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
+- [ ] M13b: apply R63 — `load_net` reads checkpoints with `torch.load(..., weights_only=True)` instead of `False` (payload is tensors + primitives only, verified in the M7 session), before remote workers load hub-downloaded checkpoints. Optional nit, deferred by the M8 implementer (from R63 / M8)
+- [ ] M13b: `tests/test_selfplay.py` R65 retry tests: create STOP from a second thread only after the first retry backoff has started (e.g. the fake endpoint raises, then a timer writes STOP ~0.3 s later, with `retry_wait` ≥ 5), and assert the worker returns well before `retry_wait`, makes no second call at that endpoint, and for push leaves the shard bytes unchanged. Today STOP exists before the backoff begins, so a check-once-then-blind-sleep variant also passes (from R72 / M8)
+- [ ] M13b (optional, impl+tests): stale-lock race in `run_local._acquire_lock`, where two launchers that both see a dead-pid lock can both end up holding it. If the launcher is ever started concurrently, serialize recovery (e.g. with `fcntl.flock`) and add an orchestrated race test (from R86/R87 / M10b)
+- [ ] M13b (optional): `run_local._supervise_locked` can orphan a child when SIGINT arrives between `Popen` returning and the handle being recorded. Defer SIGINT until the child is tracked (from R89 / M10b)
 - [ ] M12 (user): install `onnx` and `onnxruntime` into the interpreter the test command uses (`/home/keith/ai-projects/docs/venv`, Python 3.14, torch 2.15.0+cpu); torch's TorchScript ONNX exporter itself needs `onnx`, and the M11 grader imports both, so M11 cannot pass without them (from M11)
+- [ ] M13b: the remote worker CLI runs CPU workers with `torch.set_num_threads(1)`, like `hexaz.selfplay.main` since M11 (R92 measurement: default threads made 3 workers on 4 cores more than 10x slower) (from R92 / M11)
 - [ ] M13c: the hub's `token.txt` (created by `python -m hexaz.farm hub`) and each host's `<home>/<run>/token.txt` are written mode 0600, and the launcher prints a reachable hub URL (not `http://0.0.0.0:<port>`) (from R104, R105 / M13a)
 - [ ] M13c: the remote worker exits 1 if `/config` fails at startup (no retry). The launcher starts the hub and confirms `/status` before it starts workers, and reports a worker that exits at startup (from R114 / M13b)
