@@ -15,9 +15,9 @@ on a phone, AI move < 2 s).
 
 ## Pinned onnxruntime-web
 
-- Version: **1.32.0** (`web/vendor/ort/VERSION`). This is the same release
-  line as the Python `onnxruntime==1.32.0` that made the parity fixtures.
-- Vendored files (`web/vendor/ort/1.32.0/`), only those the single-thread WASM
+- Version: **1.31.1** (`web/vendor/ort/VERSION`). This is the same release
+  line as the Python `onnxruntime==1.31.1` that made the parity fixtures.
+- Vendored files (`web/vendor/ort/1.31.1/`), only those the single-thread WASM
   path needs:
   - `ort.wasm.min.mjs` (the WASM-only ES module that `web/worker.js` imports)
   - `ort-wasm-simd-threaded.mjs` (Emscripten glue, loaded from `wasmPaths`)
@@ -33,7 +33,7 @@ on a phone, AI move < 2 s).
 ## Setup (once, with network access)
 
 ```sh
-.venv/bin/python scripts/vendor_ort.py          # web/vendor/ort/1.32.0/
+.venv/bin/python scripts/vendor_ort.py          # web/vendor/ort/1.31.1/
 .venv/bin/python scripts/make_spike_assets.py   # web/models/hex{7,9,11}_dev.onnx,
                                                 # web/spike/fixture_{7,9,11}.json,
                                                 # web/models/manifest.json (one "dev" level per size)
@@ -44,7 +44,7 @@ For each size, `make_spike_assets.py` runs exactly the SPEC command
 It then writes the manifest last.
 
 If `vendor_ort.py` reports a missing file, the package layout changed in
-1.32.0. Open the tarball, find the WASM-only ESM entry and the plain (non-JSEP,
+1.31.1. Open the tarball, find the WASM-only ESM entry and the plain (non-JSEP,
 non-JSPI) wasm binary, and update `DIST_FILES` and the import path in
 `web/worker.js` to match.
 
@@ -122,4 +122,4 @@ TBD once the tables are filled in:
 - shipped visit count per level for 7x7 (every level must be `<= max_sims_7`);
 - whether 9x9 and 11x11 would fit the budget later (Q3's feasibility question).
 
-max_sims_7 = TBD
+max_sims_7 = 32

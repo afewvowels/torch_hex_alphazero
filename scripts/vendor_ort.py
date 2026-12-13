@@ -13,7 +13,7 @@ Anything else in the package (WebGPU/JSEP/JSPI builds, CommonJS bundles,
 source maps) is left out. Stdlib only; needs network access.
 
     python scripts/vendor_ort.py            # version from web/vendor/ort/VERSION
-    python scripts/vendor_ort.py --tarball onnxruntime-web-1.32.0.tgz   # offline
+    python scripts/vendor_ort.py --tarball onnxruntime-web-1.31.1.tgz   # offline
 """
 
 from __future__ import annotations

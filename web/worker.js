@@ -22,12 +22,12 @@ import { MCTS, mulberry32, selectAction } from './mcts.js';
 
 // The pinned onnxruntime-web release; must equal web/vendor/ort/VERSION and
 // the literal version in the import path below (checked by web/test).
-export const ORT_VERSION = '1.32.0';
+export const ORT_VERSION = '1.31.1';
 
 // Load the vendored single-thread WASM build of onnxruntime-web.
 export async function loadOrt() {
-  const ort = await import('./vendor/ort/1.32.0/ort.wasm.min.mjs');
-  ort.env.wasm.wasmPaths = new URL('./vendor/ort/1.32.0/', import.meta.url).href;
+  const ort = await import('./vendor/ort/1.31.1/ort.wasm.min.mjs');
+  ort.env.wasm.wasmPaths = new URL('./vendor/ort/1.31.1/', import.meta.url).href;
   ort.env.wasm.numThreads = 1;
   return ort;
 }
